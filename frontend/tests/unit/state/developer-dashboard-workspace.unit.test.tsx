@@ -417,7 +417,9 @@ test("developer workspace renders the five internal tabs", async () => {
 
   try {
     restoreTransportFetch = installEncryptedFetch(createDeveloperDashboardFetch());
-    const { DeveloperTabContent } = await import("../../../src/widgets/admin-dashboard");
+    const { default: DeveloperTabContent } = await import(
+      "../../../src/widgets/admin-dashboard/ui/developer-tab-content"
+    );
 
     await act(async () => {
       root.render(<DeveloperTabContent />);
@@ -460,7 +462,9 @@ test("developer overview uses the overview metrics without loading 10000 dataset
         datasetRequests += 1;
       },
     }));
-    const { DeveloperTabContent } = await import("../../../src/widgets/admin-dashboard");
+    const { default: DeveloperTabContent } = await import(
+      "../../../src/widgets/admin-dashboard/ui/developer-tab-content"
+    );
 
     await act(async () => {
       root.render(<DeveloperTabContent />);
@@ -733,7 +737,9 @@ test("developer overview derives in-app calculations from dataset manual classif
         },
       ],
     }));
-    const { DeveloperTabContent } = await import("../../../src/widgets/admin-dashboard");
+    const { default: DeveloperTabContent } = await import(
+      "../../../src/widgets/admin-dashboard/ui/developer-tab-content"
+    );
 
     await act(async () => {
       root.render(<DeveloperTabContent />);

@@ -162,8 +162,8 @@ test("InspectionsTabContent paginates admin inspections to 10 items per page", a
   } as unknown as AdminDashboardPageViewModel;
 
   try {
-    const { InspectionsTab: InspectionsTabContent } = await import(
-      "../../../src/widgets/admin-dashboard"
+    const { default: InspectionsTabContent } = await import(
+      "../../../src/widgets/admin-dashboard/ui/inspections-tab"
     );
 
     await act(async () => {

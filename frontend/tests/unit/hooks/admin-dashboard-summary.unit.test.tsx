@@ -152,8 +152,8 @@ test("summary shows the existing KPIs without the removed inspection-volume char
   const root: Root = createRoot(container);
 
   try {
-    const { AdminDashboardSummary } = await import(
-      "../../../src/widgets/admin-dashboard"
+    const { default: AdminDashboardSummary } = await import(
+      "../../../src/widgets/admin-dashboard/ui/admin-dashboard-summary"
     );
 
     await act(async () => {
