@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
+import { act } from "react";
 import React from "react";
+import { createRoot, type Root } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
+import { JSDOM } from "jsdom";
 import test from "node:test";
 import {
   DocumentationPhotoDetails,
@@ -8,6 +11,33 @@ import {
 } from "../../../../src/widgets/history/ui/documentation-photo-section";
 
 Object.assign(globalThis, { React });
+
+type GlobalWithDom = typeof globalThis & { window: Window & typeof globalThis; document: Document };
+
+function installDom(): { container: HTMLDivElement; cleanup: () => void } {
+  const dom = new JSDOM("<!doctype html><html><body></body></html>");
+  const globals = globalThis as GlobalWithDom;
+  const previous = { window: globalThis.window, document: globalThis.document };
+  const previousActEnvironment = Object.getOwnPropertyDescriptor(globalThis, "IS_REACT_ACT_ENVIRONMENT");
+  Object.defineProperty(globalThis, "IS_REACT_ACT_ENVIRONMENT", { configurable: true, value: true });
+  Object.defineProperty(globals, "window", { configurable: true, value: dom.window as unknown as Window & typeof globalThis });
+  Object.defineProperty(globals, "document", { configurable: true, value: dom.window.document });
+  const container = dom.window.document.createElement("div");
+  dom.window.document.body.appendChild(container);
+  return {
+    container,
+    cleanup: () => {
+      Object.defineProperty(globals, "window", { configurable: true, value: previous.window });
+      Object.defineProperty(globals, "document", { configurable: true, value: previous.document });
+      if (previousActEnvironment) {
+        Object.defineProperty(globalThis, "IS_REACT_ACT_ENVIRONMENT", previousActEnvironment);
+      } else {
+        delete (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT;
+      }
+      dom.window.close();
+    },
+  };
+}
 
 const photo = (id: string, capturedAt: string) => ({
   id,
@@ -23,25 +53,42 @@ const photo = (id: string, capturedAt: string) => ({
   updated_at: capturedAt,
 });
 
-test("documentation photos use compact inspection-style cards", () => {
-  const markup = renderToStaticMarkup(
-    <DocumentationPhotoSection
-      photos={[
-        photo("photo-1", "2026-10-15T08:00:00.000Z"),
-        photo("photo-2", "2026-10-15T07:00:00.000Z"),
-        photo("photo-3", "2026-10-15T06:00:00.000Z"),
-        photo("photo-4", "2026-10-15T05:00:00.000Z"),
-      ]}
-      pendingPhotos={[]}
-    />,
-  );
+test("documentation photos stay collapsed until requested and use compact cards", async () => {
+  const { container, cleanup } = installDom();
+  const root: Root = createRoot(container);
 
-  assert.equal((markup.match(/data-testid="documentation-photo-card-layout"/g) ?? []).length, 3);
-  assert.match(markup, /Documentation photo/);
-  assert.match(markup, /No analysis result/);
-  assert.match(markup, /View details/);
-  assert.match(markup, /Show all documentation photos/);
-  assert.doesNotMatch(markup, /grid-cols-3/);
+  try {
+    await act(async () => {
+      root.render(
+        <DocumentationPhotoSection
+          photos={[
+            photo("photo-1", "2026-10-15T08:00:00.000Z"),
+            photo("photo-2", "2026-10-15T07:00:00.000Z"),
+            photo("photo-3", "2026-10-15T06:00:00.000Z"),
+            photo("photo-4", "2026-10-15T05:00:00.000Z"),
+          ]}
+          pendingPhotos={[]}
+        />,
+      );
+    });
+
+    assert.equal(container.querySelectorAll('[data-testid="documentation-photo-card-layout"]').length, 0);
+    const showButton = container.querySelector('button[aria-expanded="false"]');
+    assert.ok(showButton);
+    assert.match(showButton.textContent ?? "", /Show documentation photos/);
+
+    await act(async () => (showButton as HTMLButtonElement).click());
+
+    assert.equal(container.querySelectorAll('[data-testid="documentation-photo-card-layout"]').length, 4);
+    assert.match(container.textContent ?? "", /Documentation photo/);
+    assert.match(container.textContent ?? "", /No analysis result/);
+    assert.match(container.textContent ?? "", /View details/);
+    assert.match(container.textContent ?? "", /Hide documentation photos/);
+    assert.doesNotMatch(container.innerHTML, /grid-cols-3/);
+  } finally {
+    await act(async () => root.unmount());
+    cleanup();
+  }
 });
 
 test("View details contains the complete documentation photo details", () => {
