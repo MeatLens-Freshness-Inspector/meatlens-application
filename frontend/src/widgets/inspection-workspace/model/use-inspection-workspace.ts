@@ -8,38 +8,24 @@ import {
 } from "@/features/inspection-submission";
 import { useInspectionDispute } from "@/features/inspection-disputes/model/use-inspection-dispute";
 import { useImmediateAnalysis } from "./use-immediate-analysis";
-import { queueDocumentationPhoto, removeScan } from "@/features/offline-sync";
+import { removeScan } from "@/features/offline-sync";
 import { documentationPhotoClient } from "@/entities/documentation-photo";
-import {
-  clearDeveloperOptionsSession,
-  DEFAULT_DEVELOPER_OPTIONS_FLAGS,
-  developerOptionsClient,
-  getDeveloperOptionsFlags,
-  getDeveloperOptionsSession,
-  isDeveloperOptionsSessionExpired,
-  saveDeveloperAnalysisSnapshot,
-  type DeveloperOptionsFlags,
-} from "@/features/developer-tools";
+import { saveDeveloperAnalysisSnapshot } from "@/features/developer-tools";
 import { getConfidenceTextClass } from "@/shared/lib/confidence-level";
 import {
   EXPIRED_CERTIFICATE_REASON,
   PROTOCOL_SPOILED_REASON,
   buildProtocolSpoiledAnalysisResult,
-  createEmptyPreScanForm,
   getInspectionDecisionSource,
   getProtocolSpoiledReason,
   hasProtocolFailure,
   isPreScanChecklistComplete as isPreScanChecklistCompleteHelper,
   isCertificateExpired,
-  type InspectionPreScanForm,
 } from "@/entities/inspection";
 import {
   analyzeOffline,
   getMockOfflineAnalysisResult,
   hasMockOfflineAnalysisResult,
-  isModelReady as getAnalysisReady,
-  loadActiveAnalysisModel,
-  setActiveAnalysisModel,
 } from "@/features/offline-analysis";
 import {
   formatInspectionLocationLabel,
@@ -56,9 +42,9 @@ import type {
   InspectionSaveStatus,
 } from "./types";
 import { useInspectionAnalysis } from "./use-inspection-analysis";
-import { resolveInspectionModelSelection } from "./analysis-model-selection";
-import { persistPendingScan as persistPendingScanPayload } from "./pending-scan";
-import { resolveInspectionSegmentationDisabled } from "./segmentation-selection";
+import { useInspectionModelRuntime } from "./use-inspection-model-runtime";
+import { useInspectionPreScanForm } from "./use-inspection-pre-scan-form";
+import { useInspectionPendingPersistence } from "./use-inspection-pending-persistence";
 import {
   createClientSubmissionId,
   DEFAULT_MEAT_TYPE,
@@ -78,15 +64,21 @@ import {
 // Inspection workflow: pre-scan/capture -> local inference -> online save or offline queue.
 export function useInspectionWorkspace(): InspectPageViewModel {
   const { user, profile, isAdmin, isDeveloper } = useAuth();
+  const {
+    developerFlags,
+    disableRoiSegmentation,
+    isDebugFileUploadEnabled,
+    isDeveloperUnlocked,
+    isInAppCameraEnabled,
+    isModelReady,
+    isPreScanBypassed,
+  } = useInspectionModelRuntime({ userId: user?.id ?? null, isAdmin, isDeveloper });
   const [capturedInput, setCapturedInput] = useState<CapturedImagePayload | null>(null);
   const [captureMode, setCaptureMode] = useState<InspectionCaptureMode>("analyze");
   const [result, setResult] = useState<AnalysisResult | null>(null);
-  const [preScanForm, setPreScanForm] = useState<InspectionPreScanForm>(() =>
-    createEmptyPreScanForm(),
-  );
+  const { handlePreScanFieldChange, preScanForm, resetPreScanForm } = useInspectionPreScanForm();
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [isImmediateAnalysisPending, setIsImmediateAnalysisPending] = useState(false);
-  const [isModelReady, setIsModelReady] = useState<boolean>(() => !navigator.onLine || getAnalysisReady());
   const [saveStatus, setSaveStatus] = useState<InspectionSaveStatus>("idle");
   const [clientSubmissionId, setClientSubmissionId] = useState<string | null>(null);
   const [coordinates, setCoordinates] = useState<InspectionCoordinates | null>(null);
@@ -96,8 +88,6 @@ export function useInspectionWorkspace(): InspectPageViewModel {
   const [inspectionDecisionSource, setInspectionDecisionSource] =
     useState<InspectionDecisionSource | null>(null);
   const [captureResetKey, setCaptureResetKey] = useState(0);
-  const [developerFlags, setDeveloperFlags] = useState<DeveloperOptionsFlags>(DEFAULT_DEVELOPER_OPTIONS_FLAGS);
-  const [isDeveloperUnlocked, setIsDeveloperUnlocked] = useState(false);
   const saveLockRef = useRef(false);
   const autoSaveAttemptedRef = useRef(false);
   const coordinateRequestIdRef = useRef(0);
@@ -140,184 +130,17 @@ export function useInspectionWorkspace(): InspectPageViewModel {
     applyLocationResolution(coordinates);
   }, [applyLocationResolution, coordinates]);
 
-  useEffect(() => {
-    if (!user || !isDeveloper) {
-      setDeveloperFlags(DEFAULT_DEVELOPER_OPTIONS_FLAGS);
-      setIsDeveloperUnlocked(false);
-      return;
-    }
-
-    const flags = getDeveloperOptionsFlags(user.id);
-    setDeveloperFlags(flags);
-
-    const session = getDeveloperOptionsSession(user.id);
-    if (!session || isDeveloperOptionsSessionExpired(session)) {
-      if (session) {
-        clearDeveloperOptionsSession(user.id);
-      }
-      setIsDeveloperUnlocked(false);
-      return;
-    }
-
-    setIsDeveloperUnlocked(true);
-
-    if (!navigator.onLine) {
-      return;
-    }
-
-    void developerOptionsClient.verify(session.token).then((valid) => {
-      if (valid) return;
-      clearDeveloperOptionsSession(user.id);
-      setIsDeveloperUnlocked(false);
-    }).catch(() => {
-      // Keep local unlocked session while offline verification is unavailable.
-    });
-  }, [isDeveloper, user]);
-
-  const selectedAnalysisModel = resolveInspectionModelSelection(
-    user ? { id: user.id } : null,
-    isAdmin,
-    isDeveloper,
-    isDeveloperUnlocked,
-    developerFlags.selectedModel,
-  );
-
-  useEffect(() => {
-    setActiveAnalysisModel(selectedAnalysisModel);
-    let isCancelled = false;
-    let retryTimerId: number | null = null;
-
-    const updateReadiness = (ready: boolean) => {
-      if (isCancelled) return;
-      setIsModelReady(!navigator.onLine || ready);
-    };
-
-    const warmup = async () => {
-      if (!navigator.onLine) {
-        updateReadiness(true);
-        return;
-      }
-
-      if (getAnalysisReady()) {
-        updateReadiness(true);
-        return;
-      }
-
-      updateReadiness(false);
-      const loaded = await loadActiveAnalysisModel({ forceRetry: true });
-      if (isCancelled) return;
-
-      if (loaded || getAnalysisReady()) {
-        updateReadiness(true);
-        return;
-      }
-
-      retryTimerId = window.setTimeout(() => {
-        void warmup();
-      }, 1500);
-    };
-
-    const handleOnline = () => {
-      void warmup();
-    };
-
-    const handleOffline = () => {
-      updateReadiness(true);
-    };
-
-    void warmup();
-    window.addEventListener("online", handleOnline);
-    window.addEventListener("offline", handleOffline);
-
-    return () => {
-      isCancelled = true;
-      if (retryTimerId !== null) {
-        window.clearTimeout(retryTimerId);
-      }
-      window.removeEventListener("online", handleOnline);
-      window.removeEventListener("offline", handleOffline);
-    };
-  }, [selectedAnalysisModel]);
-
-  const isPreScanBypassed = Boolean(
-    user &&
-    isAdmin &&
-    isDeveloperUnlocked &&
-    developerFlags.bypassPreScanChecklist,
-  );
+  const { persistPendingDocumentationPhoto, persistPendingScan } = useInspectionPendingPersistence({
+    userId: user?.id ?? null,
+    selectedLocation,
+    inspectionDecisionSource,
+    isPreScanBypassed,
+    preScanForm,
+    coordinates,
+  });
   const isPreScanChecklistComplete = isPreScanBypassed
     ? true
     : isPreScanChecklistCompleteHelper(preScanForm);
-  const disableRoiSegmentation = resolveInspectionSegmentationDisabled(
-    isDeveloper,
-    isDeveloperUnlocked,
-    developerFlags.disableRoiSegmentation,
-  );
-
-  const persistPendingScan = useCallback(
-    async (
-      submissionId: string,
-      capture: CapturedImagePayload,
-      queuedAt: string,
-      analysisResult?: AnalysisResult,
-      nextCoordinates?: InspectionCoordinates | null,
-    ) => {
-      if (!user) {
-        return;
-      }
-
-      await persistPendingScanPayload({
-        submissionId,
-        capture,
-        queuedAt,
-        userId: user.id,
-        selectedLocation,
-        inspectionDecisionSource,
-        isPreScanBypassed,
-        preScanForm,
-        analysisResult,
-        nextCoordinates,
-      });
-    },
-    [
-      inspectionDecisionSource,
-      isPreScanBypassed,
-      preScanForm,
-      selectedLocation,
-      user,
-    ],
-  );
-
-  const persistPendingDocumentationPhoto = useCallback(
-    async (submissionId: string, capture: CapturedImagePayload, queuedAt: string) => {
-      if (!user) return;
-
-      await queueDocumentationPhoto({
-        id: submissionId,
-        imageData: await capture.file.arrayBuffer(),
-        imageType: capture.file.type,
-        imageName: capture.file.name,
-        location: selectedLocation.trim() || null,
-        locationLatitude: coordinates?.latitude ?? null,
-        locationLongitude: coordinates?.longitude ?? null,
-        stallNumber: getDocumentationPhotoStallNumber(preScanForm),
-        capturedAt: capture.capturedAt,
-        queuedAt,
-        userId: user.id,
-      });
-    },
-    [coordinates, preScanForm, selectedLocation, user],
-  );
-
-  const handlePreScanFieldChange = useCallback(
-    (field: keyof InspectionPreScanForm, value: string) => {
-      setPreScanForm((current) => ({
-        ...current,
-        [field]: value,
-      }));
-    },
-    [],
-  );
 
   const handleCapture = useCallback((capture: CapturedImagePayload) => {
     if (saveStatus === "saving") return;
@@ -706,7 +529,7 @@ export function useInspectionWorkspace(): InspectPageViewModel {
     setCaptureMode("analyze");
     setResult(null);
     setIsImmediateAnalysisPending(false);
-    setPreScanForm(createEmptyPreScanForm());
+    resetPreScanForm();
     setCoordinates(null);
     setCoordinateStatus("idle");
     setLocationResolution("pending");
@@ -718,24 +541,13 @@ export function useInspectionWorkspace(): InspectPageViewModel {
     autoSaveAttemptedRef.current = false;
     setClientSubmissionId(null);
     queuedAtRef.current = null;
-  }, [resetDispute]);
+  }, [resetDispute, resetPreScanForm]);
 
   const handleCaptureModeChange = useCallback((mode: InspectionCaptureMode) => {
     if (capturedInput || saveStatus === "saving") return;
     setCaptureMode(mode);
   }, [capturedInput, saveStatus]);
 
-  const isDebugFileUploadEnabled = Boolean(
-    user &&
-    isAdmin &&
-    isDeveloperUnlocked &&
-    developerFlags.enableDebugFileUpload,
-  );
-  const isInAppCameraEnabled = Boolean(
-    user &&
-    isAdmin &&
-    isDeveloperUnlocked,
-  );
   const confidenceSummaryClass = result ? getConfidenceTextClass(result.confidence_score) : "";
   const analysisState = useInspectionAnalysis({
     isModelReady,
