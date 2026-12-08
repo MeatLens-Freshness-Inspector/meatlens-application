@@ -27,6 +27,7 @@ test("every first-run tutorial step resolves to a current app-tab scene", () => 
 test("Inspect tutorial mirrors automatic analysis and post-save disputes", () => {
   const inspectSteps = tutorialDefinitions.inspect;
   assert.deepEqual(inspectSteps.map((step) => step.id), [
+    "inspect-mode",
     "inspect-scope",
     "inspect-market",
     "inspect-prescan",
