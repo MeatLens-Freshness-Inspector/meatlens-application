@@ -156,7 +156,7 @@ jobs:
 
   playwright-dependencies:
     name: Install Shared Playwright Dependencies
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     needs:
       - changes
       - dependencies
@@ -450,7 +450,7 @@ jobs:
 
   e2e-critical:
     name: Critical Playwright
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 8
     env:
       PLAYWRIGHT_WORKERS: 8
@@ -554,7 +554,7 @@ jobs:
 
   full-playwright:
     name: Full Playwright (shard ${{ matrix.shard }}/4)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 8
     needs:
       - changes
