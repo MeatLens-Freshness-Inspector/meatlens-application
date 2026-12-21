@@ -16,22 +16,18 @@ const LandingPage = () => {
   const isSignedIn = Boolean(user);
 
   return (
-    <div className="landing-page min-h-screen overflow-x-hidden selection:bg-emerald-100 selection:text-[#15231b]">
+    <div className="landing-page min-h-screen overflow-x-hidden selection:bg-[#218c5a]/15 selection:text-[#111312]">
       <LandingHeader isSignedIn={isSignedIn} />
 
-      <main className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+      <main>
         <HeroSection isSignedIn={isSignedIn} statCards={statCards} />
-
-        <div className="mb-20">
-          <LogTicker />
-        </div>
-
+        <LogTicker />
         <WorkflowSection />
         <FeaturesSection />
         <BottomCtaSection isSignedIn={isSignedIn} />
       </main>
 
-      <LandingFooter />
+      <LandingFooter isSignedIn={isSignedIn} />
     </div>
   );
 };

@@ -1,18 +1,69 @@
-import { Fingerprint } from "lucide-react";
+import { Link } from "react-router-dom";
 
-export function LandingFooter() {
+type LandingFooterProps = {
+  isSignedIn?: boolean;
+};
+
+export function LandingFooter({ isSignedIn = false }: LandingFooterProps) {
   return (
-    <footer className="border-t border-[#d8e5dc] bg-white py-8">
-      <div className="mx-auto flex w-full max-w-7xl flex-col items-start justify-between gap-4 px-6 sm:flex-row sm:items-center">
-        <div className="flex items-center gap-2 text-[#5d6d63] transition-colors hover:text-[#15231b]">
-          <Fingerprint className="h-4 w-4" />
-          <span className="text-xs font-bold uppercase tracking-[0.14em]">
+    <footer className="border-t border-[var(--landing-rule)] bg-[var(--landing-surface)] py-10">
+      <div className="landing-container grid gap-8 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_auto] md:items-start">
+        <div className="text-left">
+          <p className="text-sm font-semibold tracking-[-0.02em] text-[var(--landing-ink)]">
             MeatLens
-          </span>
+          </p>
+          <p className="mt-2 max-w-sm text-sm leading-relaxed text-[var(--landing-ink-muted)]">
+            Decision-support tool for wet market pork freshness inspections under
+            the Ikot-Palengke Program of Olongapo City.
+          </p>
         </div>
-        <p className="text-[10px] uppercase tracking-[0.12em] text-[#5d6d63]">
-          Built for wet market food safety inspection
+
+        <p className="max-w-md text-left text-xs leading-relaxed text-[var(--landing-ink-muted)]">
+          MeatLens provides advisory visual assessments only. It does not perform
+          microbiological or chemical testing and does not replace licensed
+          veterinary or regulatory authority judgment.
         </p>
+
+        <nav
+          aria-label="Footer links"
+          className="flex flex-wrap gap-x-6 gap-y-2 text-left text-sm font-medium text-[var(--landing-ink)]"
+        >
+          <a
+            href="#scope"
+            className="transition-colors hover:text-[var(--landing-accent)]"
+          >
+            Scope
+          </a>
+          <a
+            href="#workflow"
+            className="transition-colors hover:text-[var(--landing-accent)]"
+          >
+            Workflow
+          </a>
+          {isSignedIn ? (
+            <Link
+              to="/inspect"
+              className="transition-colors hover:text-[var(--landing-accent)]"
+            >
+              Open app
+            </Link>
+          ) : (
+            <>
+              <Link
+                to="/login"
+                className="transition-colors hover:text-[var(--landing-accent)]"
+              >
+                Sign in
+              </Link>
+              <Link
+                to="/signup"
+                className="transition-colors hover:text-[var(--landing-accent)]"
+              >
+                Create account
+              </Link>
+            </>
+          )}
+        </nav>
       </div>
     </footer>
   );
