@@ -7,30 +7,30 @@ export type AnimatedStatData = {
   suffix?: string;
 };
 
-export type TickerItem = {
-  conf: number;
+export type LandingSpecItem = {
   id: string;
   label: string;
-  market: string;
-  meatType: MeatType;
-  result: string;
-  scopeLabel: string | null;
-  textCol: string;
+  value: string;
+  detail: string;
 };
 
 export type LandingFeature = {
   desc: string;
   icon: LucideIcon;
+  index: string;
+  tag: string;
   title: string;
 };
 
 export type LandingWorkflowStep = {
   desc: string;
   icon: LucideIcon;
+  index: string;
   title: string;
 };
 
 export type LandingMockSample = {
+  accentHex: string;
   border: string;
   color: string;
   conf: number;

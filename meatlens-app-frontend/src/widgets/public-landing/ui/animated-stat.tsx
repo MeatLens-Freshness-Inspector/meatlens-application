@@ -10,12 +10,12 @@ export function AnimatedStat({ rawValue, suffix = "", label }: AnimatedStatProps
   const { value, ref } = useCountUp(rawValue);
 
   return (
-    <div ref={ref} className="flex flex-col items-start">
-      <div className="text-2xl font-semibold tracking-[-0.04em] text-[#15231b] sm:text-3xl tabular-nums">
+    <div ref={ref} className="flex flex-col items-start text-left">
+      <div className="landing-numeral text-3xl font-semibold leading-none text-[var(--landing-ink)] sm:text-4xl">
         {value.toLocaleString()}
         {suffix}
       </div>
-      <div className="mt-2 text-left text-[10px] font-semibold uppercase tracking-[0.12em] text-[#5d6d63]">
+      <div className="mt-2.5 text-left text-xs font-medium text-[var(--landing-ink-muted)]">
         {label}
       </div>
     </div>

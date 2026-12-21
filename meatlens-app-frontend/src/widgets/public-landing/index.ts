@@ -10,6 +10,6 @@ export { WorkflowSection } from "./ui/workflow-section";
 export type {
   LandingFeature,
   LandingMockSample,
+  LandingSpecItem,
   LandingWorkflowStep,
-  TickerItem,
 } from "./model/types";

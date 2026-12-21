@@ -1,176 +1,275 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/shared/ui";
-import { Camera, RefreshCcw, ScanLine } from "lucide-react";
-import type { LandingMockSample } from "../model/types";
+import { AlertTriangle, Check, Play } from "lucide-react";
 import { landingMockSamples } from "../lib/landing-data";
 
-const scanMessages = [
-  "Initializing camera...",
-  "Measuring RGB balance...",
-  "Matching textures...",
-  "Computing score...",
+const pipelineStages = [
+  "Pre-scan checklist",
+  "ROI segmentation (224 × 224)",
+  "MobileNetV3Small inference",
+  "Advisory classification",
 ];
+
+function getMeatTypeLabel(meatType: string): string {
+  return meatType.charAt(0).toUpperCase() + meatType.slice(1);
+}
 
 export function Simulator() {
   const [selectedIdx, setSelectedIdx] = useState(0);
-  const [scanning, setScanning] = useState(false);
-  const [scannedResult, setScannedResult] = useState<LandingMockSample | null>(
-    landingMockSamples[0],
-  );
-  const [scanStep, setScanStep] = useState(0);
+  const [protocolFailed, setProtocolFailed] = useState(false);
+  const [activeStage, setActiveStage] = useState<number | null>(null);
+  const timerRef = useRef<number | null>(null);
 
-  const handleScan = () => {
-    if (scanning) return;
-
-    setScanning(true);
-    setScannedResult(null);
-    setScanStep(0);
-
-    let currentStep = 0;
-    const interval = window.setInterval(() => {
-      currentStep += 1;
-
-      if (currentStep < scanMessages.length) {
-        setScanStep(currentStep);
-        return;
+  useEffect(() => {
+    return () => {
+      if (timerRef.current !== null) {
+        window.clearInterval(timerRef.current);
       }
-
-      window.clearInterval(interval);
-      setScanning(false);
-      setScannedResult(landingMockSamples[selectedIdx]);
-    }, 600);
-  };
+    };
+  }, []);
 
   const activeSample = landingMockSamples[selectedIdx];
+  const isRunning = activeStage !== null;
+
+  const stopRun = () => {
+    if (timerRef.current !== null) {
+      window.clearInterval(timerRef.current);
+      timerRef.current = null;
+    }
+    setActiveStage(null);
+  };
+
+  const handleReplay = () => {
+    if (isRunning) return;
+
+    const maxStage = protocolFailed ? 0 : pipelineStages.length - 1;
+    setActiveStage(0);
+
+    if (maxStage === 0) {
+      timerRef.current = window.setTimeout(() => {
+        timerRef.current = null;
+        setActiveStage(null);
+      }, 650);
+      return;
+    }
+
+    let step = 0;
+    timerRef.current = window.setInterval(() => {
+      step += 1;
+      if (step <= maxStage) {
+        setActiveStage(step);
+        return;
+      }
+      stopRun();
+    }, 450);
+  };
+
+  const displayResult = protocolFailed
+    ? {
+        classification: "Spoiled",
+        confidence: 100,
+        decisionSource: "Pre-scan protocol rule",
+        accentHex: "#b42318",
+        summary:
+          "Expired certificate or failed storage, lighting, or cleanliness check. AI analysis was skipped.",
+      }
+    : {
+        classification: activeSample.type,
+        confidence: activeSample.conf,
+        decisionSource: "On-device model (illustrative)",
+        accentHex: activeSample.accentHex,
+        summary: activeSample.text,
+      };
 
   return (
-    <div className="relative mx-auto w-full max-w-md border border-[#15231b] bg-white p-2 shadow-[10px_10px_0_#e7f0ea]">
-      <div className="flex h-[580px] flex-col border border-[#d8e5dc] bg-white p-5 sm:h-[600px]">
-        <div className="mb-5 flex items-center justify-between border-b border-[#d8e5dc] pb-3">
-          <div className="text-xs font-bold uppercase tracking-[0.14em] text-[#15231b]">
-            MeatLens Live Demo
-          </div>
-          <div className="flex items-center gap-2 text-[9px] font-bold uppercase tracking-[0.14em] text-[#5d6d63]">
-            <span className="h-2 w-2 rounded-full bg-[#218c5a]" />
-            Ready
-          </div>
-        </div>
+    <aside
+      aria-label="Decision rule preview"
+      className="w-full border border-[var(--landing-ink)] bg-[var(--landing-surface)] text-left"
+    >
+      <div className="flex items-center justify-between gap-4 border-b border-[var(--landing-rule)] px-5 py-3.5">
+        <span className="text-xs font-semibold text-[var(--landing-ink)]">
+          Decision rule preview
+        </span>
+        <span className="text-xs text-[var(--landing-ink-muted)]">
+          Illustrative samples
+        </span>
+      </div>
 
-        <div className="relative mb-4 flex h-52 w-full items-center justify-center overflow-hidden border border-[#d8e5dc] bg-[#f4faf6]">
-
-          <div className="z-10 flex flex-col items-center justify-center space-y-2">
-            <Camera className="h-10 w-10 text-[#5d6d63]/50" />
-            <span className="text-sm font-semibold text-[#15231b]">
-              {activeSample.label}
+      <div className="divide-y divide-[var(--landing-rule)]">
+        <div className="px-5 py-4">
+          <div className="mb-3 flex items-baseline justify-between gap-2">
+            <span className="text-xs font-medium text-[var(--landing-ink-muted)]">
+              01. Sample preset
             </span>
-            {activeSample.scopeLabel && (
-              <span className="text-center text-[9px] font-bold uppercase tracking-[0.12em] text-warning">
-                {activeSample.scopeLabel}
-              </span>
-            )}
+            <span className="text-xs font-medium text-[var(--landing-ink)]">
+              {getMeatTypeLabel(activeSample.meatType)} · {activeSample.label}
+            </span>
           </div>
 
-          {scanning && (
-            <>
-              <div className="absolute inset-0 z-20 animate-scan-line border-b-2 border-[#218c5a] bg-[#218c5a]/10" />
-              <div className="absolute left-4 top-4 h-6 w-6 border-l-2 border-t-2 border-[#218c5a]" />
-              <div className="absolute right-4 top-4 h-6 w-6 border-r-2 border-t-2 border-[#218c5a]" />
-              <div className="absolute bottom-4 left-4 h-6 w-6 border-b-2 border-l-2 border-[#218c5a]" />
-              <div className="absolute bottom-4 right-4 h-6 w-6 border-b-2 border-r-2 border-[#218c5a]" />
-            </>
+          <div className="grid grid-cols-2 border-l border-t border-[var(--landing-rule)]">
+            {landingMockSamples.map((sample, index) => {
+              const selected = selectedIdx === index;
+              return (
+                <button
+                  key={sample.id}
+                  type="button"
+                  onClick={() => {
+                    stopRun();
+                    setSelectedIdx(index);
+                  }}
+                  aria-pressed={selected}
+                  className={`border-b border-r border-[var(--landing-rule)] px-3 py-2.5 text-left text-xs font-medium transition-colors ${
+                    selected
+                      ? "bg-[var(--landing-ink)] text-white"
+                      : "bg-[var(--landing-surface)] text-[var(--landing-ink)] hover:bg-[var(--landing-surface-muted)]"
+                  }`}
+                >
+                  <span className="block font-semibold">{sample.type}</span>
+                  <span
+                    className={`mt-0.5 block text-[11px] ${
+                      selected ? "text-white/75" : "text-[var(--landing-ink-muted)]"
+                    }`}
+                  >
+                    {getMeatTypeLabel(sample.meatType)}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          {activeSample.scopeLabel && !protocolFailed && (
+            <div className="mt-3 flex items-start gap-2 border-l-2 border-[var(--landing-status-warn)] bg-[var(--landing-surface-muted)] px-3 py-2 text-xs text-[var(--landing-ink)]">
+              <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--landing-status-warn)]" />
+              <span>{activeSample.scopeLabel}</span>
+            </div>
           )}
         </div>
 
-        <div className="mb-4 grid grid-cols-2 gap-2">
-          {landingMockSamples.map((sample, index) => (
-            <button
-              key={sample.id}
-              type="button"
-              onClick={() => {
-                if (!scanning) {
-                  setSelectedIdx(index);
-                  setScannedResult(null);
-                }
+        <div className="px-5 py-4">
+          <p className="mb-3 text-xs font-medium text-[var(--landing-ink-muted)]">
+            02. Pre-scan safety gate
+          </p>
+          <label className="flex cursor-pointer items-start gap-3 text-sm text-[var(--landing-ink)]">
+            <input
+              type="checkbox"
+              checked={protocolFailed}
+              onChange={(event) => {
+                stopRun();
+                setProtocolFailed(event.target.checked);
               }}
-              disabled={scanning}
-              className={`flex items-center justify-center rounded-xl border p-2 text-[10px] font-bold uppercase tracking-[0.1em] transition-all duration-200 ${selectedIdx === index
-                ? "border-[#218c5a] bg-[#218c5a]/10 text-[#218c5a]"
-                : "border-[#d8e5dc] bg-white text-[#5d6d63] hover:bg-[#f4faf6]"
-                }`}
-              aria-pressed={selectedIdx === index}
-            >
-              {sample.type}
-            </button>
-          ))}
+              className="mt-0.5 h-4 w-4 shrink-0 accent-[#218c5a]"
+            />
+            <span>
+              <span className="font-medium">
+                Simulate failed pre-scan check
+              </span>
+              <span className="mt-0.5 block text-xs leading-relaxed text-[var(--landing-ink-muted)]">
+                Expired certificate, improper storage, altered lighting, or
+                unclean stall area overrides AI scoring.
+              </span>
+            </span>
+          </label>
         </div>
 
-        <Button
-          id="btn-simulator-scan"
-          onClick={handleScan}
-          disabled={scanning}
-          className="mb-4 w-full rounded-lg bg-[#218c5a] text-xs font-bold uppercase tracking-[0.14em] text-white transition-colors hover:bg-[#176b43]"
-        >
-          {scanning ? (
-            <span className="flex items-center gap-2">
-              <RefreshCcw className="h-4 w-4 animate-spin" /> Scanning...
+        <div className="px-5 py-4">
+          <div className="mb-3 flex items-center justify-between gap-3">
+            <span className="text-xs font-medium text-[var(--landing-ink-muted)]">
+              03. Pipeline stages
             </span>
-          ) : (
-            <span className="flex items-center gap-2">
-              <ScanLine className="h-4 w-4" /> Run AI Analysis
-            </span>
-          )}
-        </Button>
+            <Button
+              id="btn-simulator-scan"
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={handleReplay}
+              disabled={isRunning}
+              className="h-8 gap-1.5 rounded-none border-[var(--landing-rule)] bg-[var(--landing-surface)] px-3 text-xs font-medium text-[var(--landing-ink)] shadow-none hover:bg-[var(--landing-surface-muted)]"
+            >
+              <Play className="h-3 w-3" />
+              {isRunning ? "Running" : "Run preview"}
+            </Button>
+          </div>
+
+          <ol className="divide-y divide-[var(--landing-rule)] border-y border-[var(--landing-rule)]">
+            {pipelineStages.map((stage, index) => {
+              const skipped = protocolFailed && index > 0;
+              const current = activeStage === index;
+              const completed =
+                !skipped &&
+                (activeStage === null ? true : activeStage > index);
+
+              return (
+                <li
+                  key={stage}
+                  className={`flex items-center justify-between gap-3 py-2 text-xs ${
+                    current
+                      ? "font-semibold text-[var(--landing-accent)]"
+                      : skipped
+                        ? "text-[var(--landing-ink-muted)] line-through"
+                        : "text-[var(--landing-ink)]"
+                  }`}
+                >
+                  <span className="flex items-center gap-2.5">
+                    <span className="landing-numeral text-[11px] text-[var(--landing-ink-muted)]">
+                      0{index + 1}
+                    </span>
+                    <span>{stage}</span>
+                  </span>
+                  <span className="text-[11px] text-[var(--landing-ink-muted)]">
+                    {skipped ? (
+                      "Skipped"
+                    ) : current ? (
+                      "Active"
+                    ) : completed ? (
+                      <Check className="h-3.5 w-3.5 text-[var(--landing-accent)]" />
+                    ) : (
+                      "Pending"
+                    )}
+                  </span>
+                </li>
+              );
+            })}
+          </ol>
+        </div>
 
         <div
-          className="mt-auto h-32 border border-[#d8e5dc] bg-[#f4faf6] p-4"
+          className="bg-[var(--landing-surface-muted)] px-5 py-5"
           aria-live="polite"
         >
-          {scanning ? (
-            <div className="flex h-full flex-col items-center justify-center space-y-3">
-              <div className="animate-pulse text-xs font-semibold text-[#218c5a]">
-                {scanMessages[scanStep]}
+          <div
+            className="border-l-4 pl-4"
+            style={{ borderColor: displayResult.accentHex }}
+          >
+            <div className="flex items-baseline justify-between gap-4">
+              <div>
+                <p className="text-xs font-medium text-[var(--landing-ink-muted)]">
+                  {displayResult.decisionSource}
+                </p>
+                <p
+                  className="mt-1 text-2xl font-semibold tracking-[-0.03em]"
+                  style={{ color: displayResult.accentHex }}
+                >
+                  {displayResult.classification}
+                </p>
               </div>
-              <div className="h-1.5 w-full overflow-hidden bg-[#d8e5dc]">
-                <div
-                  className="h-full bg-[#218c5a] transition-all duration-500 ease-out"
-                  style={{ width: `${(scanStep + 1) * 25}%` }}
-                />
-              </div>
-            </div>
-          ) : scannedResult ? (
-            <div className="flex h-full flex-col justify-between">
-              <div className="flex items-start justify-between">
-                <div>
-                  <div
-                    className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.1em] ${scannedResult.color}/10 ${scannedResult.textCol} ${scannedResult.border}`}
-                  >
-                    <scannedResult.icon className="h-3 w-3" />
-                    {scannedResult.type}
-                  </div>
-                  <p className="mt-2 text-[11px] font-bold uppercase tracking-[0.12em] text-[#5d6d63]">
-                    Confidence Score
-                  </p>
-                  {scannedResult.scopeLabel && (
-                    <p className="mt-1 text-[9px] font-bold uppercase tracking-[0.12em] text-warning">
-                      {scannedResult.scopeLabel}
-                    </p>
-                  )}
-                </div>
-                <div className={`text-3xl font-bold tracking-[-0.04em] ${scannedResult.textCol}`}>
-                  {scannedResult.conf}%
-                </div>
-              </div>
-              <div className={`text-xs font-bold uppercase tracking-[0.12em] ${scannedResult.textCol}`}>
-                {scannedResult.text}
+              <div className="text-right">
+                <p className="text-xs font-medium text-[var(--landing-ink-muted)]">
+                  Score
+                </p>
+                <p
+                  className="landing-numeral text-3xl font-semibold leading-none"
+                  style={{ color: displayResult.accentHex }}
+                >
+                  {displayResult.confidence}%
+                </p>
               </div>
             </div>
-          ) : (
-            <div className="flex h-full items-center justify-center text-center text-xs text-[#5d6d63]">
-              Select a sample and run analysis to view pure client-side simulated results.
-            </div>
-          )}
+            <p className="mt-3 text-xs leading-relaxed text-[var(--landing-ink)]">
+              {displayResult.summary}
+            </p>
+          </div>
         </div>
       </div>
-    </div>
+    </aside>
   );
 }
