@@ -2,7 +2,7 @@ Primary MobileNetV3Small ONNX asset
 
 This directory contains the previous primary MobileNetV3Small ONNX asset.
 It is retained for rollback and comparison; the active primary model is in
-`model/model5/`.
+`meatlens-app-intelligence/model5/`.
 
 Project-added date: August 13, 2026
 Input: 224x224 RGB image
