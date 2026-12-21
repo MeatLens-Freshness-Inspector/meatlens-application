@@ -45,11 +45,11 @@ const ResetPasswordPageView = () => {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background p-4">
       <Card className="w-full max-w-md">
-        <CardHeader className="text-center">
-          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-lg bg-primary/10">
-            <Lock className="h-6 w-6 text-primary" />
+        <CardHeader className="text-center pb-4">
+          <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
+            <Lock className="h-5 w-5 text-primary" />
           </div>
-          <CardTitle className="font-display text-xl uppercase tracking-wider">
+          <CardTitle className="text-xl font-semibold tracking-tight">
             New Password
           </CardTitle>
           <CardDescription>Enter your new password</CardDescription>
@@ -80,7 +80,7 @@ const ResetPasswordPageView = () => {
             </div>
             <Button
               type="submit"
-              className="w-full font-display uppercase tracking-wider"
+              className="w-full"
               disabled={loading}
             >
               {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Update Password"}

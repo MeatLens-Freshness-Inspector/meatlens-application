@@ -60,11 +60,11 @@ const SignupPageView = () => {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background p-4">
       <Card className="w-full max-w-md">
-        <CardHeader className="text-center">
-          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-lg bg-primary/10">
-            <ShieldCheck className="h-6 w-6 text-primary" />
+        <CardHeader className="text-center pb-4">
+          <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
+            <ShieldCheck className="h-5 w-5 text-primary" />
           </div>
-          <CardTitle className="font-display text-xl uppercase tracking-wider">
+          <CardTitle className="text-xl font-semibold tracking-tight">
             Create Account
           </CardTitle>
           <CardDescription>Create your MeatLens inspector account</CardDescription>
@@ -132,7 +132,7 @@ const SignupPageView = () => {
                 </SelectContent>
               </Select>
             </div>
-            <div className="space-y-2 rounded-xl border border-border/70 bg-background/60 p-3">
+            <div className="space-y-2 rounded-lg border border-border bg-surface-elevated p-3">
               <div className="flex items-start gap-3">
                 <Checkbox
                   id="accept-terms"
@@ -168,7 +168,7 @@ const SignupPageView = () => {
                 </p>
               ) : null}
             </div>
-            <div className="space-y-2 rounded-xl border border-border/70 bg-background/60 p-3">
+            <div className="space-y-2 rounded-lg border border-border bg-surface-elevated p-3">
               <div className="flex items-start gap-3">
                 <Checkbox
                   id="accept-privacy"
@@ -201,7 +201,7 @@ const SignupPageView = () => {
             </div>
             <Button
               type="submit"
-              className="w-full font-display uppercase tracking-wider"
+              className="w-full"
               disabled={loading}
             >
               {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Create Account"}
