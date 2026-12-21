@@ -68,37 +68,35 @@ export default function AdminDashboardMobilePage() {
   const ActiveTabIcon = activeTabConfig.icon;
 
   return (
-    <div className="min-h-screen overflow-x-hidden bg-[radial-gradient(circle_at_top_left,hsl(var(--primary)/0.16),transparent_42%),linear-gradient(180deg,hsl(var(--background)),hsl(var(--background)))] pb-24">
-      <div className="mx-auto w-full max-w-7xl min-w-0 px-4 pt-4">
+    <div className="min-h-screen overflow-x-hidden bg-background pb-24">
+      <div className="mx-auto w-full max-w-6xl min-w-0 px-4 pt-5">
         <AdminDashboardSummary dashboard={dashboard} />
 
-        <section className="mt-4 rounded-3xl border border-border/70 bg-card/85 p-3">
+        <div className="mt-4">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <button
                 type="button"
-                className="group flex w-full items-center justify-between rounded-2xl border border-primary/40 bg-[hsl(var(--primary)/0.16)] px-4 py-3 text-left transition-colors hover:bg-[hsl(var(--primary)/0.20)]"
+                className="group flex h-11 w-full items-center justify-between rounded-lg border border-border bg-card px-3.5 text-left transition-colors hover:bg-secondary"
               >
-                <span className="flex items-center gap-2">
-                  <ActiveTabIcon className="h-4 w-4 text-foreground" />
-                  <span className="font-display text-sm uppercase tracking-wider text-foreground">
-                    {activeTabConfig.label}
-                  </span>
+                <span className="flex items-center gap-2 text-sm font-medium text-foreground">
+                  <ActiveTabIcon className="h-4 w-4 text-primary" />
+                  <span>{activeTabConfig.label}</span>
                 </span>
                 <ChevronDown className="h-4 w-4 text-muted-foreground transition-transform group-data-[state=open]:rotate-180" />
               </button>
             </DropdownMenuTrigger>
             <DropdownMenuContent
               align="start"
-              className="w-[var(--radix-dropdown-menu-trigger-width)] max-w-[calc(100vw-2rem)] rounded-2xl border-border/70 bg-card/95 p-1"
+              className="w-[var(--radix-dropdown-menu-trigger-width)] max-w-[calc(100vw-2rem)] rounded-lg border-border bg-card p-1"
             >
               {tabs.map(({ key, label, icon: Icon }) => (
                 <DropdownMenuItem
                   key={key}
                   onSelect={() => setActiveTab(key)}
-                  className={`flex items-center gap-2 rounded-xl px-3 py-2 font-display text-xs uppercase tracking-wider ${
+                  className={`flex items-center gap-2 rounded-md px-3 py-2 text-sm ${
                     activeTab === key
-                      ? "bg-[hsl(var(--primary)/0.16)] text-foreground"
+                      ? "bg-primary/12 font-medium text-primary"
                       : "text-muted-foreground"
                   }`}
                 >
@@ -108,7 +106,7 @@ export default function AdminDashboardMobilePage() {
               ))}
             </DropdownMenuContent>
           </DropdownMenu>
-        </section>
+        </div>
 
         <div className="mt-4 space-y-4">{renderMobileTab(activeTab, dashboard)}</div>
       </div>

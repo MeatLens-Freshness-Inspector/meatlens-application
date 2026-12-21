@@ -62,56 +62,51 @@ export default function AdminDashboardDesktopPage() {
   const ActiveTabIcon = activeTabConfig.icon;
 
   return (
-    <div className="fixed inset-0 flex flex-col overflow-hidden bg-[radial-gradient(circle_at_top_left,hsl(var(--primary)/0.16),transparent_42%),linear-gradient(180deg,hsl(var(--background)),hsl(var(--background)))] pb-16">
+    <div className="fixed inset-0 flex flex-col overflow-hidden bg-background pb-16">
       <div className="flex flex-1 overflow-hidden">
-        <aside className="w-64 flex-shrink-0 border-r border-border/70 bg-card/95">
-          <div className="flex h-16 items-center border-b border-border/70 px-4">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-border/70 bg-[hsl(var(--primary)/0.15)]">
-              <ShieldCheck className="h-5 w-5 text-primary" />
-            </div>
-            <div className="ml-3">
-              <span className="block font-display text-base font-semibold tracking-tight">
+        <aside className="w-60 flex-shrink-0 border-r border-border bg-card">
+          <div className="flex h-14 items-center gap-2.5 border-b border-border px-4">
+            <ShieldCheck className="h-5 w-5 shrink-0 text-primary" />
+            <div className="min-w-0">
+              <span className="block text-sm font-semibold leading-tight text-foreground">
                 MeatLens
               </span>
-              <span className="block text-[11px] uppercase tracking-[0.22em] text-muted-foreground">
+              <span className="block text-[11px] text-muted-foreground">
                 Admin workspace
               </span>
             </div>
           </div>
-          <nav className="flex flex-col gap-1.5 p-3">
+          <nav className="flex flex-col gap-0.5 p-2.5">
             {tabs.map(({ key, label, icon: Icon }) => (
               <button
                 key={key}
                 type="button"
                 onClick={() => setActiveTab(key)}
-                className={`flex items-center gap-3 rounded-2xl border px-3 py-2.5 text-left transition-all ${
+                className={`flex items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm transition-colors ${
                   activeTab === key
-                    ? "border-primary/40 bg-[hsl(var(--primary)/0.16)] text-foreground shadow-[0_12px_32px_-20px_rgba(0,0,0,0.75)]"
-                    : "border-transparent text-muted-foreground hover:border-border/60 hover:bg-secondary/60 hover:text-foreground"
+                    ? "bg-primary/12 font-medium text-primary"
+                    : "text-muted-foreground hover:bg-secondary hover:text-foreground"
                 }`}
               >
-                <Icon className="h-4 w-4" />
-                <span className="text-sm font-medium">{label}</span>
+                <Icon className="h-4 w-4 shrink-0" />
+                <span>{label}</span>
               </button>
             ))}
           </nav>
         </aside>
 
         <div className="flex flex-1 flex-col overflow-hidden">
-          <header className="flex h-16 flex-shrink-0 items-center justify-between border-b border-border/70 bg-card/95 px-6">
-            <div className="flex items-center gap-3">
-              <h1 className="font-display text-xl font-semibold tracking-tight">
-                Admin Dashboard
-              </h1>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-border/70 bg-background/70 px-2.5 py-1 text-[10px] uppercase tracking-widest text-muted-foreground">
-                <ActiveTabIcon className="h-3.5 w-3.5" />
+          <header className="flex h-14 flex-shrink-0 items-center justify-between border-b border-border bg-card px-6">
+            <div className="flex items-center gap-2">
+              <ActiveTabIcon className="h-4 w-4 text-muted-foreground" />
+              <span className="text-sm font-semibold text-foreground">
                 {activeTabConfig.label}
               </span>
             </div>
           </header>
 
           <main className="flex-1 overflow-auto p-6 pb-20">
-            <div className="mx-auto w-full max-w-7xl min-w-0 space-y-6">
+            <div className="mx-auto w-full max-w-6xl min-w-0 space-y-5">
               <AdminDashboardSummary dashboard={dashboard} />
 
               <div className="space-y-4">
