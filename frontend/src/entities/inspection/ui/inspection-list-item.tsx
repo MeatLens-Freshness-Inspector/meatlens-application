@@ -42,19 +42,19 @@ export function InspectionListItem({ inspection, onClick, onSelect, className }:
   return (
     <Card
       className={cn(
-        "cursor-pointer rounded-2xl border border-border/70 bg-card/95 transition-all hover:-translate-y-0.5 hover:shadow-[0_16px_35px_-24px_rgba(0,0,0,0.75)]",
+        "cursor-pointer rounded-xl border border-border bg-card transition-colors hover:border-foreground/25 hover:bg-surface-elevated/60",
         className
       )}
       onClick={() => { onClick?.(); onSelect?.(inspection); }}
     >
       <CardContent
         data-testid="inspection-card-layout"
-        className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] gap-3 p-3 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:items-center"
+        className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] gap-3 p-3.5 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:items-center"
       >
         {inspection.image_url ? (
           <button
             type="button"
-            className="h-14 w-14 flex-shrink-0 overflow-hidden rounded-xl border border-border/70 touch-manipulation cursor-zoom-in sm:h-16 sm:w-16"
+            className="h-14 w-14 flex-shrink-0 overflow-hidden rounded-lg border border-border touch-manipulation cursor-zoom-in sm:h-16 sm:w-16"
             onClick={(event) => {
               event.stopPropagation();
               setIsPreviewOpen(true);
@@ -68,30 +68,29 @@ export function InspectionListItem({ inspection, onClick, onSelect, className }:
             <img src={inspection.image_url} alt="Sample" className="h-full w-full object-cover" />
           </button>
         ) : (
-          <div className={cn("flex h-14 w-14 flex-shrink-0 items-center justify-center rounded-xl border border-border/70 sm:h-16 sm:w-16", surfaceByClass)}>
-            <span className="font-display text-lg text-muted-foreground">{inspection.meat_type[0].toUpperCase()}</span>
+          <div className={cn("flex h-14 w-14 flex-shrink-0 items-center justify-center rounded-lg border border-border sm:h-16 sm:w-16", surfaceByClass)}>
+            <span className="text-lg font-semibold text-muted-foreground">{inspection.meat_type[0].toUpperCase()}</span>
           </div>
         )}
 
         <div className="min-w-0 flex-1">
           <div className="mb-1 flex flex-wrap items-center gap-2">
-            <span className="rounded-full border border-border/70 bg-background/65 px-2 py-0.5 text-[10px] uppercase tracking-widest text-muted-foreground">
-              {format(new Date(inspection.created_at), "MMM d, yyyy")}
-            </span>
             <FreshnessBadge classification={effectiveClassification} size="sm" />
+            <span className="text-xs text-muted-foreground">
+              {format(new Date(inspection.created_at), "MMM d, yyyy · h:mm a")}
+            </span>
           </div>
 
-          <p className="font-display text-sm font-semibold capitalize truncate">{inspection.meat_type}</p>
+          <p className="truncate text-sm font-semibold capitalize text-foreground">{inspection.meat_type}</p>
           {getMeatTypeScopeLabel(inspection.meat_type) && (
-            <p className="mt-1 text-[10px] uppercase tracking-wider text-warning">
+            <p className="mt-0.5 text-xs font-medium text-warning">
               {getMeatTypeScopeLabel(inspection.meat_type)}
             </p>
           )}
-          <p className="text-xs text-muted-foreground mt-0.5">{format(new Date(inspection.created_at), "h:mm a")}</p>
 
           {locationLabel && (
             <p className="mt-1 flex items-start gap-1 break-words text-xs leading-snug text-muted-foreground">
-              <MapPin className="h-3 w-3 flex-shrink-0" />
+              <MapPin className="mt-0.5 h-3 w-3 flex-shrink-0" />
               <span>{locationLabel}</span>
             </p>
           )}
@@ -99,20 +98,21 @@ export function InspectionListItem({ inspection, onClick, onSelect, className }:
 
         <div
           data-testid="inspection-metrics"
-          className="col-span-2 flex min-w-0 flex-wrap items-end justify-between gap-3 border-t border-border/60 pt-2 sm:col-span-1 sm:block sm:border-t-0 sm:pt-0 sm:text-right"
+          className="col-span-2 flex min-w-0 flex-wrap items-center justify-between gap-2 border-t border-border pt-2.5 sm:col-span-1 sm:flex-col sm:items-end sm:border-t-0 sm:pt-0 sm:text-right"
         >
-          <p className={cn("font-display text-lg font-bold", confidenceTextClass)}>{inspection.confidence_score}%</p>
-          <p className="text-[10px] uppercase tracking-widest text-muted-foreground">confidence</p>
-          <p className="mt-1 flex items-center justify-end gap-1 text-[10px] text-muted-foreground">
-            <Hash className="h-3 w-3" />
-            {inspection.id.slice(0, 6)}
-          </p>
+          <div className="flex items-baseline gap-1.5 sm:flex-col sm:items-end sm:gap-0">
+            <p className={cn("font-mono text-base font-semibold tabular-nums", confidenceTextClass)}>{inspection.confidence_score}%</p>
+            <p className="flex items-center gap-1 font-mono text-[11px] text-muted-foreground">
+              <Hash className="h-3 w-3" />
+              {inspection.id.slice(0, 6)}
+            </p>
+          </div>
           <Button
             type="button"
             data-testid="inspection-open-record"
             variant="outline"
             size="sm"
-            className="mt-2 h-9 w-full min-w-0 basis-full rounded-lg px-3 text-xs sm:basis-auto sm:w-auto"
+            className="h-8 rounded-lg px-3 text-xs"
             onClick={(event) => {
               event.stopPropagation();
               onSelect?.(inspection);

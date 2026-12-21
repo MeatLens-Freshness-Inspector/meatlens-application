@@ -48,74 +48,74 @@ export function AnalysisResultCard({ result, showDetailedResults = true, classNa
 
   return (
     <div className={cn("space-y-3", className)}>
-      <Card className="rounded-2xl border-border/70 bg-card/95">
+      <Card className="rounded-xl border-border bg-card">
         <CardHeader className="pb-3">
-          <div className="flex items-center justify-between">
-            <CardTitle className="text-base font-display uppercase tracking-wider">Classification</CardTitle>
+          <div className="flex items-center justify-between gap-2">
+            <CardTitle className="text-sm font-semibold text-foreground">Classification</CardTitle>
             <FreshnessBadge classification={result.classification} size="lg" />
           </div>
         </CardHeader>
         <CardContent>
-          <p className="text-[10px] font-display uppercase tracking-widest text-muted-foreground">Confidence</p>
-          <div className="mt-1 flex items-center gap-2">
+          <p className="text-xs font-medium text-muted-foreground">Confidence</p>
+          <div className="mt-1.5 flex items-center gap-2.5">
             <div className="h-2 flex-1 overflow-hidden rounded-full bg-secondary">
               <div
                 className={cn("h-full rounded-full transition-all", confidenceFillClass)}
                 style={{ width: `${result.confidence_score}%` }}
               />
             </div>
-            <span className={cn("font-display text-sm font-bold", confidenceTextClass)}>{result.confidence_score}%</span>
+            <span className={cn("font-mono text-sm font-semibold tabular-nums", confidenceTextClass)}>{result.confidence_score}%</span>
           </div>
           {showDetailedResults && (
-            <>
-              <p className="mt-2 text-[10px] uppercase tracking-widest text-muted-foreground">Source: {sourceLabel}</p>
+            <div className="mt-3 space-y-1 border-t border-border pt-3 text-xs text-muted-foreground">
+              <p>Source: <span className="text-foreground">{sourceLabel}</span></p>
               {typeof result.freshness_score === "number" && (
-                <p className="mt-1 text-[11px] text-muted-foreground">Freshness score: {Math.round(result.freshness_score)}/100</p>
+                <p>Freshness score: <span className="font-mono tabular-nums text-foreground">{Math.round(result.freshness_score)}/100</span></p>
               )}
               {result.recommendation && (
-                <p className="mt-1 text-[11px] text-muted-foreground">Recommendation: {result.recommendation}</p>
+                <p>Recommendation: <span className="text-foreground">{result.recommendation}</span></p>
               )}
               {result.model_confidence_score !== null && result.model_confidence_score !== undefined && (
-                <p className={cn("mt-1 text-[11px]", modelConfidenceClass)}>
-                  Model confidence: {result.model_confidence_score}%
+                <p className={cn(modelConfidenceClass)}>
+                  Model confidence: <span className="font-mono tabular-nums">{result.model_confidence_score}%</span>
                 </p>
               )}
               {modelOutputRows.length > 0 && (
-                <div className="mt-3">
-                  <p className="mb-2 text-[10px] font-display uppercase tracking-widest text-muted-foreground">
-                    Model Output Probabilities
+                <div className="pt-2">
+                  <p className="mb-1.5 text-xs font-medium text-muted-foreground">
+                    Model output probabilities
                   </p>
-                  <div className="space-y-1.5">
+                  <div className="divide-y divide-border rounded-lg border border-border bg-surface-elevated">
                     {modelOutputRows.map((row) => (
                       <div
                         key={row.label}
-                        className="flex items-center justify-between gap-2 rounded-md border border-border/60 bg-secondary/20 px-2 py-1.5 text-[11px]"
+                        className="flex items-center justify-between gap-2 px-3 py-1.5 text-xs"
                       >
-                          <span className="capitalize text-muted-foreground">{row.label}</span>
-                          <span className="font-semibold text-foreground">{Math.round(row.probability * 100)}%</span>
+                        <span className="capitalize text-muted-foreground">{row.label}</span>
+                        <span className="font-mono font-medium tabular-nums text-foreground">{Math.round(row.probability * 100)}%</span>
                       </div>
                     ))}
                   </div>
                 </div>
               )}
-            </>
+            </div>
           )}
         </CardContent>
       </Card>
 
-      <Card className="rounded-2xl border-border/70 bg-card/95">
-        <CardHeader className="pb-3">
-          <CardTitle className="text-sm font-display uppercase tracking-wider">Analysis</CardTitle>
+      <Card className="rounded-xl border-border bg-card">
+        <CardHeader className="pb-2">
+          <CardTitle className="text-sm font-semibold text-foreground">Analysis</CardTitle>
         </CardHeader>
         <CardContent>
           <p className="text-sm leading-relaxed text-secondary-foreground">{result.explanation}</p>
           {showDetailedResults && result.flagged_deviations.length > 0 && (
-            <div className="mt-3">
-              <p className="mb-2 text-[10px] font-display uppercase tracking-widest text-warning">Flagged Deviations</p>
+            <div className="mt-3 border-t border-border pt-3">
+              <p className="mb-1.5 text-xs font-medium text-warning">Flagged deviations</p>
               <ul className="space-y-1">
                 {result.flagged_deviations.map((d, i) => (
                   <li key={i} className="flex items-start gap-2 text-xs text-muted-foreground">
-                    <span className="mt-0.5 text-warning">*</span>
+                    <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-warning" />
                     {d}
                   </li>
                 ))}
