@@ -186,6 +186,7 @@ test("developer bypass allows camera access without completing the pre-scan chec
   await mockCommonApi(page, { userId: "admin-1", isAdmin: true, isDeveloper: true, developerOptionsValid: true });
 
   await page.goto("/inspect");
+  await page.getByRole("button", { name: /review checklist/i }).click();
   await expect(page.getByText(/developer bypass active/i)).toBeVisible();
   await expect(page.getByLabel(/open camera/i)).toBeEnabled();
 });
@@ -200,6 +201,7 @@ test("manual camera controls apply focus and exposure constraints when supported
   await completePreScanChecklist(page);
   await page.getByRole("button", { name: /in-app cam/i }).click();
   await expect(page.getByRole("button", { name: /capture/i })).toBeVisible();
+  await page.getByRole("button", { name: /camera settings/i }).click();
 
   await expect(page.getByText(/camera controls/i)).toBeVisible();
   await expect(page.getByLabel(/focus mode/i)).toBeVisible();
@@ -244,7 +246,7 @@ test("manual camera controls apply focus and exposure constraints when supported
   expect(hasExposure).toBeTruthy();
 });
 
-test("shows unsupported message when manual controls are unavailable", async ({ page }) => {
+test("hides camera settings when manual controls are unavailable", async ({ page }) => {
   await installMockCamera(page, {
     capabilities: {
       torch: false,
@@ -266,6 +268,6 @@ test("shows unsupported message when manual controls are unavailable", async ({ 
   await page.getByRole("button", { name: /in-app cam/i }).click();
   await expect(page.getByRole("button", { name: /capture/i })).toBeVisible();
 
-  await expect(page.getByText(/manual camera controls are unavailable on this device\/browser/i)).toBeVisible();
+  await expect(page.getByRole("button", { name: /camera settings/i })).toHaveCount(0);
   await expect(page.getByLabel(/focus mode/i)).toHaveCount(0);
 });

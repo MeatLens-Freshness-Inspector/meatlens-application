@@ -15,7 +15,7 @@ import {
 import { Input } from "@/shared/ui";
 import { SmartPagination } from "@/shared/ui/SmartPagination";
 import type { AdminDashboardPageViewModel } from "@/widgets/admin-dashboard";
-import { getInspectorLabel } from "@/widgets/admin-dashboard";
+import { getInspectorLabel } from "../lib/dashboard";
 
 type InspectionsTabContentProps = {
   dashboard: AdminDashboardPageViewModel;

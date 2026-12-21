@@ -266,13 +266,13 @@ async function openMessagesPage(
 test("mobile opens on the list screen and does not fetch a thread until the user taps a contact", async ({ page }) => {
   const api = await openMessagesPage(page, { width: 390, height: 844 });
 
-  await expect(page.getByRole("heading", { name: /contact directory/i })).toBeVisible();
-  await expect(page.getByRole("heading", { name: /conversation thread/i })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: /people you can message/i })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /chat with chief admin|choose someone to message/i })).toHaveCount(0);
   expect(api.messageRequests).toEqual([]);
 
   await page.getByRole("button", { name: /chief admin/i }).click();
 
-  await expect(page.getByRole("heading", { name: /conversation thread/i })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /chat with chief admin/i })).toBeVisible();
   await expect(page.getByRole("heading", { name: /^messages$/i })).toHaveCount(0);
   await expect.poll(() => api.messageRequests.length).toBe(1);
   expect(api.messageRequests[0]).toBe("admin-1");
@@ -289,17 +289,17 @@ test("mobile thread back returns to the list screen without leaving the route", 
 
   await page.getByRole("button", { name: /back to contacts/i }).click();
 
-  await expect(page.getByRole("heading", { name: /contact directory/i })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /people you can message/i })).toBeVisible();
   await expect(page.getByRole("heading", { name: /^messages$/i })).toBeVisible();
-  await expect(page.getByRole("heading", { name: /conversation thread/i })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: /chat with chief admin|choose someone to message/i })).toHaveCount(0);
   await expect(page).toHaveURL(/\/messages$/);
 });
 
 test("desktop still auto-selects the first contact and loads its thread on first render", async ({ page }) => {
   const api = await openMessagesPage(page, { width: 1280, height: 900 });
 
-  await expect(page.getByRole("heading", { name: /contact directory/i })).toBeVisible();
-  await expect(page.getByRole("heading", { name: /conversation thread/i })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /people you can message/i })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /chat with chief admin/i })).toBeVisible();
   await expect(page.getByRole("heading", { name: /^messages$/i })).toBeVisible();
   await expect.poll(() => api.messageRequests.length).toBe(1);
   expect(api.messageRequests[0]).toBe("admin-1");
@@ -310,7 +310,7 @@ test("desktop still auto-selects the first contact and loads its thread on first
 
 test("desktop receives realtime messages without polling and deduplicates sent echoes", async ({ page }) => {
   const api = await openMessagesPage(page, { width: 1280, height: 900 });
-  await expect(page.getByRole("status")).toHaveText("Live updates connected");
+  await expect(page.getByRole("status")).toHaveText("Connected");
   await expect.poll(() => api.messageRequests.length).toBe(1);
   expect(api.contactsRequests).toBe(1);
 
@@ -333,7 +333,7 @@ test("desktop receives realtime messages without polling and deduplicates sent e
   expect(api.contactsRequests).toBe(1);
   expect(api.messageRequests).toEqual(["admin-1"]);
 
-  await page.getByPlaceholder(/Message Chief Admin/i).fill("Sent once");
+  await page.getByPlaceholder(/Type your message/i).fill("Sent once");
   await page.getByRole("button", { name: /^send$/i }).click();
   const sentMessageBubble = page.locator("p.whitespace-pre-wrap").filter({ hasText: /^Sent once$/ });
   await expect(sentMessageBubble).toBeVisible();
@@ -359,7 +359,7 @@ test("desktop receives realtime messages without polling and deduplicates sent e
   const initialStreamReadyCount = await page.evaluate(() => (
     (window as typeof window & { __userChatStreamReadyCount?: number }).__userChatStreamReadyCount ?? 0
   ));
-  await page.getByRole("button", { name: /refresh messages/i }).click();
+  await page.getByRole("button", { name: /refresh contacts/i }).click();
   await expect.poll(() => api.contactsRequests).toBe(2);
   await expect.poll(() => api.messageRequests.length).toBe(2);
   await expect.poll(() => page.evaluate(() => (
@@ -373,6 +373,6 @@ test("desktop receives realtime messages without polling and deduplicates sent e
     await (window as typeof window & { __emitUserChatEvent?: (event: string, data: unknown) => Promise<void> })
       .__emitUserChatEvent?.("status", { state: "realtime_unavailable" });
   });
-  await expect(page.getByRole("status")).toHaveText("Live updates disconnected");
+  await expect(page.getByRole("status")).toHaveText("Offline");
   await expect(page.getByRole("button", { name: /^reconnect$/i })).toBeVisible();
 });

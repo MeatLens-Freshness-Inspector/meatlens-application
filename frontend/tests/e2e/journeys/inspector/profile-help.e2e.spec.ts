@@ -3,12 +3,13 @@ import type { ApiSpy } from "../../../support/fixtures/app";
 import { mockCommonApi, seedSignedInSession } from "../../../support/fixtures/app";
 
 async function completeHelpReplay(page: Page): Promise<void> {
+  await page.getByRole("button", { name: /show the camera mode action/i }).click();
   await page.getByRole("button", { name: /review inspection scope/i }).click();
   await page.getByRole("button", { name: /choose market/i }).click();
   await page.getByRole("button", { name: /review pre-scan protocol/i }).click();
-  await page.getByRole("button", { name: /open capture/i }).click();
-  await page.getByRole("button", { name: /run analysis/i }).click();
-  await page.getByRole("button", { name: /save result/i }).click();
+  await page.getByRole("button", { name: /capture sample/i }).click();
+  await page.getByRole("button", { name: /save record/i }).click();
+  await page.getByRole("button", { name: /dispute result/i }).click();
 }
 
 async function completeFullTutorialReplay(page: Page): Promise<void> {
@@ -17,11 +18,12 @@ async function completeFullTutorialReplay(page: Page): Promise<void> {
   await page.getByRole("button", { name: /show my access code/i }).click();
   await page.getByRole("button", { name: /open help from profile/i }).click();
   await completeHelpReplay(page);
-  await page.getByRole("button", { name: /open a saved inspection/i }).click();
-  await page.getByRole("button", { name: /review the freshness details/i }).click();
-  await page.getByRole("button", { name: /return to the history list/i }).click();
-  await page.getByRole("button", { name: /open messages/i }).click();
-  await page.getByRole("button", { name: /open conversation thread/i }).click();
+  await page.getByRole("button", { name: /open record/i }).click();
+  await page.getByRole("button", { name: /review saved result/i }).click();
+  await page.getByRole("button", { name: /back to saved inspections/i }).click();
+  await page.getByRole("button", { name: /export all inspections as pdf/i }).click();
+  await page.getByRole("button", { name: /^message$/i }).click();
+  await page.getByRole("button", { name: /^send$/i }).click();
 }
 
 test("shows a Help entry in inspector profile and opens the help hub", async ({ page }) => {

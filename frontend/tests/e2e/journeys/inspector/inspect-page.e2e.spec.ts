@@ -13,6 +13,13 @@ async function completePreScanChecklist(page: Page) {
   await page.getByRole("radio", { name: "Area Clean: Yes" }).click();
 }
 
+async function selectOldMarket(page: Page) {
+  const marketSelect = page.getByRole("combobox", { name: "Change location" });
+  await expect(marketSelect).toBeEnabled();
+  await marketSelect.click();
+  await page.getByRole("option", { name: "Old Market" }).click();
+}
+
 test("prevents saving the same analyzed record more than once", async ({ page }) => {
   test.setTimeout(120_000);
 
@@ -75,7 +82,8 @@ test("prevents saving the same analyzed record more than once", async ({ page })
   await page.goto("/inspect");
   await completePreScanChecklist(page);
   await uploadSamplePhoto(page);
-  await page.getByRole("button", { name: "Analyze Sample" }).click();
+  await selectOldMarket(page);
+  await page.getByRole("button", { name: "Save Record" }).click();
   await expect.poll(() => uploadCalls).toBe(1);
   await expect.poll(() => createCalls).toBe(1);
   expect(JSON.parse(createPayload)).toMatchObject({ location: "Old Market" });
@@ -173,11 +181,10 @@ test("waits for the in-flight GPS capture before auto-saving the inspection payl
   await page.goto("/inspect");
   await completePreScanChecklist(page);
   await expect(
-    page.getByText(/Manual location is saved, and real-time GPS coordinates are captured when available/i),
+    page.getByText(/Location will be detected automatically after capture/i),
   ).toBeVisible();
 
   await uploadSamplePhoto(page);
-  await page.getByRole("button", { name: "Analyze Sample" }).click();
   await expect.poll(() => createCalls, { timeout: 15_000 }).toBe(1);
   await expect(
     page.getByText("Old Market | Lat: 14.599500 | Long: 120.984200", { exact: true }),
@@ -243,9 +250,10 @@ test("protocol failure auto-classifies the capture as spoiled and skips analyze"
   await page.getByRole("radio", { name: "Area Clean: Yes" }).click();
 
   await uploadSamplePhoto(page);
-  await page.getByRole("button", { name: "Analyze Sample" }).click();
 
   await expect(page.getByText(/protocol result: spoiled/i)).toBeVisible();
+  await selectOldMarket(page);
+  await page.getByRole("button", { name: "Save Record" }).click();
   await expect(
     page.getByText(/one or more safety protocol answers were marked as no/i),
   ).toBeVisible();
@@ -274,7 +282,7 @@ test("shows a pork-only scope reminder in inspect and links to the full referenc
 
   await page.goto("/inspect");
 
-  await expect(page.getByRole("heading", { name: /scope reminder/i })).toBeVisible();
+  await page.getByRole("button", { name: "Show scope reminder details" }).click();
   await expect(page.getByText(/pork samples only/i)).toBeVisible();
   await expect(page.getByText(/screening support, not diagnosis/i)).toBeVisible();
   await expect(page.getByText(/final decision remains with the inspector/i)).toBeVisible();

@@ -7,17 +7,19 @@ async function completeRequiredTutorial(page: Page): Promise<void> {
   await page.getByRole("button", { name: /show my account details/i }).click();
   await page.getByRole("button", { name: /show my access code/i }).click();
   await page.getByRole("button", { name: /open help from profile/i }).click();
+  await page.getByRole("button", { name: /show the camera mode action/i }).click();
   await page.getByRole("button", { name: /review inspection scope/i }).click();
   await page.getByRole("button", { name: /choose market/i }).click();
   await page.getByRole("button", { name: /review pre-scan protocol/i }).click();
-  await page.getByRole("button", { name: /open capture/i }).click();
-  await page.getByRole("button", { name: /run analysis/i }).click();
-  await page.getByRole("button", { name: /save result/i }).click();
-  await page.getByRole("button", { name: /open a saved inspection/i }).click();
-  await page.getByRole("button", { name: /review the freshness details/i }).click();
-  await page.getByRole("button", { name: /return to the history list/i }).click();
-  await page.getByRole("button", { name: /open messages/i }).click();
-  await page.getByRole("button", { name: /open conversation thread/i }).click();
+  await page.getByRole("button", { name: /capture sample/i }).click();
+  await page.getByRole("button", { name: /save record/i }).click();
+  await page.getByRole("button", { name: /dispute result/i }).click();
+  await page.getByRole("button", { name: /open record/i }).click();
+  await page.getByRole("button", { name: /review saved result/i }).click();
+  await page.getByRole("button", { name: /back to saved inspections/i }).click();
+  await page.getByRole("button", { name: /export all inspections as pdf/i }).click();
+  await page.getByRole("button", { name: /^message$/i }).click();
+  await page.getByRole("button", { name: /^send$/i }).click();
 }
 
 test("lets inspectors skip onboarding for the current session", async ({ page }) => {
@@ -115,8 +117,10 @@ test("advances through the strict guided tutorial in order", async ({ page }) =>
   await expect(page.getByRole("button", { name: /show my access code/i })).toBeVisible();
   await page.getByRole("button", { name: /show my access code/i }).click();
   await page.getByRole("button", { name: /open help from profile/i }).click();
+  await page.getByRole("button", { name: /show the camera mode action/i }).click();
   await page.getByRole("button", { name: /review inspection scope/i }).click();
-  await expect(page.getByRole("button", { name: /choose market/i })).toBeVisible();
+  await page.getByRole("button", { name: /choose market/i }).click();
+  await expect(page.getByRole("button", { name: /review pre-scan protocol/i })).toBeVisible();
   await expect(page.getByRole("combobox", { name: /select market location/i })).toBeVisible();
 });
 

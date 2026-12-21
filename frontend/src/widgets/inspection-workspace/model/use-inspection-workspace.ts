@@ -9,13 +9,11 @@ import {
   EXPIRED_CERTIFICATE_REASON,
   PROTOCOL_SPOILED_REASON,
   buildProtocolSpoiledAnalysisResult,
-  createEmptyPreScanForm,
   getInspectionDecisionSource,
   getProtocolSpoiledReason,
   hasProtocolFailure,
   isPreScanChecklistComplete as isPreScanChecklistCompleteHelper,
   isCertificateExpired,
-  type InspectionPreScanForm,
 } from "@/entities/inspection";
 import {
   getMockOfflineAnalysisResult,
@@ -36,19 +34,14 @@ import type {
   InspectionSaveStatus,
 } from "./types";
 import { useInspectionAnalysis } from "./use-inspection-analysis";
-import { resolveInspectionModelSelection } from "./analysis-model-selection";
-import { persistPendingScan as persistPendingScanPayload } from "./pending-scan";
-import { resolveInspectionSegmentationDisabled } from "./segmentation-selection";
 import { runInspectionAnalysisWorkflow } from "./run-inspection-analysis";
 import {
-  queueCapturedDocumentationPhoto,
   saveDocumentationPhotoWorkflow,
   uploadAnalysisImageOrQueue,
 } from "./save-inspection-workflow";
-import {
-  useAnalysisModelWarmup,
-  useInspectionDeveloperOptions,
-} from "./use-workspace-environment";
+import { useInspectionModelRuntime } from "./use-inspection-model-runtime";
+import { useInspectionPreScanForm } from "./use-inspection-pre-scan-form";
+import { useInspectionPendingPersistence } from "./use-inspection-pending-persistence";
 import {
   createClientSubmissionId,
   FORCE_RETAKE_CONFIDENCE_THRESHOLD,
@@ -66,12 +59,19 @@ import {
 // Inspection workflow: pre-scan/capture -> local inference -> online save or offline queue.
 export function useInspectionWorkspace(): InspectPageViewModel {
   const { user, profile, isAdmin, isDeveloper } = useAuth();
+  const {
+    developerFlags,
+    disableRoiSegmentation,
+    isDebugFileUploadEnabled,
+    isDeveloperUnlocked,
+    isInAppCameraEnabled,
+    isModelReady,
+    isPreScanBypassed,
+  } = useInspectionModelRuntime({ userId: user?.id ?? null, isAdmin, isDeveloper });
   const [capturedInput, setCapturedInput] = useState<CapturedImagePayload | null>(null);
   const [captureMode, setCaptureMode] = useState<InspectionCaptureMode>("analyze");
   const [result, setResult] = useState<AnalysisResult | null>(null);
-  const [preScanForm, setPreScanForm] = useState<InspectionPreScanForm>(() =>
-    createEmptyPreScanForm(),
-  );
+  const { handlePreScanFieldChange, preScanForm, resetPreScanForm } = useInspectionPreScanForm();
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [isImmediateAnalysisPending, setIsImmediateAnalysisPending] = useState(false);
   const [saveStatus, setSaveStatus] = useState<InspectionSaveStatus>("idle");
@@ -125,89 +125,17 @@ export function useInspectionWorkspace(): InspectPageViewModel {
     applyLocationResolution(coordinates);
   }, [applyLocationResolution, coordinates]);
 
-  const { developerFlags, isDeveloperUnlocked } = useInspectionDeveloperOptions(
-    user?.id ?? null,
-    isDeveloper,
-  );
-
-  const selectedAnalysisModel = resolveInspectionModelSelection(
-    user ? { id: user.id } : null,
-    isAdmin,
-    isDeveloper,
-    isDeveloperUnlocked,
-    developerFlags.selectedModel,
-  );
-
-  const isModelReady = useAnalysisModelWarmup(selectedAnalysisModel);
-
-  const isPreScanBypassed = Boolean(
-    user &&
-    isAdmin &&
-    isDeveloperUnlocked &&
-    developerFlags.bypassPreScanChecklist,
-  );
+  const { persistPendingDocumentationPhoto, persistPendingScan } = useInspectionPendingPersistence({
+    userId: user?.id ?? null,
+    selectedLocation,
+    inspectionDecisionSource,
+    isPreScanBypassed,
+    preScanForm,
+    coordinates,
+  });
   const isPreScanChecklistComplete = isPreScanBypassed
     ? true
     : isPreScanChecklistCompleteHelper(preScanForm);
-  const disableRoiSegmentation = resolveInspectionSegmentationDisabled(
-    isDeveloper,
-    isDeveloperUnlocked,
-    developerFlags.disableRoiSegmentation,
-  );
-
-  const persistPendingScan = useCallback(
-    async (
-      submissionId: string,
-      capture: CapturedImagePayload,
-      queuedAt: string,
-      analysisResult?: AnalysisResult,
-      nextCoordinates?: InspectionCoordinates | null,
-    ) => {
-      if (!user) {
-        return;
-      }
-
-      await persistPendingScanPayload({
-        submissionId,
-        capture,
-        queuedAt,
-        userId: user.id,
-        selectedLocation,
-        inspectionDecisionSource,
-        isPreScanBypassed,
-        preScanForm,
-        analysisResult,
-        nextCoordinates,
-      });
-    },
-    [
-      inspectionDecisionSource,
-      isPreScanBypassed,
-      preScanForm,
-      selectedLocation,
-      user,
-    ],
-  );
-
-  const persistPendingDocumentationPhoto = useCallback(
-    async (submissionId: string, capture: CapturedImagePayload, queuedAt: string) => {
-      if (!user) return;
-      await queueCapturedDocumentationPhoto({
-        submissionId, capture, queuedAt, userId: user.id, selectedLocation, coordinates, preScanForm,
-      });
-    },
-    [coordinates, preScanForm, selectedLocation, user],
-  );
-
-  const handlePreScanFieldChange = useCallback(
-    (field: keyof InspectionPreScanForm, value: string) => {
-      setPreScanForm((current) => ({
-        ...current,
-        [field]: value,
-      }));
-    },
-    [],
-  );
 
   const handleCapture = useCallback((capture: CapturedImagePayload) => {
     if (saveStatus === "saving") return;
@@ -524,7 +452,7 @@ export function useInspectionWorkspace(): InspectPageViewModel {
     setCaptureMode("analyze");
     setResult(null);
     setIsImmediateAnalysisPending(false);
-    setPreScanForm(createEmptyPreScanForm());
+    resetPreScanForm();
     setCoordinates(null);
     setCoordinateStatus("idle");
     setLocationResolution("pending");
@@ -536,24 +464,13 @@ export function useInspectionWorkspace(): InspectPageViewModel {
     autoSaveAttemptedRef.current = false;
     setClientSubmissionId(null);
     queuedAtRef.current = null;
-  }, [resetDispute]);
+  }, [resetDispute, resetPreScanForm]);
 
   const handleCaptureModeChange = useCallback((mode: InspectionCaptureMode) => {
     if (capturedInput || saveStatus === "saving") return;
     setCaptureMode(mode);
   }, [capturedInput, saveStatus]);
 
-  const isDebugFileUploadEnabled = Boolean(
-    user &&
-    isAdmin &&
-    isDeveloperUnlocked &&
-    developerFlags.enableDebugFileUpload,
-  );
-  const isInAppCameraEnabled = Boolean(
-    user &&
-    isAdmin &&
-    isDeveloperUnlocked,
-  );
   const confidenceSummaryClass = result ? getConfidenceTextClass(result.confidence_score) : "";
   const analysisState = useInspectionAnalysis({
     isModelReady,
