@@ -7,7 +7,7 @@ services:
     healthCheckPath: /api/analysis/health
     buildFilter:
       paths:
-        - backend/**
+        - meatlens-app-backend/**
         - package.json
         - package-lock.json
         - .npmrc
@@ -41,7 +41,7 @@ services:
     runtime: node
     schedule: "10 0 * * *"
     buildCommand: npm ci && npm run build
-    startCommand: npm run capture:model-accuracy --workspace backend
+    startCommand: npm run capture:model-accuracy --workspace meatlens-app-backend
     envVars:
       - key: NODE_VERSION
         value: "22.23.4"
