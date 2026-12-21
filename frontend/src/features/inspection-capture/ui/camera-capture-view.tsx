@@ -69,7 +69,7 @@ export function CameraCaptureView({
 
   return (
     <div className={cn("flex flex-col items-center gap-4", className)}>
-      <div className="relative w-full overflow-hidden rounded-2xl border border-border/70 bg-secondary aspect-[4/3] shadow-inner">
+      <div className="relative w-full overflow-hidden rounded-xl border border-border bg-secondary aspect-[4/3]">
         {capturedImage ? (
           <>
             <img
@@ -93,11 +93,11 @@ export function CameraCaptureView({
             </div>}
 
             {showModelInputPreview && (
-              <div className="absolute right-3 top-3 rounded-lg border border-primary/30 bg-background/86 p-1.5 shadow-md">
-                <p className="mb-1 text-[9px] font-display uppercase tracking-widest text-muted-foreground">
-                  Model Input
+              <div className="absolute right-3 top-3 rounded-lg border border-border bg-background/90 p-1.5 backdrop-blur-sm">
+                <p className="mb-1 text-[10px] font-medium text-muted-foreground">
+                  Model input
                 </p>
-                <div className="h-14 w-14 overflow-hidden rounded-md border border-border/70 bg-secondary">
+                <div className="h-14 w-14 overflow-hidden rounded-md border border-border bg-secondary">
                   {modelInputPreview ? (
                     <img
                       src={modelInputPreview}
@@ -110,8 +110,8 @@ export function CameraCaptureView({
                     </div>
                   )}
                 </div>
-                <p className="mt-1 text-[9px] font-display uppercase tracking-widest text-muted-foreground">
-                  224x224
+                <p className="mt-1 font-mono text-[9px] text-muted-foreground tabular-nums">
+                  224×224
                 </p>
               </div>
             )}
@@ -123,8 +123,8 @@ export function CameraCaptureView({
             {!isVideoReady && (
               <div className="absolute inset-0 flex items-center justify-center bg-secondary/80">
                 <div className="text-center text-muted-foreground">
-                  <Camera className="mx-auto mb-2 h-12 w-12 animate-pulse" />
-                  <p className="font-display text-xs uppercase tracking-wider">Starting camera...</p>
+                  <Camera className="mx-auto mb-2 h-10 w-10 animate-pulse" />
+                  <p className="text-xs font-medium">Starting camera...</p>
                 </div>
               </div>
             )}
@@ -148,17 +148,17 @@ export function CameraCaptureView({
             )}
           </>
         ) : (
-          <div className="flex h-full flex-col items-center justify-center gap-3 text-muted-foreground">
-            <Camera className="h-12 w-12" />
-            <p className="font-display text-xs uppercase tracking-wider">Ready to capture</p>
-            {error && <p className="mt-2 px-4 text-center text-[10px] text-destructive">Error: {error}</p>}
+          <div className="flex h-full flex-col items-center justify-center gap-2 text-muted-foreground">
+            <Camera className="h-10 w-10" />
+            <p className="text-sm font-medium">Ready to capture</p>
+            {error && <p className="mt-1 px-4 text-center text-xs text-destructive">Error: {error}</p>}
           </div>
         )}
         <canvas ref={canvasRef} className="hidden" />
       </div>
 
       {isStreaming && isVideoReady && hasCameraSettings && (
-        <div className="w-full rounded-2xl border border-border/70 bg-background/65 p-3 shadow-sm">
+        <div className="w-full rounded-lg border border-border bg-surface-elevated p-3">
           <button
             type="button"
             className="flex w-full items-center justify-between gap-2 text-left text-sm font-medium text-foreground"
@@ -176,7 +176,7 @@ export function CameraCaptureView({
           {isCameraSettingsOpen && (
             <div id="camera-settings-panel" className="mt-3">
               <div className="mb-2 flex items-center justify-between gap-2">
-                <p className="text-[11px] font-display uppercase tracking-widest text-muted-foreground">Camera Controls</p>
+                <p className="text-xs font-medium text-muted-foreground">Camera controls</p>
                 {torchSupported && (
                   <Button
                     type="button"
