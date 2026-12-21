@@ -92,36 +92,36 @@ export function DocumentationPhotoDetails({ entry, imageUrl }: DocumentationPhot
         </DialogContent>
       </Dialog>
 
-      <dl className="grid gap-3 sm:grid-cols-2">
-        <div className="rounded-xl border border-border/70 bg-card p-4">
-          <dt className="text-xs uppercase tracking-widest text-muted-foreground">Photo type</dt>
-          <dd className="mt-1 text-base font-semibold">Documentation photo</dd>
+      <dl className="grid divide-y divide-border overflow-hidden rounded-xl border border-border bg-card sm:grid-cols-2">
+        <div className="p-3.5">
+          <dt className="text-xs font-medium text-muted-foreground">Photo type</dt>
+          <dd className="mt-0.5 text-sm font-semibold">Documentation photo</dd>
         </div>
-        <div className="rounded-xl border border-border/70 bg-card p-4">
-          <dt className="text-xs uppercase tracking-widest text-muted-foreground">Result</dt>
-          <dd className="mt-1 text-base font-semibold text-warning">No analysis performed</dd>
+        <div className="p-3.5 sm:border-l sm:border-border sm:!border-t-0">
+          <dt className="text-xs font-medium text-muted-foreground">Result</dt>
+          <dd className="mt-0.5 text-sm font-semibold text-warning">No analysis performed</dd>
         </div>
-        <div className="rounded-xl border border-border/70 bg-card p-4">
-          <dt className="text-xs uppercase tracking-widest text-muted-foreground">Captured</dt>
-          <dd className="mt-1 text-base font-semibold">
+        <div className="p-3.5">
+          <dt className="text-xs font-medium text-muted-foreground">Captured</dt>
+          <dd className="mt-0.5 text-sm font-semibold">
             {formatCaptureDate(entry.capturedAt)} at {formatCaptureTime(entry.capturedAt)}
           </dd>
         </div>
-        <div className="rounded-xl border border-border/70 bg-card p-4">
-          <dt className="text-xs uppercase tracking-widest text-muted-foreground">Sync status</dt>
-          <dd className="mt-1 text-base font-semibold">
+        <div className="p-3.5 sm:border-l sm:border-border">
+          <dt className="text-xs font-medium text-muted-foreground">Sync status</dt>
+          <dd className="mt-0.5 text-sm font-semibold">
             {isPending ? "Waiting to sync" : "Saved to history"}
           </dd>
         </div>
-        <div className="rounded-xl border border-border/70 bg-card p-4 sm:col-span-2">
-          <dt className="text-xs uppercase tracking-widest text-muted-foreground">Location</dt>
-          <dd className="mt-1 break-words text-base font-semibold">
+        <div className="p-3.5 sm:col-span-2">
+          <dt className="text-xs font-medium text-muted-foreground">Location</dt>
+          <dd className="mt-0.5 break-words text-sm font-semibold">
             {entry.location || "Not recorded"}
           </dd>
         </div>
-        <div className="rounded-xl border border-border/70 bg-card p-4 sm:col-span-2">
-          <dt className="text-xs uppercase tracking-widest text-muted-foreground">Stall number</dt>
-          <dd className="mt-1 text-base font-semibold">
+        <div className="p-3.5 sm:col-span-2">
+          <dt className="text-xs font-medium text-muted-foreground">Stall number</dt>
+          <dd className="mt-0.5 font-mono text-sm font-semibold">
             {isPending ? entry.photo.stallNumber || "Not recorded" : entry.photo.stall_number || "Not recorded"}
           </dd>
         </div>
@@ -153,10 +153,10 @@ function DocumentationPhotoListItem({ entry }: { entry: DocumentationPhotoEntry 
   const statusLabel = isPending ? "Waiting to sync" : "Documentation photo";
 
   return (
-    <Card className="rounded-2xl border border-border/70 bg-card/95 transition-all hover:-translate-y-0.5 hover:shadow-[0_16px_35px_-24px_rgba(0,0,0,0.75)]">
+    <Card className="rounded-xl border border-border bg-card transition-colors hover:border-foreground/25">
       <CardContent
         data-testid="documentation-photo-card-layout"
-        className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] gap-3 p-3 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:items-center"
+        className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] gap-3 p-3.5 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:items-center"
       >
         {imageUrl ? (
           <button
@@ -273,23 +273,23 @@ export function DocumentationPhotoSection({ photos, pendingPhotos }: Documentati
   return (
     <section
       aria-labelledby="documentation-photos-heading"
-      className="rounded-3xl border border-border/70 bg-card/92 p-4"
+      className="rounded-xl border border-border bg-card p-4 sm:p-5"
     >
       <div className="flex items-start justify-between gap-3">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <h2 id="documentation-photos-heading" className="font-display text-base font-semibold">
+            <h2 id="documentation-photos-heading" className="text-base font-semibold text-foreground">
               Documentation photos
             </h2>
-            <span className="rounded-full border border-border/70 bg-background/55 px-3 py-1 text-[11px] text-muted-foreground">
-              {entries.length} photo{entries.length === 1 ? "" : "s"}
+            <span className="text-xs font-medium text-muted-foreground tabular-nums">
+              · {entries.length} photo{entries.length === 1 ? "" : "s"}
             </span>
           </div>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Same history format, marked as no analysis result.
+          <p className="mt-0.5 text-sm text-muted-foreground">
+            Saved without running freshness analysis.
           </p>
         </div>
-        <Camera className="mt-1 h-5 w-5 text-primary" aria-hidden="true" />
+        <Camera className="mt-0.5 h-4 w-4 text-muted-foreground" aria-hidden="true" />
       </div>
 
       {entries.length === 0 ? (

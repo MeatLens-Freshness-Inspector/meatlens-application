@@ -25,38 +25,34 @@ export function HistorySidebar({
   totalInspections,
 }: HistorySidebarProps) {
   return (
-    <section className="min-w-0 space-y-4">
-      <Card className="rounded-3xl border-border/70 bg-card/95">
-        <CardHeader>
-          <CardTitle className="text-sm font-display uppercase tracking-wider">
+    <section className="min-w-0 space-y-3">
+      <Card className="rounded-xl border-border bg-card">
+        <CardHeader className="pb-2">
+          <CardTitle className="text-sm font-semibold">
             {hasValidReportDay ? "Selected Day Summary" : "Day Filter Summary"}
           </CardTitle>
         </CardHeader>
         <CardContent className="grid gap-3 sm:grid-cols-2">
-          <div className="rounded-xl border border-border/70 bg-background/55 p-3">
-            <p className="text-[11px] uppercase tracking-widest text-muted-foreground">
-              Day Inspections
-            </p>
-            <p className="mt-1 font-display text-2xl font-semibold">
+          <div className="rounded-lg border border-border bg-surface-elevated p-3">
+            <p className="text-xs text-muted-foreground">Day inspections</p>
+            <p className="mt-0.5 font-mono text-2xl font-semibold tabular-nums">
               {hasValidReportDay ? selectedDayCount : "-"}
             </p>
           </div>
-          <div className="rounded-xl border border-border/70 bg-background/55 p-3">
-            <p className="text-[11px] uppercase tracking-widest text-muted-foreground">
-              Day Avg Confidence
-            </p>
-            <p className="mt-1 font-display text-2xl font-semibold">
+          <div className="rounded-lg border border-border bg-surface-elevated p-3">
+            <p className="text-xs text-muted-foreground">Day avg confidence</p>
+            <p className="mt-0.5 font-mono text-2xl font-semibold tabular-nums">
               {hasValidReportDay ? `${selectedDayAverageConfidence}%` : "-"}
             </p>
           </div>
         </CardContent>
       </Card>
 
-      <Card className="rounded-3xl border-border/70 bg-card/95">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-sm font-display uppercase tracking-wider">
-            <BarChart3 className="h-4 w-4" />
-            Classification Mix
+      <Card className="rounded-xl border-border bg-card">
+        <CardHeader className="pb-2">
+          <CardTitle className="flex items-center gap-2 text-sm font-semibold">
+            <BarChart3 className="h-4 w-4 text-muted-foreground" />
+            Classification mix
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
@@ -66,15 +62,15 @@ export function HistorySidebar({
 
             return (
               <div key={classification}>
-                <div className="mb-1 flex items-center justify-between">
-                  <span className="font-display text-xs uppercase tracking-wider">
+                <div className="mb-1 flex items-center justify-between text-xs">
+                  <span className="font-medium capitalize text-foreground">
                     {classification}
                   </span>
-                  <span className="font-display text-xs text-muted-foreground">
+                  <span className="font-mono tabular-nums text-muted-foreground">
                     {count} ({percentage.toFixed(0)}%)
                   </span>
                 </div>
-                <div className="h-2 w-full overflow-hidden rounded-full bg-secondary">
+                <div className="h-1.5 w-full overflow-hidden rounded-full bg-secondary">
                   <div
                     className={`h-full rounded-full transition-all ${getHistoryClassificationColorClass(classification)}`}
                     style={{ width: `${percentage}%` }}
@@ -86,24 +82,24 @@ export function HistorySidebar({
         </CardContent>
       </Card>
 
-      <Card className="rounded-3xl border-border/70 bg-card/95">
-        <CardHeader>
-          <CardTitle className="text-sm font-display uppercase tracking-wider">
-            Recent Activity by Month
+      <Card className="rounded-xl border-border bg-card">
+        <CardHeader className="pb-2">
+          <CardTitle className="text-sm font-semibold">
+            Recent activity by month
           </CardTitle>
         </CardHeader>
         <CardContent>
           {!monthlyCounts.length ? (
-            <p className="py-4 text-sm text-muted-foreground">No activity yet</p>
+            <p className="py-3 text-sm text-muted-foreground">No activity yet</p>
           ) : (
-            <div className="space-y-2">
+            <div className="divide-y divide-border">
               {monthlyCounts.map((month) => (
                 <div
                   key={month.label}
-                  className="flex items-center justify-between rounded-xl border border-border/70 bg-background/55 px-3 py-2.5"
+                  className="flex items-center justify-between py-2 text-sm"
                 >
                   <span className="text-xs text-muted-foreground">{month.label}</span>
-                  <span className="font-display text-sm font-semibold">{month.count}</span>
+                  <span className="font-mono font-semibold tabular-nums text-foreground">{month.count}</span>
                 </div>
               ))}
             </div>

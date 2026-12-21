@@ -39,8 +39,8 @@ const HistoryPage = () => {
   } = useHistory();
 
   return (
-    <div className="min-h-screen overflow-x-hidden bg-[radial-gradient(circle_at_top_left,hsl(var(--primary)/0.16),transparent_42%),linear-gradient(180deg,hsl(var(--background)),hsl(var(--background)))] pb-24">
-      <div className="mx-auto w-full max-w-6xl min-w-0 px-4 pt-4">
+    <div className="min-h-screen overflow-x-hidden bg-background pb-24">
+      <div className="mx-auto w-full max-w-5xl min-w-0 px-4 pt-5">
         <HistoryHeader
           totalInspections={totalInspections}
         />
