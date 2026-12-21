@@ -10,10 +10,10 @@ function read(relativePath) {
 }
 
 test("transport key configuration is documented as backend-only", () => {
-  const backendEnv = read("backend/.env.example");
-  const deploymentGuide = read("documentation/DEPLOYMENT.md");
-  const securityGuide = read("documentation/SECURITY.md");
-  const apiReference = read("documentation/API_REFERENCE.md");
+  const backendEnv = read("meatlens-app-backend/.env.example");
+  const deploymentGuide = read("meatlens-app-documentation/DEPLOYMENT.md");
+  const securityGuide = read("meatlens-app-documentation/SECURITY.md");
+  const apiReference = read("meatlens-app-documentation/API_REFERENCE.md");
   const renderManifest = read("render.yaml");
 
   assert.match(backendEnv, /^TRANSPORT_RSA_PRIVATE_KEY=/m);
@@ -29,7 +29,7 @@ test("transport key configuration is documented as backend-only", () => {
 });
 
 test("frontend environment examples contain no transport secret", () => {
-  for (const relativePath of ["frontend/.env.example", ".env.docker.example"]) {
+  for (const relativePath of ["meatlens-app-frontend/.env.example", ".env.docker.example"]) {
     const source = read(relativePath);
     assert.doesNotMatch(source, /VITE_.*(?:TRANSPORT|AES|RSA|SECRET|PRIVATE_KEY)/i);
   }

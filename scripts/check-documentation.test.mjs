@@ -12,7 +12,7 @@ test("repository documentation has all required guides and valid local links", (
 
 test("documentation validation reports a missing local markdown target", () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "meatlens-docs-"));
-  const documentationRoot = path.join(root, "documentation");
+  const documentationRoot = path.join(root, "meatlens-app-documentation");
   fs.mkdirSync(documentationRoot, { recursive: true });
 
   for (const fileName of [
@@ -39,7 +39,7 @@ test("documentation validation reports a missing local markdown target", () => {
 
 test("manual content documents automatic and fallback market classification", () => {
   const content = fs.readFileSync(
-    path.join(process.cwd(), "documentation", "manual-content.md"),
+    path.join(process.cwd(), "meatlens-app-documentation", "manual-content.md"),
     "utf8",
   );
 

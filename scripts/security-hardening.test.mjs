@@ -28,7 +28,7 @@ test("repository process runners do not enable shell execution", () => {
 });
 
 test("backend application code has no child-process or dynamic-code execution", () => {
-  for (const file of findSourceFiles("backend/src")) {
+  for (const file of findSourceFiles("meatlens-app-backend/src")) {
     const source = readFileSync(join(repoRoot, file), "utf8");
     assert.doesNotMatch(source, /(?:node:)?child_process|\beval\s*\(|new\s+Function\s*\(/, file);
   }

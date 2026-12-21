@@ -31,17 +31,17 @@ test("Render retains its native lightweight health check", async () => {
 });
 
 test("Messages does not use recurring REST polling", async () => {
-  const modelDirectory = path.join(root, "frontend", "src", "features", "messaging", "model");
+  const modelDirectory = path.join(root, "meatlens-app-frontend", "src", "features", "messaging", "model");
   const sourceNames = (await readdir(modelDirectory)).filter((name) => /\.(?:ts|tsx)$/i.test(name));
   const source = (await Promise.all(
-    sourceNames.map((name) => read(path.join("frontend", "src", "features", "messaging", "model", name))),
+    sourceNames.map((name) => read(path.join("meatlens-app-frontend", "src", "features", "messaging", "model", name))),
   )).join("\n");
 
   assert.doesNotMatch(source, /POLL_INTERVAL|setInterval\s*\(|\b6_000\b/);
 });
 
 test("the authenticated message stream bypasses runtime API caches", async () => {
-  const viteConfig = await read("frontend/vite.config.ts");
+  const viteConfig = await read("meatlens-app-frontend/vite.config.ts");
   const streamRoute = viteConfig.indexOf('url.pathname.endsWith("/api/user-chat/events")');
   const networkOnly = viteConfig.indexOf('handler: "NetworkOnly"', streamRoute);
   const apiCache = viteConfig.indexOf('cacheName: "api-cache"');
@@ -52,7 +52,7 @@ test("the authenticated message stream bypasses runtime API caches", async () =>
 });
 
 test("the Messages realtime journey is part of the pull-request critical suite", async () => {
-  const frontendPackage = JSON.parse(await read("frontend/package.json"));
+  const frontendPackage = JSON.parse(await read("meatlens-app-frontend/package.json"));
   assert.match(
     frontendPackage.scripts["test:e2e:critical"],
     /messages-page\.e2e\.spec\.ts/,
@@ -71,6 +71,6 @@ test("Playwright CI keeps bounded commands and forwards every shard", async () =
   assert.match(workflow, /name: Summarize critical Playwright run/);
   assert.match(workflow, /name: Summarize full Playwright run/);
   assert.match(workflow, /PLAYWRIGHT_WORKERS:\s*8/);
-  const playwrightConfig = await read("frontend/playwright.config.ts");
+  const playwrightConfig = await read("meatlens-app-frontend/playwright.config.ts");
   assert.match(playwrightConfig, /process\.env\.PLAYWRIGHT_WORKERS/);
 });
