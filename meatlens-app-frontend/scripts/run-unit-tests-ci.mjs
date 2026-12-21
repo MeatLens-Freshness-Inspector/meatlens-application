@@ -10,7 +10,7 @@ const shard = shardParts[0];
 const totalShards = shardParts[1];
 
 if (!Number.isInteger(shard) || !Number.isInteger(totalShards) || shard < 1 || shard > totalShards) {
-  console.error("Usage: npm run test:unit:ci -w frontend -- --shard=1/4");
+  console.error("Usage: npm run test:unit:ci -w meatlens-app-frontend -- --shard=1/4");
   process.exit(1);
 }
 

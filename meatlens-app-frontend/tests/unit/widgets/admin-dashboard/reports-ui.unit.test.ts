@@ -12,11 +12,11 @@ test("admin dashboard publishes report widget ownership", () => {
   assert.equal(typeof MobileReportsTab, "function");
 
   const reportsSource = readFileSync(
-    resolve(repositoryRoot, "frontend/src/widgets/admin-dashboard/ui/reports-tab.tsx"),
+    resolve(repositoryRoot, "meatlens-app-frontend/src/widgets/admin-dashboard/ui/reports-tab.tsx"),
     "utf8",
   );
   const mobileReportsSource = readFileSync(
-    resolve(repositoryRoot, "frontend/src/widgets/admin-dashboard/ui/mobile-reports-tab.tsx"),
+    resolve(repositoryRoot, "meatlens-app-frontend/src/widgets/admin-dashboard/ui/mobile-reports-tab.tsx"),
     "utf8",
   );
 

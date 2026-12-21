@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import test from "node:test";
 
-const frontendPackagePath = path.resolve("frontend/package.json");
+const frontendPackagePath = path.resolve("meatlens-app-frontend/package.json");
 const rootPackagePath = path.resolve("package.json");
 
 async function readPackage(packagePath) {
@@ -22,5 +22,5 @@ test("frontend exposes the architecture validation test command", async () => {
 test("root fast validation runs the frontend architecture gate", async () => {
   const rootPackage = await readPackage(rootPackagePath);
 
-  assert.match(rootPackage.scripts["test:fast"], /npm run test:architecture -w frontend/);
+  assert.match(rootPackage.scripts["test:fast"], /npm run test:architecture -w meatlens-app-frontend/);
 });
