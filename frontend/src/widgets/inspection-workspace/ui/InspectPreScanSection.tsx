@@ -35,8 +35,8 @@ function RadioField({
   onFieldChange,
 }: RadioFieldProps) {
   return (
-    <fieldset className="space-y-2">
-      <legend className="text-[11px] uppercase tracking-widest text-muted-foreground">
+    <fieldset className="space-y-1.5">
+      <legend className="text-xs font-medium text-foreground">
         {label}
       </legend>
       <RadioGroup
@@ -44,7 +44,7 @@ function RadioField({
         disabled={disabled}
         aria-label={label}
         onValueChange={(nextValue) => onFieldChange(field, nextValue)}
-        className="grid grid-cols-1 gap-2 sm:grid-cols-2"
+        className="grid grid-cols-2 gap-2"
       >
         {RADIO_OPTIONS.map((option) => {
           const id = `${field}-${option.value}`;
@@ -55,10 +55,10 @@ function RadioField({
               key={option.value}
               htmlFor={id}
               className={cn(
-                "flex min-h-12 cursor-pointer touch-manipulation items-center gap-3 rounded-xl border px-4 py-3 text-sm font-medium transition-colors focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2",
+                "flex min-h-10 cursor-pointer touch-manipulation items-center gap-2.5 rounded-lg border px-3 py-2 text-sm font-medium transition-colors focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2",
                 isSelected
                   ? "border-primary bg-primary/10 text-foreground"
-                  : "border-input bg-background text-muted-foreground hover:border-primary/60 hover:text-foreground",
+                  : "border-input bg-background text-muted-foreground hover:border-foreground/30 hover:text-foreground",
                 disabled && "cursor-not-allowed opacity-60",
               )}
             >
@@ -66,7 +66,7 @@ function RadioField({
                 id={id}
                 value={option.value}
                 aria-label={`${label}: ${option.label}`}
-                className="h-5 w-5 shrink-0"
+                className="h-4 w-4 shrink-0"
               />
               <span>{option.label}</span>
             </Label>
@@ -93,33 +93,40 @@ export function InspectPreScanSection({
   }, [isChecklistComplete]);
 
   return (
-    <section className="mt-4 rounded-3xl border border-border/70 bg-card/92 p-4">
+    <section className="rounded-xl border border-border bg-card p-4 sm:p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="space-y-1">
-          <div className="flex items-center gap-2 text-sm font-display uppercase tracking-wider text-muted-foreground">
-            <ShieldAlert className="h-4 w-4" />
+          <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
+            <ShieldAlert className="h-4 w-4 text-muted-foreground" />
             Before you scan
           </div>
           <p className="text-xs leading-relaxed text-muted-foreground">
-            Check the stall details and safety conditions before taking a photo. Any safety answer marked
+            Check stall details and safety conditions before taking a photo. Any safety answer marked
             <span className="font-semibold text-foreground"> No </span>
-            will skip AI and record the inspection as spoiled.
+            skips AI analysis and records the inspection as spoiled.
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <span className="rounded-full border border-border/70 bg-background/55 px-3 py-1 text-[11px] uppercase tracking-widest text-muted-foreground">
-            {isBypassed ? "Developer Bypass" : isChecklistComplete ? "Checklist Complete" : "Required"}
+          <span
+            className={cn(
+              "rounded-md border px-2 py-0.5 text-xs font-medium",
+              isChecklistComplete
+                ? "border-fresh/30 bg-fresh/10 text-fresh"
+                : "border-border bg-secondary text-muted-foreground",
+            )}
+          >
+            {isBypassed ? "Developer bypass" : isChecklistComplete ? "Complete" : "Required"}
           </span>
           {(isChecklistComplete || isBypassed) && (
             <button
               type="button"
-              className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl border border-border/70 bg-background/55 px-3 text-xs font-medium text-foreground transition-colors hover:bg-background"
+              className="inline-flex h-8 shrink-0 items-center gap-1 rounded-md border border-border bg-card px-2.5 text-xs font-medium text-foreground transition-colors hover:bg-secondary"
               aria-controls="inspect-pre-scan-fields"
               aria-expanded={isExpanded}
               onClick={() => setIsExpanded((expanded) => !expanded)}
             >
               {isExpanded ? "Hide checklist" : "Review checklist"}
-              {isExpanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+              {isExpanded ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
             </button>
           )}
         </div>
@@ -128,7 +135,7 @@ export function InspectPreScanSection({
       {certificateExpired && (
         <div
           role="alert"
-          className="mt-4 rounded-2xl border border-destructive/40 bg-destructive/10 px-4 py-3 text-xs font-medium text-destructive"
+          className="mt-4 rounded-lg border border-destructive/40 bg-destructive/10 px-3.5 py-2.5 text-xs font-medium text-destructive"
         >
           Certificate is expired. Any captured meat will be automatically classified as
           spoiled, and AI analysis will be skipped.
@@ -136,18 +143,18 @@ export function InspectPreScanSection({
       )}
 
       {isExpanded && (
-        <div id="inspect-pre-scan-fields" className="mt-4">
+        <div id="inspect-pre-scan-fields" className="mt-4 border-t border-border pt-4">
           {isBypassed && (
-            <div className="mb-4 rounded-2xl border border-warning/30 bg-[hsl(var(--warning)/0.08)] px-4 py-3 text-xs text-foreground">
+            <div className="mb-4 rounded-lg border border-warning/30 bg-warning/10 px-3.5 py-2.5 text-xs text-foreground">
               Developer bypass active. Pre-scan answers are optional for this session.
             </div>
           )}
 
           <div className="grid gap-4 lg:grid-cols-2">
-        <div className="space-y-2">
+        <div className="space-y-1.5">
           <Label
             htmlFor="stall-number"
-            className="text-[11px] uppercase tracking-widest text-muted-foreground"
+            className="text-xs font-medium text-foreground"
           >
             Stall Number
           </Label>
@@ -157,15 +164,15 @@ export function InspectPreScanSection({
             value={form.stallNumber}
             disabled={areInputsDisabled}
             onChange={(event) => onFieldChange("stallNumber", event.target.value)}
-            className="h-10 rounded-xl"
+            className="h-10 rounded-lg"
             placeholder="e.g. 12-A"
           />
         </div>
 
-        <div className="space-y-2">
+        <div className="space-y-1.5">
           <Label
             htmlFor="certificate-proof"
-            className="text-[11px] uppercase tracking-widest text-muted-foreground"
+            className="text-xs font-medium text-foreground"
           >
             Meat Inspection Certificate Proof
           </Label>
@@ -177,15 +184,15 @@ export function InspectPreScanSection({
             onChange={(event) =>
               onFieldChange("meatInspectionCertificateProof", event.target.value)
             }
-            className="h-10 rounded-xl"
+            className="h-10 rounded-lg"
             placeholder="Certificate number or proof reference"
           />
         </div>
 
-        <div className="space-y-2">
+        <div className="space-y-1.5">
           <Label
             htmlFor="meat-expiry-date"
-            className="text-[11px] uppercase tracking-widest text-muted-foreground"
+            className="text-xs font-medium text-foreground"
           >
             Meat Expiry Date
           </Label>
@@ -196,7 +203,7 @@ export function InspectPreScanSection({
             value={form.meatExpiryDate}
             disabled={areInputsDisabled}
             onChange={(event) => onFieldChange("meatExpiryDate", event.target.value)}
-            className="h-10 rounded-xl"
+            className="h-10 rounded-lg"
           />
         </div>
 
@@ -217,10 +224,10 @@ export function InspectPreScanSection({
         />
 
         {!isBypassed && form.lightColorCorrect === "no" && (
-          <div className="space-y-2">
+          <div className="space-y-1.5">
             <Label
               htmlFor="light-color-observed"
-              className="text-[11px] uppercase tracking-widest text-muted-foreground"
+              className="text-xs font-medium text-foreground"
             >
               What Color?
             </Label>
@@ -230,7 +237,7 @@ export function InspectPreScanSection({
               value={form.lightColorObserved}
               disabled={areInputsDisabled}
               onChange={(event) => onFieldChange("lightColorObserved", event.target.value)}
-              className="h-10 rounded-xl"
+              className="h-10 rounded-lg"
               placeholder="Describe the observed light color"
             />
           </div>
