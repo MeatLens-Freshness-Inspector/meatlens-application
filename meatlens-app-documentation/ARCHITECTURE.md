@@ -37,9 +37,9 @@ controls and Supabase services are the supported operational model.
 ## Backend modular monolith
 
 The backend is one Express process organized into bounded contexts. Bootstrap
-files under `backend/src/bootstrap` own dependency setup and route assembly.
+files under `meatlens-app-backend/src/bootstrap` own dependency setup and route assembly.
 Module presentation routers are mounted by
-`backend/src/bootstrap/routes.ts`; modules expose public composition surfaces
+`meatlens-app-backend/src/bootstrap/routes.ts`; modules expose public composition surfaces
 through `index.ts`, and selected routers also expose factories for injected
 stores or handlers.
 
@@ -58,7 +58,7 @@ projections and bounded reads.
 
 ## Backend module inventory
 
-The current module directories under `backend/src/modules` are:
+The current module directories under `meatlens-app-backend/src/modules` are:
 
 - **access-codes** — onboarding-code validation, creation, deletion, and
   activation state.
@@ -83,7 +83,7 @@ The current module directories under `backend/src/modules` are:
 
 ## Request flow
 
-The application in `backend/src/app.ts` applies cross-cutting behavior in this
+The application in `meatlens-app-backend/src/app.ts` applies cross-cutting behavior in this
 order:
 
 1. Security headers are applied.
@@ -229,13 +229,13 @@ This stateless backend posture is intended for the project’s approximate
 ## Testing architecture
 
 ```text
-backend/tests/unit          # value objects, use cases, adapters, and policies
-backend/tests/integration   # Express routes and auth/security flows
-backend/tests/architecture  # boundaries, route composition, query shape, and module contracts
-frontend/tests/unit         # app, entity, feature, widget, and utility behavior
-frontend/tests/component    # rendered component contracts
-frontend/tests/integration  # cross-feature/browser-adapter behavior
-frontend/tests/e2e          # critical journeys and security/offline flows
+meatlens-app-backend/tests/unit          # value objects, use cases, adapters, and policies
+meatlens-app-backend/tests/integration   # Express routes and auth/security flows
+meatlens-app-backend/tests/architecture  # boundaries, route composition, query shape, and module contracts
+meatlens-app-frontend/tests/unit         # app, entity, feature, widget, and utility behavior
+meatlens-app-frontend/tests/component    # rendered component contracts
+meatlens-app-frontend/tests/integration  # cross-feature/browser-adapter behavior
+meatlens-app-frontend/tests/e2e          # critical journeys and security/offline flows
 ```
 
 Relevant repository gates include documentation validation, linting,

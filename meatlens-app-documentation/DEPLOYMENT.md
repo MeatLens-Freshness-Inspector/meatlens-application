@@ -34,7 +34,7 @@ No Redis, Grafana, queue worker, or separate metrics service is required.
 
 ## Netlify frontend
 
-The root `netlify.toml` uses `frontend/` as the base directory, runs `npm run build`, publishes `frontend/dist`, and rewrites SPA routes to `index.html`.
+The root `netlify.toml` uses `meatlens-app-frontend/` as the base directory, runs `npm run build`, publishes `meatlens-app-frontend/dist`, and rewrites SPA routes to `index.html`.
 
 Configure:
 
@@ -104,7 +104,7 @@ Session cleanup accepts a minimum interval of 300 seconds and is intentionally i
 
 ## Supabase release checklist
 
-- Apply all migrations in `backend/supabase/migrations/` in lexical/timestamp order.
+- Apply all migrations in `meatlens-app-backend/supabase/migrations/` in lexical/timestamp order.
 - Confirm RLS and storage policies are active.
 - Confirm the query-support and bounded-chat migrations are present.
 - Create/verify the inspection-image and developer artifact storage buckets.

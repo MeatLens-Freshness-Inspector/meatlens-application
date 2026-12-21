@@ -95,7 +95,7 @@ The app applies `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, 
 
 ## Verification
 
-Security-sensitive changes must include or update tests under `backend/tests/unit`, `backend/tests/integration`, or `backend/tests/architecture`. The constrained local gate is:
+Security-sensitive changes must include or update tests under `meatlens-app-backend/tests/unit`, `meatlens-app-backend/tests/integration`, or `meatlens-app-backend/tests/architecture`. The constrained local gate is:
 
 ```bash
 npm run security:audit

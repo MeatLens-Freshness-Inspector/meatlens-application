@@ -5,8 +5,8 @@ otherwise, protected operations accept either the `meatlens_session` cookie or
 `Authorization: Bearer <token>`. Request and response bodies use the transport
 envelope rules described in [Security](SECURITY.md).
 
-The source of truth is `backend/src/bootstrap/routes.ts` plus the presentation
-route files under `backend/src/modules/*/presentation`.
+The source of truth is `meatlens-app-backend/src/bootstrap/routes.ts` plus the presentation
+route files under `meatlens-app-backend/src/modules/*/presentation`.
 
 ## Route namespaces
 

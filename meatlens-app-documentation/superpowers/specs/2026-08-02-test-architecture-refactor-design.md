@@ -2,7 +2,7 @@
 
 ## Status
 
-Approved on August 2, 2026. This design supersedes the narrower workspace-local test structure plan in [2026-07-20-test-structure-design.md](/C:/Users/Adriaan%20M.%20Dimate/Desktop/development/school/botchabuster/.worktrees/feat/test-architecture-refactor/docs/superpowers/specs/2026-07-20-test-structure-design.md) for the parts of the repository covered here.
+Approved on August 2, 2026. This design supersedes the narrower workspace-local test structure plan in [2026-07-20-test-structure-design.md](2026-07-20-test-structure-design.md) for the parts of the repository covered here.
 
 ## Goal
 

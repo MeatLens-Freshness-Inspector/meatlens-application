@@ -55,15 +55,15 @@ Supabase provides PostgreSQL, authentication, and storage.
 
 ## Scope and source of truth
 
-Documentation describes the code currently under `backend/src`, especially
-`backend/src/modules`, `backend/src/bootstrap`, and `backend/src/middleware`,
-as well as the Feature-Sliced Design tree under `frontend/src`. Route
+Documentation describes the code currently under `meatlens-app-backend/src`, especially
+`meatlens-app-backend/src/modules`, `meatlens-app-backend/src/bootstrap`, and `meatlens-app-backend/src/middleware`,
+as well as the Feature-Sliced Design tree under `meatlens-app-frontend/src`. Route
 documentation follows the module presentation routers and
-`backend/src/bootstrap/routes.ts`. The removed top-level backend
+`meatlens-app-backend/src/bootstrap/routes.ts`. The removed top-level backend
 `src/routes`, `src/controllers`, `src/services`, and `src/models` directories
 are not valid import locations.
 
-The separate `backend/planned-architecture.md` file is an example and is not a
+The separate `meatlens-app-backend/planned-architecture.md` file is an example and is not a
 source of truth for this documentation set. The supported deployment uses only
 the services already present in the repository and Supabase; Redis, Grafana,
 BullMQ, Prometheus, and other additional infrastructure are not required.

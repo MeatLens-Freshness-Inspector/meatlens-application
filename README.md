@@ -8,9 +8,11 @@ This is a monorepo containing two main applications:
 
 ```
 .
-├── frontend/          # React + TypeScript UI
-├── backend/           # Express.js + Node.js API
-├── package.json       # Monorepo workspace config
+├── meatlens-app-frontend/       # React + TypeScript UI
+├── meatlens-app-backend/        # Express.js + Node.js API
+├── meatlens-app-documentation/  # Product, architecture, and design docs
+├── meatlens-app-intelligence/   # Canonical ONNX models and metadata
+├── package.json                 # Monorepo workspace config
 └── MIGRATION_SUMMARY.md
 ```
 
@@ -56,16 +58,16 @@ npm run build:backend
 
 ## Environment Setup
 
-### Frontend (`frontend/.env`)
+### Frontend (`meatlens-app-frontend/.env`)
 
-Copy `frontend/.env.example` to `frontend/.env`:
+Copy `meatlens-app-frontend/.env.example` to `meatlens-app-frontend/.env`:
 ```
 VITE_API_BASE_URL=http://localhost:3001/api
 ```
 
-### Backend (`backend/.env`)
+### Backend (`meatlens-app-backend/.env`)
 
-Copy `backend/.env.example` to `backend/.env`:
+Copy `meatlens-app-backend/.env.example` to `meatlens-app-backend/.env`:
 ```
 SUPABASE_URL=your_supabase_url
 SUPABASE_SERVICE_KEY=your_supabase_service_role_key
@@ -203,7 +205,7 @@ CI=true timeout 110s npm run test:e2e:full -- --shard=4/4
 ```
 
 Each Playwright lane is capped at 110 seconds in CI. A failing lane keeps its
-`frontend/playwright-report` and `frontend/test-results` diagnostics as a GitHub
+`meatlens-app-frontend/playwright-report` and `meatlens-app-frontend/test-results` diagnostics as a GitHub
 Actions artifact; the job summary also names the exact suite, shard, and command.
 
 On Windows PowerShell, use `npm.cmd` and set CI mode first; Playwright applies
@@ -240,7 +242,7 @@ npm.cmd run test:e2e:full -- --shard=3/4
 
 See `MIGRATION_SUMMARY.md` for migration notes and architecture decisions.
 
-For deployment steps, see `documentation/DEPLOYMENT.md`.
+For deployment steps, see `meatlens-app-documentation/DEPLOYMENT.md`.
 
 ## License
 

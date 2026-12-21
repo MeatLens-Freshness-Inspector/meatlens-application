@@ -24,7 +24,7 @@ The root package is an npm workspace for `frontend` and `backend`; install once 
 ## Configure the backend
 
 ```powershell
-Copy-Item backend/.env.example backend/.env
+Copy-Item meatlens-app-backend/.env.example meatlens-app-backend/.env
 ```
 
 Set at least:
@@ -50,7 +50,7 @@ secret and TTL are optional overrides. Keep all of these values server-side.
 ## Configure the frontend
 
 ```powershell
-Copy-Item frontend/.env.example frontend/.env
+Copy-Item meatlens-app-frontend/.env.example meatlens-app-frontend/.env
 ```
 
 ```env
@@ -65,7 +65,7 @@ complete their CORS preflight.
 
 ## Database and storage
 
-Apply every file in `backend/supabase/migrations/` in filename order using the Supabase migration workflow. Do not edit an existing applied migration; add a new timestamped migration for future schema or index changes.
+Apply every file in `meatlens-app-backend/supabase/migrations/` in filename order using the Supabase migration workflow. Do not edit an existing applied migration; add a new timestamped migration for future schema or index changes.
 
 Create the storage buckets and policies defined by the migrations before testing uploads. The backend creates its local `UPLOAD_DIR` staging directory automatically.
 
@@ -117,7 +117,7 @@ npm run test:fast
 
 ### Backend reports a missing environment variable
 
-Confirm `backend/.env` exists and contains `SUPABASE_URL`, both Supabase keys, `APP_SESSION_SECRET`, and a valid `AUDIT_LOG_KEY`. Restart the backend after editing `.env`.
+Confirm `meatlens-app-backend/.env` exists and contains `SUPABASE_URL`, both Supabase keys, `APP_SESSION_SECRET`, and a valid `AUDIT_LOG_KEY`. Restart the backend after editing `.env`.
 
 ### Browser requests fail with an origin or CSRF error
 

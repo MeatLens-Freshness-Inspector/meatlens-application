@@ -44,7 +44,7 @@ stack is part of the supported deployment.
 
 ```text
 botchabuster/
-├── backend/
+├── meatlens-app-backend/
 │   ├── src/
 │   │   ├── bootstrap/       # dependency setup and route composition
 │   │   ├── modules/         # bounded backend contexts
@@ -55,7 +55,7 @@ botchabuster/
 │   │   └── types/           # shared transport and domain types
 │   ├── supabase/migrations/ # append-only database migrations
 │   └── tests/               # unit, integration, and architecture tests
-├── frontend/
+├── meatlens-app-frontend/
 │   ├── src/app/             # providers, routing, layouts, and composition
 │   ├── src/pages/           # route-level screens
 │   ├── src/widgets/         # page-scale composition
@@ -64,8 +64,8 @@ botchabuster/
 │   └── src/shared/          # generic UI and cross-cutting adapters
 ├── android/                 # Capacitor Android shell and local migrations
 ├── ios/                     # Capacitor iOS shell
-├── documentation/           # current product, architecture, and operations docs
-├── docs/                    # design/specification and research artifacts
+├── meatlens-app-documentation/ # product, architecture, operations, and design docs
+├── meatlens-app-intelligence/  # canonical ONNX models and metadata
 └── scripts/                 # monorepo build, CI, model, and documentation checks
 ```
 
@@ -91,7 +91,7 @@ See [Architecture](ARCHITECTURE.md) for layer boundaries and request flow.
 ## Backend route namespaces
 
 The application mounts module routers through
-`backend/src/bootstrap/routes.ts`:
+`meatlens-app-backend/src/bootstrap/routes.ts`:
 
 `/api/transport`, `/api/analysis`, `/api/profiles`, `/api/inspections`,
 `/api/access-codes`, `/api/stats`, `/api/upload`, `/api/auth`, `/api/chat`,
