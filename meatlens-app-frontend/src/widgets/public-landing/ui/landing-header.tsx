@@ -27,25 +27,15 @@ export function LandingHeader({ isSignedIn }: LandingHeaderProps) {
         <div className="flex items-center gap-10">
           <Link
             to="/"
-            className="flex items-center gap-3 text-left text-[var(--landing-ink)]"
+            className="flex items-center gap-2.5 text-left text-[var(--landing-ink)]"
           >
-            <svg
-              aria-hidden="true"
-              className="h-7 w-7 shrink-0"
-              viewBox="0 0 28 28"
-              fill="none"
-            >
-              <rect width="28" height="28" fill="#111312" />
-              <rect
-                x="6"
-                y="6"
-                width="16"
-                height="16"
-                stroke="#ffffff"
-                strokeWidth="1.5"
-              />
-              <rect x="11" y="11" width="6" height="6" fill="#218c5a" />
-            </svg>
+            <img
+              src="/android-chrome-192x192.png"
+              alt=""
+              width={24}
+              height={24}
+              className="h-6 w-6 shrink-0 object-contain"
+            />
             <span className="text-base font-semibold tracking-[-0.03em]">
               MeatLens
             </span>

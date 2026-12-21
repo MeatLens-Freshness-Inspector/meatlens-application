@@ -14,7 +14,9 @@ const landingStylesSource = readFileSync(
 test("landing page publishes its green and white visual system", () => {
   assert.match(landingPageSource, /landing-page/);
   assert.match(landingStylesSource, /--landing-surface: #ffffff/);
+  assert.match(landingStylesSource, /--landing-surface-muted: #f7f7f8/);
   assert.match(landingStylesSource, /--landing-accent: #218c5a/);
+  assert.match(landingStylesSource, /font-variant-numeric: tabular-nums/);
 });
 
 test("landing page uses the system typography tokens", () => {

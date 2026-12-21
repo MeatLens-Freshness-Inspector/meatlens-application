@@ -55,11 +55,11 @@ export function HeroSection({ isSignedIn, statCards }: HeroSectionProps) {
             </Link>
           </div>
 
-          <div className="mt-12 grid grid-cols-1 divide-y divide-[var(--landing-rule)] border-t border-[var(--landing-rule)] sm:mt-16 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+          <div className="mt-12 grid grid-cols-3 divide-x divide-[var(--landing-rule)] border-t border-[var(--landing-rule)] sm:mt-16">
             {statCards.map((stat) => (
               <div
                 key={stat.label}
-                className="py-5 sm:px-6 sm:first:pl-0 sm:last:pr-0"
+                className="px-3 py-5 first:pl-0 last:pr-0 sm:px-6"
               >
                 <AnimatedStat
                   rawValue={stat.rawValue}

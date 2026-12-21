@@ -150,15 +150,23 @@ export function Simulator() {
             02. Pre-scan safety gate
           </p>
           <label className="flex cursor-pointer items-start gap-3 text-sm text-[var(--landing-ink)]">
-            <input
-              type="checkbox"
-              checked={protocolFailed}
-              onChange={(event) => {
-                stopRun();
-                setProtocolFailed(event.target.checked);
-              }}
-              className="mt-0.5 h-4 w-4 shrink-0 accent-[#218c5a]"
-            />
+            <span className="relative mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center">
+              <input
+                type="checkbox"
+                checked={protocolFailed}
+                onChange={(event) => {
+                  stopRun();
+                  setProtocolFailed(event.target.checked);
+                }}
+                className="h-4 w-4 cursor-pointer appearance-none rounded-none border border-[var(--landing-ink-muted)] bg-[var(--landing-surface)] transition-colors checked:border-[#218c5a] checked:bg-[#218c5a]"
+              />
+              {protocolFailed && (
+                <Check
+                  aria-hidden="true"
+                  className="pointer-events-none absolute h-3 w-3 stroke-[2.5] text-white"
+                />
+              )}
+            </span>
             <span>
               <span className="font-medium">
                 Simulate failed pre-scan check

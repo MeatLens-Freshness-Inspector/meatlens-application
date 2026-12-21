@@ -2,35 +2,45 @@ import { landingWorkflow } from "../lib/landing-data";
 
 export function WorkflowSection() {
   return (
-    <section id="workflow" className="mb-24">
-      <div className="mb-12 border-b border-[#d8e5dc] pb-5 text-left">
-        <h2 className="text-3xl font-semibold tracking-[-0.04em] text-[#15231b]">
-          Inspection Workflow
-        </h2>
-        <p className="mt-3 text-[#5d6d63]">
-          Four simple steps to secure health standard compliance.
-        </p>
-      </div>
+    <section
+      id="workflow"
+      className="border-b border-[var(--landing-rule)] bg-[var(--landing-surface)] py-16 lg:py-24"
+    >
+      <div className="landing-container">
+        <div className="mb-10 grid gap-4 md:grid-cols-[minmax(0,0.45fr)_minmax(0,0.55fr)] md:items-end">
+          <h2 className="text-left text-3xl font-semibold tracking-[-0.04em] text-[var(--landing-ink)] sm:text-4xl">
+            Inspection workflow
+          </h2>
+          <p className="max-w-lg text-left text-sm leading-relaxed text-[var(--landing-ink-muted)] sm:text-base">
+            Every sample passes through a fixed four-step record sequence so
+            stall compliance checks remain consistent across shifts and devices.
+          </p>
+        </div>
 
-      <div className="relative grid gap-8 sm:grid-cols-2 lg:grid-cols-4 lg:gap-0">
-        <div className="pointer-events-none absolute left-[12.5%] right-[12.5%] top-5 hidden h-px bg-[#d8e5dc] lg:block" />
-        {landingWorkflow.map((step, index) => (
-          <div
-            key={step.title}
-            className="group relative border-t border-[#d8e5dc] px-0 pt-6 transition-colors duration-300 hover:border-[#218c5a] lg:mr-6 lg:last:mr-0"
-          >
-            <div className="absolute right-0 top-1 text-4xl font-semibold tracking-[-0.08em] text-[#d8e5dc] transition-colors group-hover:text-[#218c5a]/30" aria-hidden="true">
-              {index + 1}
-            </div>
-            <div className="relative z-10 mb-5 inline-flex h-10 w-10 items-center justify-center border border-[#d8e5dc] bg-white text-[#218c5a] transition-colors group-hover:border-[#218c5a]">
-              <step.icon className="h-6 w-6" />
-            </div>
-            <h3 className="mb-2 text-lg font-semibold tracking-[-0.02em] text-[#15231b]">
-              {step.title}
-            </h3>
-            <p className="text-sm leading-relaxed text-[#5d6d63]">{step.desc}</p>
-          </div>
-        ))}
+        <ol className="grid grid-cols-1 divide-y divide-[var(--landing-rule)] border-y border-[var(--landing-rule)] sm:grid-cols-2 lg:grid-cols-4 lg:divide-x lg:divide-y-0">
+          {landingWorkflow.map((step) => (
+            <li
+              key={step.title}
+              className="group flex flex-col items-start py-7 text-left transition-colors sm:odd:pr-8 sm:even:pl-8 lg:px-7 lg:py-8 lg:first:pl-0 lg:last:pr-0"
+            >
+              <div className="mb-8 flex w-full items-start justify-between gap-4">
+                <span className="landing-numeral text-5xl font-semibold leading-none text-[var(--landing-ink)] transition-colors group-hover:text-[var(--landing-accent)]">
+                  {step.index}
+                </span>
+                <step.icon
+                  aria-hidden="true"
+                  className="mt-1 h-5 w-5 shrink-0 text-[var(--landing-accent)]"
+                />
+              </div>
+              <h3 className="mb-2 text-lg font-semibold tracking-[-0.02em] text-[var(--landing-ink)]">
+                {step.title}
+              </h3>
+              <p className="text-sm leading-relaxed text-[var(--landing-ink-muted)]">
+                {step.desc}
+              </p>
+            </li>
+          ))}
+        </ol>
       </div>
     </section>
   );

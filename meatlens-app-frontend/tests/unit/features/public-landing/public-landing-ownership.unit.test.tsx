@@ -11,7 +11,7 @@ test("public landing ownership publishes its page and legal widget", () => {
   assert.equal(typeof TermsAndConditionsContent, "function");
 });
 
-test("public landing does not publish fabricated testimonials", () => {
+test("public landing does not publish fabricated testimonials or live market feeds", () => {
   const landingPageSource = readFileSync(
     new URL("../../../../src/pages/public/landing-page.tsx", import.meta.url),
     "utf8",
@@ -20,7 +20,11 @@ test("public landing does not publish fabricated testimonials", () => {
     new URL("../../../../src/widgets/public-landing/lib/landing-data.ts", import.meta.url),
     "utf8",
   );
-  const publishedSource = `${landingPageSource}\n${landingDataSource}`;
+  const tickerSource = readFileSync(
+    new URL("../../../../src/widgets/public-landing/ui/log-ticker.tsx", import.meta.url),
+    "utf8",
+  );
+  const publishedSource = `${landingPageSource}\n${landingDataSource}\n${tickerSource}`;
 
   for (const fabricatedClaim of [
     "TestimonialsSection",
@@ -28,6 +32,9 @@ test("public landing does not publish fabricated testimonials", () => {
     "Maria Santos",
     "Carlos Reyes",
     "Ana Dela Cruz",
+    "Live Inspection Feed",
+    "Divisoria Wet Mkt",
+    "Caloocan Public Mkt",
   ]) {
     assert.equal(publishedSource.includes(fabricatedClaim), false, fabricatedClaim);
   }

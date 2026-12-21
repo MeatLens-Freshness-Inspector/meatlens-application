@@ -9,9 +9,18 @@ export function LandingFooter({ isSignedIn = false }: LandingFooterProps) {
     <footer className="border-t border-[var(--landing-rule)] bg-[var(--landing-surface)] py-10">
       <div className="landing-container grid gap-8 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_auto] md:items-start">
         <div className="text-left">
-          <p className="text-sm font-semibold tracking-[-0.02em] text-[var(--landing-ink)]">
-            MeatLens
-          </p>
+          <div className="flex items-center gap-2">
+            <img
+              src="/android-chrome-192x192.png"
+              alt=""
+              width={18}
+              height={18}
+              className="h-[18px] w-[18px] shrink-0 object-contain"
+            />
+            <p className="text-sm font-semibold tracking-[-0.02em] text-[var(--landing-ink)]">
+              MeatLens
+            </p>
+          </div>
           <p className="mt-2 max-w-sm text-sm leading-relaxed text-[var(--landing-ink-muted)]">
             Decision-support tool for wet market pork freshness inspections under
             the Ikot-Palengke Program of Olongapo City.
