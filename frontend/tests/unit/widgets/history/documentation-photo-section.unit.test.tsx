@@ -23,7 +23,7 @@ const photo = (id: string, capturedAt: string) => ({
   updated_at: capturedAt,
 });
 
-test("documentation photos use compact inspection-style cards", () => {
+test("documentation photos start collapsed and expose the expand toggle", () => {
   const markup = renderToStaticMarkup(
     <DocumentationPhotoSection
       photos={[
@@ -36,11 +36,10 @@ test("documentation photos use compact inspection-style cards", () => {
     />,
   );
 
-  assert.equal((markup.match(/data-testid="documentation-photo-card-layout"/g) ?? []).length, 3);
-  assert.match(markup, /Documentation photo/);
-  assert.match(markup, /No analysis result/);
-  assert.match(markup, /View details/);
-  assert.match(markup, /Show all documentation photos/);
+  assert.equal((markup.match(/data-testid="documentation-photo-card-layout"/g) ?? []).length, 0);
+  assert.match(markup, /4 photos/);
+  assert.match(markup, /aria-expanded="false"/);
+  assert.match(markup, /Show documentation photos/);
   assert.doesNotMatch(markup, /grid-cols-3/);
 });
 

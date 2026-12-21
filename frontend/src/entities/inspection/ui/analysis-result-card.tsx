@@ -68,7 +68,7 @@ export function AnalysisResultCard({ result, showDetailedResults = true, classNa
           </div>
           {showDetailedResults && (
             <div className="mt-3 space-y-1 border-t border-border pt-3 text-xs text-muted-foreground">
-              <p>Source: <span className="text-foreground">{sourceLabel}</span></p>
+              <p>Source: {sourceLabel}</p>
               {typeof result.freshness_score === "number" && (
                 <p>Freshness score: <span className="font-mono tabular-nums text-foreground">{Math.round(result.freshness_score)}/100</span></p>
               )}

@@ -44,7 +44,7 @@ function RadioField({
         disabled={disabled}
         aria-label={label}
         onValueChange={(nextValue) => onFieldChange(field, nextValue)}
-        className="grid grid-cols-2 gap-2"
+        className="grid grid-cols-1 gap-2 sm:grid-cols-2"
       >
         {RADIO_OPTIONS.map((option) => {
           const id = `${field}-${option.value}`;
@@ -101,7 +101,7 @@ export function InspectPreScanSection({
             Before you scan
           </div>
           <p className="text-xs leading-relaxed text-muted-foreground">
-            Check stall details and safety conditions before taking a photo. Any safety answer marked
+            Check the stall details and safety conditions before taking a photo. Any safety answer marked
             <span className="font-semibold text-foreground"> No </span>
             skips AI analysis and records the inspection as spoiled.
           </p>
