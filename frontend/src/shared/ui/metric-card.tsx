@@ -9,11 +9,11 @@ interface MetricCardProps {
 
 export function MetricCard({ label, value, unit, className }: MetricCardProps) {
   return (
-    <div className={cn("rounded-lg border border-border bg-card p-3", className)}>
-      <p className="text-[10px] font-display uppercase tracking-widest text-muted-foreground">{label}</p>
-      <p className="mt-1 font-display text-xl font-bold text-foreground">
+    <div className={cn("rounded-xl border border-border bg-card p-3.5", className)}>
+      <p className="text-xs font-medium text-muted-foreground">{label}</p>
+      <p className="mt-1 text-xl font-semibold tracking-tight text-foreground tabular-nums">
         {value}
-        {unit && <span className="ml-0.5 text-xs text-muted-foreground">{unit}</span>}
+        {unit && <span className="ml-0.5 text-xs font-normal text-muted-foreground">{unit}</span>}
       </p>
     </div>
   );

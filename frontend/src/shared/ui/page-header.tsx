@@ -9,12 +9,12 @@ interface PageHeaderProps {
 
 export function PageHeader({ title, subtitle, className, children }: PageHeaderProps) {
   return (
-    <header className={cn("px-4 pt-4 pb-3 safe-top", className)}>
-      <div className="flex items-center justify-between">
+    <header className={cn("px-4 pt-5 pb-3 safe-top", className)}>
+      <div className="flex items-center justify-between gap-3">
         <div>
-          <h1 className="font-display text-lg font-bold uppercase tracking-wider">{title}</h1>
+          <h1 className="text-xl font-semibold tracking-tight text-foreground">{title}</h1>
           {subtitle && (
-            <p className="text-xs text-muted-foreground mt-0.5">{subtitle}</p>
+            <p className="mt-0.5 text-sm text-muted-foreground">{subtitle}</p>
           )}
         </div>
         {children}
