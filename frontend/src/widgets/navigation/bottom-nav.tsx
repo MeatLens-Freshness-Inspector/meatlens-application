@@ -14,49 +14,63 @@ export type BottomNavProps = {
 };
 
 export function BottomNav({ isAdmin }: BottomNavProps) {
+  const linkClass = ({ isActive }: { isActive: boolean }) =>
+    cn(
+      "relative flex min-w-0 flex-1 flex-col items-center gap-1 rounded-lg px-1 py-1.5 transition-colors",
+      isActive ? "text-primary font-medium" : "text-muted-foreground hover:text-foreground",
+    );
+
   return (
-    <nav className="fixed bottom-0 inset-x-0 z-50 border-t border-border bg-card safe-bottom">
-      <div className="mx-auto flex w-full max-w-md items-stretch justify-between gap-1 px-1.5 py-2 sm:px-2">
+    <nav className="fixed bottom-0 inset-x-0 z-50 border-t border-border bg-card/95 backdrop-blur-md safe-bottom">
+      <div className="mx-auto flex w-full max-w-md items-stretch justify-between gap-1 px-2 py-1.5">
         {navItems.map(({ to, icon: Icon, label }) => (
-          <RouterNavLink
-            key={to}
-            to={to}
-            className={({ isActive }) =>
-              cn(
-                "flex min-w-0 flex-1 flex-col items-center gap-1 rounded-lg px-1 py-1.5 transition-colors",
-                isActive ? "text-primary" : "text-muted-foreground hover:text-foreground"
-              )
-            }
-          >
-            <Icon className="h-5 w-5" />
-            <span className="truncate font-display text-[10px] uppercase tracking-wider">{label}</span>
+          <RouterNavLink key={to} to={to} className={linkClass}>
+            {({ isActive }) => (
+              <>
+                <span
+                  className={cn(
+                    "flex h-7 w-11 items-center justify-center rounded-full transition-colors",
+                    isActive ? "bg-primary/12" : "bg-transparent",
+                  )}
+                >
+                  <Icon className="h-[18px] w-[18px]" strokeWidth={isActive ? 2.25 : 1.75} />
+                </span>
+                <span className="truncate text-[11px] leading-none">{label}</span>
+              </>
+            )}
           </RouterNavLink>
         ))}
         {isAdmin && (
-          <RouterNavLink
-            to="/admin"
-            className={({ isActive }) =>
-              cn(
-                "flex min-w-0 flex-1 flex-col items-center gap-1 rounded-lg px-1 py-1.5 transition-colors",
-                isActive ? "text-primary" : "text-muted-foreground hover:text-foreground"
-              )
-            }
-          >
-            <Shield className="h-5 w-5" />
-            <span className="truncate font-display text-[10px] uppercase tracking-wider">Admin</span>
+          <RouterNavLink to="/admin" className={linkClass}>
+            {({ isActive }) => (
+              <>
+                <span
+                  className={cn(
+                    "flex h-7 w-11 items-center justify-center rounded-full transition-colors",
+                    isActive ? "bg-primary/12" : "bg-transparent",
+                  )}
+                >
+                  <Shield className="h-[18px] w-[18px]" strokeWidth={isActive ? 2.25 : 1.75} />
+                </span>
+                <span className="truncate text-[11px] leading-none">Admin</span>
+              </>
+            )}
           </RouterNavLink>
         )}
-        <RouterNavLink
-          to="/profile"
-          className={({ isActive }) =>
-            cn(
-              "flex min-w-0 flex-1 flex-col items-center gap-1 rounded-lg px-1 py-1.5 transition-colors",
-              isActive ? "text-primary" : "text-muted-foreground hover:text-foreground"
-            )
-          }
-        >
-          <UserRound className="h-5 w-5" />
-          <span className="truncate font-display text-[10px] uppercase tracking-wider">Profile</span>
+        <RouterNavLink to="/profile" className={linkClass}>
+          {({ isActive }) => (
+            <>
+              <span
+                className={cn(
+                  "flex h-7 w-11 items-center justify-center rounded-full transition-colors",
+                  isActive ? "bg-primary/12" : "bg-transparent",
+                )}
+              >
+                <UserRound className="h-[18px] w-[18px]" strokeWidth={isActive ? 2.25 : 1.75} />
+              </span>
+              <span className="truncate text-[11px] leading-none">Profile</span>
+            </>
+          )}
         </RouterNavLink>
       </div>
     </nav>
