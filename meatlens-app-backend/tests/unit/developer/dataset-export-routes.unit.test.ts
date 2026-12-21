@@ -13,7 +13,7 @@ test("developer dataset export exposes lifecycle, history, and download routes",
     "utf8",
   );
   const documentation = readFileSync(
-    join(process.cwd(), "..", "documentation", "API_REFERENCE.md"),
+    join(process.cwd(), "..", "meatlens-app-documentation", "API_REFERENCE.md"),
     "utf8",
   );
 
