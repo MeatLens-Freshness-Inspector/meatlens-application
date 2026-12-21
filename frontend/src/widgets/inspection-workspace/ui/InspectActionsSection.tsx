@@ -24,33 +24,31 @@ export function InspectActionsSection({
   const hasCompletedSave = saveStatus === "saved" || saveStatus === "queued";
 
   return (
-    <section className="mt-4 rounded-3xl border border-border/70 bg-card/92 p-4">
-      <div className="flex flex-col gap-3 sm:flex-row">
-        <Button
-          variant={hasCompletedSave ? "default" : "outline"}
-          onClick={onReset}
-          disabled={saveStatus === "saving" || isCreateInspectionPending || isDisputePending}
-          className="flex-1 gap-2 rounded-xl"
-        >
-          <RotateCcw className="h-4 w-4" />
-          {resetButtonLabel}
-        </Button>
-        <Button
-          variant={hasCompletedSave ? "outline" : "default"}
-          onClick={onSave}
-          disabled={saveStatus !== "idle" || isCreateInspectionPending}
-          className="flex-1 gap-2 rounded-xl"
-        >
-          {saveStatus === "saving" || isCreateInspectionPending ? (
-            <Loader2 className="h-4 w-4 animate-spin" />
-          ) : saveStatus === "queued" ? (
-            <Clock className="h-4 w-4" />
-          ) : (
-            <Save className="h-4 w-4" />
-          )}
-          {saveButtonLabel}
-        </Button>
-      </div>
+    <section className="mt-4 flex flex-col gap-2.5 sm:flex-row">
+      <Button
+        variant={hasCompletedSave ? "default" : "outline"}
+        onClick={onReset}
+        disabled={saveStatus === "saving" || isCreateInspectionPending || isDisputePending}
+        className="flex-1 gap-2"
+      >
+        <RotateCcw className="h-4 w-4" />
+        {resetButtonLabel}
+      </Button>
+      <Button
+        variant={hasCompletedSave ? "outline" : "default"}
+        onClick={onSave}
+        disabled={saveStatus !== "idle" || isCreateInspectionPending}
+        className="flex-1 gap-2"
+      >
+        {saveStatus === "saving" || isCreateInspectionPending ? (
+          <Loader2 className="h-4 w-4 animate-spin" />
+        ) : saveStatus === "queued" ? (
+          <Clock className="h-4 w-4" />
+        ) : (
+          <Save className="h-4 w-4" />
+        )}
+        {saveButtonLabel}
+      </Button>
     </section>
   );
 }

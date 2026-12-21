@@ -65,29 +65,29 @@ export function InspectCaptureSection({
   onCapture,
 }: InspectCaptureSectionProps) {
   return (
-    <section className="min-w-0 rounded-3xl border border-border/70 bg-card/92 p-4">
-      <div className="mb-3 flex items-center gap-2 text-sm font-display uppercase tracking-wider text-muted-foreground">
-        <TestTube2 className="h-4 w-4" />
+    <section className="min-w-0 rounded-xl border border-border bg-card p-4 sm:p-5">
+      <div className="mb-4 flex items-center gap-2 text-sm font-semibold text-foreground">
+        <TestTube2 className="h-4 w-4 text-muted-foreground" />
         Capture Station
       </div>
 
-      <div className="mb-4 space-y-1">
-        <Label className="text-xs uppercase tracking-widest text-muted-foreground">
+      <div className="mb-4 space-y-1.5">
+        <Label className="text-xs font-medium text-foreground">
           Market location
         </Label>
         {locationResolution === "automatic" && selectedLocation && (
-          <p className="text-[11px] font-medium text-primary" data-location-resolution="automatic">
+          <p className="text-xs font-medium text-primary" data-location-resolution="automatic">
             Auto-detected: {selectedLocation}
             {locationDistanceMeters != null ? ` · ${Math.round(locationDistanceMeters)} m away` : ""}
           </p>
         )}
         {locationResolution === "manual" && (
-          <p className="text-[11px] font-medium text-warning" data-location-resolution="manual">
+          <p className="text-xs font-medium text-warning" data-location-resolution="manual">
             Select the closest market
           </p>
         )}
         {locationResolution === "pending" && isOnline && (
-          <p className="text-[11px] text-muted-foreground" data-location-resolution="pending">
+          <p className="text-xs text-muted-foreground" data-location-resolution="pending">
             Location will be detected automatically after capture.
           </p>
         )}
@@ -96,7 +96,7 @@ export function InspectCaptureSection({
           onValueChange={onSelectedLocationChange}
           disabled={isLocationSelectionDisabled}
         >
-          <SelectTrigger aria-label="Change location" className="h-10 rounded-xl bg-background/60">
+          <SelectTrigger aria-label="Change location" className="h-10 rounded-lg bg-background">
             <SelectValue placeholder="Select market location" />
           </SelectTrigger>
           <SelectContent>
@@ -108,12 +108,12 @@ export function InspectCaptureSection({
           </SelectContent>
         </Select>
         {coordinateStatusText && (
-          <p className="text-[11px] text-muted-foreground">{coordinateStatusText}</p>
+          <p className="text-xs text-muted-foreground">{coordinateStatusText}</p>
         )}
       </div>
 
       {mode === "analyze" && !isPreScanChecklistComplete && (
-        <div className="mb-4 rounded-2xl border border-warning/30 bg-[hsl(var(--warning)/0.08)] px-4 py-3 text-xs text-foreground">
+        <div className="mb-4 rounded-lg border border-warning/30 bg-warning/10 px-3.5 py-2.5 text-xs text-foreground">
           Complete the required pre-scan checklist before opening the camera.
         </div>
       )}
@@ -138,7 +138,7 @@ export function InspectCaptureSection({
 
       {isAnalysisPending && (
         <div
-          className="mt-4 flex items-center justify-center gap-2 rounded-2xl border border-primary/30 bg-[hsl(var(--primary)/0.08)] px-4 py-3 text-sm font-medium text-foreground"
+          className="mt-4 flex items-center justify-center gap-2 rounded-lg border border-primary/30 bg-primary/10 px-4 py-2.5 text-sm font-medium text-foreground"
           role="status"
           aria-live="polite"
           aria-busy="true"

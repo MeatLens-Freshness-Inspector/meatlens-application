@@ -12,20 +12,17 @@ export function InspectCaptureModeSection({ mode, onModeChange }: InspectCapture
 
   return (
     <div
-      className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-primary/20 bg-[hsl(var(--primary)/0.06)] px-3 py-3"
+      className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-surface-elevated px-3.5 py-2.5"
       aria-label="Capture mode"
     >
-      <div className="flex min-w-0 items-center gap-2">
+      <div className="flex min-w-0 items-center gap-2.5">
         {mode === "photo-only" ? (
-          <Camera className="h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
+          <Camera className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
         ) : (
-          <ScanLine className="h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
+          <ScanLine className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
         )}
         <div className="min-w-0">
-          <p className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
-            Capture mode
-          </p>
-          <p className="truncate font-display text-sm font-semibold">
+          <p className="truncate text-sm font-medium text-foreground">
             {mode === "photo-only" ? "Take photo only" : "Analyze sample"}
           </p>
           <p className="text-xs text-muted-foreground">
@@ -36,14 +33,15 @@ export function InspectCaptureModeSection({ mode, onModeChange }: InspectCapture
       <Button
         type="button"
         variant="outline"
-        className="h-11 shrink-0 gap-2 rounded-xl px-3 text-sm"
+        size="sm"
+        className="h-9 shrink-0 gap-1.5 rounded-lg px-3 text-xs"
         onClick={() => onModeChange(nextMode)}
         aria-label={nextMode === "photo-only" ? "Take photo only" : "Analyze sample"}
       >
         {nextMode === "photo-only" ? (
-          <Camera className="h-4 w-4" aria-hidden="true" />
+          <Camera className="h-3.5 w-3.5" aria-hidden="true" />
         ) : (
-          <ScanLine className="h-4 w-4" aria-hidden="true" />
+          <ScanLine className="h-3.5 w-3.5" aria-hidden="true" />
         )}
         {nextMode === "photo-only" ? "Take photo only" : "Analyze sample"}
       </Button>
