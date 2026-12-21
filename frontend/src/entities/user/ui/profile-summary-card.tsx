@@ -4,10 +4,7 @@ import { Button } from "@/shared/ui";
 import { Input } from "@/shared/ui";
 import { Label } from "@/shared/ui";
 import {
-  CalendarDays,
   Copy,
-  Mail,
-  Phone,
   ShieldCheck,
 } from "lucide-react";
 import type { Profile } from "@/entities/user/api/profile-client";
@@ -36,56 +33,36 @@ export function ProfileSummaryCard({
   return (
     <section
       data-testid="profile-summary-card"
-      className="rounded-[2rem] border border-border/70 bg-card/95 p-4 shadow-[0_22px_80px_-38px_rgba(0,0,0,0.65)]"
+      className="rounded-xl border border-border bg-card p-4 sm:p-5"
     >
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <Avatar className="h-16 w-16 border-2 border-border/80">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-3.5">
+          <Avatar className="h-14 w-14 border border-border">
             <AvatarImage src={profile?.avatar_url ?? undefined} alt="Profile avatar" />
-            <AvatarFallback className="font-display text-base uppercase tracking-wider">
+            <AvatarFallback className="text-sm font-semibold">
               {initials || "U"}
             </AvatarFallback>
           </Avatar>
           <div>
-            <h2 className="font-display text-2xl font-semibold leading-tight">
+            <h2 className="text-lg font-semibold leading-tight text-foreground">
               {fullName || "Unnamed User"}
             </h2>
             <p className="text-sm text-muted-foreground">{roleLabel}</p>
           </div>
         </div>
-        <div className="rounded-full border border-border/70 bg-background/70 px-3 py-1 text-[11px] font-display uppercase tracking-widest text-primary">
+        <span className="inline-flex items-center gap-1.5 rounded-md border border-fresh/30 bg-fresh/10 px-2.5 py-1 text-xs font-medium text-fresh">
+          <span className="h-1.5 w-1.5 rounded-full bg-fresh" aria-hidden="true" />
           Active
-        </div>
+        </span>
       </div>
 
-      <div className="mt-4 flex items-center gap-2">
-        <button
-          type="button"
-          className="flex h-9 w-9 items-center justify-center rounded-full border border-border/70 bg-background/60 text-foreground"
-        >
-          <Mail className="h-4 w-4" />
-        </button>
-        <button
-          type="button"
-          className="flex h-9 w-9 items-center justify-center rounded-full border border-border/70 bg-background/60 text-foreground"
-        >
-          <Phone className="h-4 w-4" />
-        </button>
-        <button
-          type="button"
-          className="flex h-9 w-9 items-center justify-center rounded-full border border-border/70 bg-background/60 text-foreground"
-        >
-          <CalendarDays className="h-4 w-4" />
-        </button>
-      </div>
-
-      <div className="mt-4 grid gap-3 xl:grid-cols-[1fr_1fr]">
-        <div className="space-y-1 rounded-xl border border-border/70 bg-background/55 p-3">
+      <div className="mt-4 grid gap-3 border-t border-border pt-4 sm:grid-cols-2">
+        <div className="space-y-1.5">
           <Label
             htmlFor="profile-image"
-            className="text-[11px] uppercase tracking-widest text-muted-foreground"
+            className="text-xs font-medium text-muted-foreground"
           >
-            Profile Image
+            Profile photo
           </Label>
           <Input
             id="profile-image"
@@ -96,25 +73,29 @@ export function ProfileSummaryCard({
             className="h-9 text-xs"
           />
         </div>
-        <div className="rounded-xl border border-border/70 bg-background/55 p-3">
-          <div className="mb-1 flex items-center justify-between gap-2">
-            <div className="flex items-center gap-1.5 text-[11px] uppercase tracking-widest text-muted-foreground">
+        <div className="space-y-1.5">
+          <div className="flex items-center justify-between gap-2">
+            <span className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
               <ShieldCheck className="h-3.5 w-3.5" />
-              Access Code
-            </div>
+              Access code
+            </span>
             {profile?.inspector_code && (
               <Button
                 variant="ghost"
                 size="sm"
-                className="h-7 gap-1 px-2 text-[11px]"
+                className="h-6 gap-1 px-2 text-xs"
                 onClick={onCopyCode}
               >
-                <Copy className="h-3.5 w-3.5" />
+                <Copy className="h-3 w-3" />
                 Copy
               </Button>
             )}
           </div>
-          <p className="break-words font-display text-sm tracking-widest">{inspectorCode}</p>
+          <div className="flex h-9 items-center rounded-md border border-border bg-surface-elevated px-3">
+            <p className="break-words font-mono text-sm font-medium tracking-wider text-foreground">
+              {inspectorCode}
+            </p>
+          </div>
         </div>
       </div>
     </section>
