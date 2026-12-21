@@ -33,7 +33,7 @@ export function DisputeCharts({ statusDistribution, dailyTrend }: DisputeChartsP
 
   if (!hasData) {
     return (
-      <Card className="rounded-[32px] border-border/70 bg-card/95">
+      <Card className="rounded-xl border-border bg-card">
         <CardContent className="py-8 text-center text-sm text-muted-foreground">
           No dispute activity in this period.
         </CardContent>
@@ -43,10 +43,10 @@ export function DisputeCharts({ statusDistribution, dailyTrend }: DisputeChartsP
 
   return (
     <div className="grid min-w-0 gap-4 xl:grid-cols-2">
-      <Card className="min-w-0 rounded-[32px] border-border/70 bg-card/95">
-        <CardHeader className="space-y-2">
-          <CardTitle className="text-base font-semibold tracking-tight">Disputes by status</CardTitle>
-          <CardDescription>Current resolution mix across the dispute history.</CardDescription>
+      <Card className="min-w-0 rounded-xl border-border bg-card">
+        <CardHeader className="space-y-1">
+          <CardTitle className="text-sm font-semibold">Disputes by status</CardTitle>
+          <CardDescription className="text-xs">Current resolution mix across the dispute history.</CardDescription>
         </CardHeader>
         <CardContent>
           {statusDistribution.some(({ count }) => count > 0) ? (
@@ -56,7 +56,7 @@ export function DisputeCharts({ statusDistribution, dailyTrend }: DisputeChartsP
                 <XAxis dataKey="name" tick={{ fontSize: 11 }} className="fill-muted-foreground" />
                 <YAxis allowDecimals={false} tick={{ fontSize: 11 }} className="fill-muted-foreground" />
                 <ChartTooltip content={<ChartTooltipContent />} />
-                <Bar dataKey="count" radius={[8, 8, 0, 0]}>
+                <Bar dataKey="count" radius={[6, 6, 0, 0]}>
                   {chartStatusData.map((entry) => (
                     <Cell key={entry.status} fill={PIE_COLORS[entry.status]} />
                   ))}
@@ -69,10 +69,10 @@ export function DisputeCharts({ statusDistribution, dailyTrend }: DisputeChartsP
         </CardContent>
       </Card>
 
-      <Card className="min-w-0 rounded-[32px] border-border/70 bg-card/95">
-        <CardHeader className="space-y-2">
-          <CardTitle className="text-base font-semibold tracking-tight">Disputes over time</CardTitle>
-          <CardDescription>Disputes grouped by the day they were submitted.</CardDescription>
+      <Card className="min-w-0 rounded-xl border-border bg-card">
+        <CardHeader className="space-y-1">
+          <CardTitle className="text-sm font-semibold">Disputes over time</CardTitle>
+          <CardDescription className="text-xs">Disputes grouped by the day they were submitted.</CardDescription>
         </CardHeader>
         <CardContent>
           {chartTrendData.length > 0 ? (
@@ -82,7 +82,7 @@ export function DisputeCharts({ statusDistribution, dailyTrend }: DisputeChartsP
                 <XAxis dataKey="label" tick={{ fontSize: 11 }} className="fill-muted-foreground" />
                 <YAxis allowDecimals={false} tick={{ fontSize: 11 }} className="fill-muted-foreground" />
                 <ChartTooltip content={<ChartTooltipContent />} />
-                <Bar dataKey="count" radius={[8, 8, 0, 0]} fill="hsl(var(--primary))" />
+                <Bar dataKey="count" radius={[6, 6, 0, 0]} fill="hsl(var(--primary))" />
               </BarChart>
             </ChartContainer>
           ) : (

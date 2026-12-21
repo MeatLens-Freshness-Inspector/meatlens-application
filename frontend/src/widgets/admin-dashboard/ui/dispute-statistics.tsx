@@ -2,12 +2,12 @@ import React from "react";
 import type { DisputeAnalyticsSummary } from "../model/dispute-analytics";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/shared/ui/card";
 
-const metricStyles = [
-  "border-primary/30 bg-[hsl(var(--primary)/0.14)]",
-  "border-warning/30 bg-[hsl(var(--warning)/0.12)]",
-  "border-fresh/30 bg-[hsl(var(--fresh)/0.12)]",
-  "border-destructive/30 bg-[hsl(var(--destructive)/0.10)]",
-  "border-border/70 bg-background/60",
+const valueAccent = [
+  "text-foreground",
+  "text-warning",
+  "text-fresh",
+  "text-destructive",
+  "text-foreground",
 ];
 
 export type DisputeStatisticsProps = {
@@ -32,10 +32,10 @@ export function DisputeStatistics({
   ] as const;
 
   return (
-    <Card className="min-w-0 rounded-[32px] border-border/70 bg-card/95 shadow-[0_24px_70px_-44px_rgba(0,0,0,0.45)]" aria-busy={isLoading}>
-      <CardHeader className="space-y-2">
-        <CardTitle className="text-base font-semibold tracking-tight">{title}</CardTitle>
-        <CardDescription>{description}</CardDescription>
+    <Card className="min-w-0 rounded-xl border-border bg-card" aria-busy={isLoading}>
+      <CardHeader className="space-y-1">
+        <CardTitle className="text-sm font-semibold">{title}</CardTitle>
+        <CardDescription className="text-xs">{description}</CardDescription>
       </CardHeader>
       <CardContent>
         {isLoading ? (
@@ -44,9 +44,9 @@ export function DisputeStatistics({
           <>
             <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
               {metrics.map(([label, value, suffix], index) => (
-                <div key={label} className={`rounded-2xl border p-4 ${metricStyles[index]}`}>
-                  <p className="text-[11px] uppercase tracking-widest text-muted-foreground">{label}</p>
-                  <p className="mt-2 font-display text-2xl font-semibold tabular-nums">
+                <div key={label} className="rounded-lg border border-border bg-surface-elevated p-3.5">
+                  <p className="text-xs font-medium text-muted-foreground">{label}</p>
+                  <p className={`mt-1 font-mono text-2xl font-semibold tabular-nums ${valueAccent[index]}`}>
                     {value}{suffix}
                   </p>
                 </div>

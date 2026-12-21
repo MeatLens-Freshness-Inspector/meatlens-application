@@ -25,18 +25,18 @@ export type DisputeHistoryTableProps = {
 export function DisputeHistoryTable({ disputes }: DisputeHistoryTableProps) {
   if (disputes.length === 0) {
     return (
-      <section aria-labelledby="dispute-history-heading" className="rounded-[32px] border border-border/70 bg-card/95 p-5">
-        <h3 id="dispute-history-heading" className="font-display text-base font-semibold tracking-tight">Dispute history</h3>
-        <p className="mt-6 py-8 text-center text-sm text-muted-foreground">No disputes found in this date range.</p>
+      <section aria-labelledby="dispute-history-heading" className="rounded-xl border border-border bg-card p-5">
+        <h3 id="dispute-history-heading" className="text-sm font-semibold text-foreground">Dispute history</h3>
+        <p className="mt-4 py-8 text-center text-sm text-muted-foreground">No disputes found in this date range.</p>
       </section>
     );
   }
 
   return (
-    <section aria-labelledby="dispute-history-heading" className="min-w-0 rounded-[32px] border border-border/70 bg-card/95 p-5">
+    <section aria-labelledby="dispute-history-heading" className="min-w-0 rounded-xl border border-border bg-card p-5">
       <div className="mb-4">
-        <h3 id="dispute-history-heading" className="font-display text-base font-semibold tracking-tight">Dispute history</h3>
-        <p className="mt-1 text-sm text-muted-foreground">All disputes created within the selected report range.</p>
+        <h3 id="dispute-history-heading" className="text-sm font-semibold text-foreground">Dispute history</h3>
+        <p className="mt-0.5 text-xs text-muted-foreground">All disputes created within the selected report range.</p>
       </div>
       <div className="w-full overflow-x-auto">
         <Table className="min-w-[1380px]">
@@ -69,7 +69,7 @@ export function DisputeHistoryTable({ disputes }: DisputeHistoryTableProps) {
                 <TableCell className="capitalize">{dispute.inspection?.classification ?? "-"}</TableCell>
                 <TableCell className="capitalize">{dispute.expected_classification || "-"}</TableCell>
                 <TableCell>
-                  <span className="inline-flex rounded-full border border-border/70 px-2 py-1 text-xs font-medium">
+                  <span className="inline-flex rounded-md border border-border bg-surface-elevated px-2 py-0.5 text-xs font-medium">
                     {statusLabel(dispute.status)}
                   </span>
                 </TableCell>
