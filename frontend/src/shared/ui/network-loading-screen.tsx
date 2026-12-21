@@ -81,29 +81,27 @@ export function NetworkLoadingScreen({ status, onRetry }: NetworkLoadingScreenPr
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[radial-gradient(circle_at_top_left,hsl(var(--primary)/0.16),transparent_42%),linear-gradient(180deg,hsl(var(--background)),hsl(var(--background)))] p-4">
-      <div className="w-full max-w-lg rounded-3xl border border-border/70 bg-card/95 p-6 text-center shadow-[0_26px_80px_-36px_rgba(0,0,0,0.7)] sm:p-8">
-        <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl border border-border/70 bg-background/65">
+    <div className="flex min-h-screen items-center justify-center bg-background p-4">
+      <div className="w-full max-w-md rounded-xl border border-border bg-card p-6 text-center sm:p-8">
+        <div className="mx-auto mb-5 flex h-12 w-12 items-center justify-center rounded-full bg-secondary">
           {renderIcon()}
         </div>
 
-        <h1 className="font-display text-2xl font-semibold tracking-tight sm:text-3xl">
+        <h1 className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
           {config.title}
         </h1>
-        <p className="mt-3 text-base text-muted-foreground sm:text-lg">
+        <p className="mt-2 text-sm text-muted-foreground">
           {config.message}
         </p>
         {config.hint && (
-          <p className="mt-2 text-sm text-muted-foreground sm:text-base">
+          <p className="mt-1 text-xs text-muted-foreground">
             {config.hint}
           </p>
         )}
 
-        <div className="mt-6 rounded-xl border border-border/70 bg-background/55 p-3">
-          <p className="font-display text-sm uppercase tracking-wider text-muted-foreground">
-            Status
-          </p>
-          <p className="mt-1 text-lg font-semibold">
+        <div className="mt-6 flex items-center justify-between rounded-lg border border-border bg-surface-elevated px-4 py-2.5 text-sm">
+          <span className="text-muted-foreground">Status</span>
+          <span className="font-medium text-foreground">
             {status === "checking"
               ? "Connecting..."
               : status === "auth_loading"
@@ -113,14 +111,14 @@ export function NetworkLoadingScreen({ status, onRetry }: NetworkLoadingScreenPr
                   : status === "offline"
                     ? "Offline"
                     : "Unavailable"}
-          </p>
+          </span>
         </div>
 
         {config.canRetry && (
           <Button
             size="lg"
             onClick={onRetry}
-            className="mt-6 h-12 w-full rounded-xl font-display text-base uppercase tracking-wider"
+            className="mt-5 w-full"
           >
             Try Again
           </Button>

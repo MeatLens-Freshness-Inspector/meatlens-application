@@ -34,7 +34,7 @@ export function ExportLoadingOverlay({
       aria-live="polite"
       aria-label={message}
     >
-      <div className="w-full max-w-sm space-y-3 rounded-2xl border border-border/70 bg-card px-4 py-3 text-sm font-medium shadow-sm">
+      <div className="w-full max-w-sm space-y-3 rounded-xl border border-border bg-card px-4 py-3 text-sm font-medium shadow-sm">
         <div className="flex items-center gap-3">
           {!progress ? <Loader2 className="h-5 w-5 animate-spin text-primary" aria-hidden="true" /> : null}
           <span>{message}</span>
