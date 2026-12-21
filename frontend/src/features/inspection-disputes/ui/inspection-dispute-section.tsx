@@ -39,11 +39,11 @@ export function InspectionDisputeSection({
 
   if (!inspectionId) {
     return (
-      <section className="mt-4 rounded-3xl border border-primary/25 bg-primary/5 p-4">
+      <section className="mt-4 rounded-xl border border-border bg-card p-4">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <p className="flex items-center gap-1.5 text-xs font-display uppercase tracking-widest text-primary">
-              <Scale className="h-3.5 w-3.5" /> Dispute result
+            <p className="flex items-center gap-1.5 text-sm font-medium text-foreground">
+              <Scale className="h-4 w-4 text-muted-foreground" /> Dispute result
             </p>
             <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
               Save the inspection first to dispute this result.
@@ -59,12 +59,12 @@ export function InspectionDisputeSection({
 
   if (isSubmitted) {
     return (
-      <section className="mt-4 rounded-3xl border border-primary/25 bg-primary/5 p-4">
-        <p className="flex items-center gap-1.5 text-xs font-display uppercase tracking-widest text-primary">
-          <Scale className="h-3.5 w-3.5" /> Dispute result
+      <section className="mt-4 rounded-xl border border-border bg-card p-4">
+        <p className="flex items-center gap-1.5 text-sm font-medium text-foreground">
+          <Scale className="h-4 w-4 text-primary" /> Dispute result
         </p>
-        <p className="mt-2 text-sm font-semibold">Pending review</p>
-        <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+        <p className="mt-1.5 text-sm font-semibold text-foreground">Pending review</p>
+        <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
           Your dispute was submitted. An administrator or developer will review the expected result.
         </p>
       </section>
@@ -72,11 +72,11 @@ export function InspectionDisputeSection({
   }
 
   return (
-    <section className="mt-4 rounded-3xl border border-primary/25 bg-primary/5 p-4">
+    <section className="mt-4 rounded-xl border border-border bg-card p-4">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="flex items-center gap-1.5 text-xs font-display uppercase tracking-widest text-primary">
-            <Scale className="h-3.5 w-3.5" /> Dispute result
+          <p className="flex items-center gap-1.5 text-sm font-medium text-foreground">
+            <Scale className="h-4 w-4 text-muted-foreground" /> Dispute result
           </p>
           <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
             Think this result is wrong? Submit the result you expect and explain the inspection evidence.

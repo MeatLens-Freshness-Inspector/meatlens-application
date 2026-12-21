@@ -104,12 +104,12 @@ export function InspectionDetailSheet({ inspection, open, onOpenChange }: Inspec
   const disputeSection = (
     <section
       data-testid="inspection-detail-dispute"
-      className="rounded-xl border border-primary/25 bg-primary/5 p-3"
+      className="mt-4 rounded-xl border border-border bg-surface-elevated p-3.5"
     >
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="flex items-center gap-1.5 text-[10px] font-display uppercase tracking-widest text-primary">
-            <Scale className="h-3.5 w-3.5" /> Dispute result
+          <p className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
+            <Scale className="h-3.5 w-3.5 text-muted-foreground" /> Dispute result
           </p>
           <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
             Submit the result you expect and explain the inspection evidence. An administrator or developer must approve the official change.
@@ -204,7 +204,7 @@ export function InspectionDetailSheet({ inspection, open, onOpenChange }: Inspec
           <DialogHeader className="mb-4 text-left">
             <div className="flex items-start justify-between gap-3 pr-6">
               <div>
-                <DialogTitle className="font-display text-lg font-semibold capitalize">
+                <DialogTitle className="text-lg font-semibold capitalize">
                   {inspection.meat_type}
                 </DialogTitle>
                 {getMeatTypeScopeLabel(inspection.meat_type) && (
@@ -212,7 +212,7 @@ export function InspectionDetailSheet({ inspection, open, onOpenChange }: Inspec
                     {getMeatTypeScopeLabel(inspection.meat_type)}
                   </p>
                 )}
-                <p className="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground">
+                <p className="mt-0.5 flex items-center gap-1 font-mono text-xs text-muted-foreground">
                   <Hash className="h-3 w-3" />
                   {inspection.id.slice(0, 12)}…
                 </p>
@@ -225,18 +225,18 @@ export function InspectionDetailSheet({ inspection, open, onOpenChange }: Inspec
           </DialogHeader>
 
           <div data-testid="inspection-detail-summary" className="space-y-3">
-            <div className={cn("rounded-xl border p-3", classificationColor)}>
+            <div className={cn("rounded-xl border p-3.5", classificationColor)}>
               <div className="mb-2 flex items-center justify-between gap-2">
-                <p className="text-[10px] font-display uppercase tracking-widest text-muted-foreground">Result</p>
+                <p className="text-xs font-medium text-muted-foreground">Result</p>
                 <FreshnessBadge classification={effectiveClassification} size="sm" />
               </div>
               {inspection.official_classification && (
-                <p className="mt-1 text-[10px] text-muted-foreground">Official result</p>
+                <p className="mt-1 text-xs text-muted-foreground">Official result</p>
               )}
               {inspection.official_classification && inspection.official_classification !== inspection.classification && (
-                <p className="mt-1 text-[10px] text-muted-foreground">Model result: <span className="capitalize">{inspection.classification}</span></p>
+                <p className="mt-0.5 text-xs text-muted-foreground">Model result: <span className="capitalize">{inspection.classification}</span></p>
               )}
-              <p className="mt-3 text-[10px] font-display uppercase tracking-widest text-muted-foreground">
+              <p className="mt-3 text-xs font-medium text-muted-foreground">
                 Confidence
               </p>
               <div className="mt-1 flex items-center gap-2">
@@ -246,74 +246,70 @@ export function InspectionDetailSheet({ inspection, open, onOpenChange }: Inspec
                     style={{ width: `${inspection.confidence_score}%` }}
                   />
                 </div>
-                <span className={cn("font-display text-sm font-bold", confidenceTextClass)}>
+                <span className={cn("font-mono text-sm font-semibold tabular-nums", confidenceTextClass)}>
                   {inspection.confidence_score}%
                 </span>
               </div>
             </div>
 
             {/* Meta grid */}
-            <div className="grid grid-cols-2 gap-2">
-            <div className="rounded-xl border border-border/70 bg-card p-3">
-              <p className="text-[10px] uppercase tracking-widest text-muted-foreground">
-                Decision Source
-              </p>
-              <p className="mt-1 text-xs font-semibold">{decisionSourceLabel}</p>
-            </div>
-            <div className="rounded-xl border border-border/70 bg-card p-3">
-                <p className="flex items-center gap-1 text-[10px] uppercase tracking-widest text-muted-foreground">
+            <dl className="grid grid-cols-2 divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
+              <div className="p-3">
+                <dt className="text-[11px] font-medium text-muted-foreground">Decision source</dt>
+                <dd className="mt-0.5 text-xs font-semibold text-foreground">{decisionSourceLabel}</dd>
+              </div>
+              <div className="border-l border-border p-3 !border-t-0">
+                <dt className="flex items-center gap-1 text-[11px] font-medium text-muted-foreground">
                   <CalendarDays className="h-3 w-3" /> When
-              </p>
-              <p className="mt-1 text-xs font-semibold">
-                {format(new Date(inspection.created_at), "MMM d, yyyy")}
-              </p>
-            </div>
-            <div className="rounded-xl border border-border/70 bg-card p-3">
-              <p className="flex items-center gap-1 text-[10px] uppercase tracking-widest text-muted-foreground">
-                <Clock className="h-3 w-3" /> Time
-              </p>
-              <p className="mt-1 text-xs font-semibold">
-                {format(new Date(inspection.created_at), "h:mm a")}
-              </p>
-            </div>
-            <div className="rounded-xl border border-border/70 bg-card p-3">
-              <p className="flex items-center gap-1 text-[10px] uppercase tracking-widest text-muted-foreground">
-                <Beef className="h-3 w-3" /> Meat Type
-              </p>
-              <p className="mt-1 text-xs font-semibold capitalize">{inspection.meat_type}</p>
-            </div>
-            {inspection.stall_number && (
-              <div className="rounded-xl border border-border/70 bg-card p-3">
-                <p className="text-[10px] uppercase tracking-widest text-muted-foreground">
-                  Stall Number
-                </p>
-                <p className="mt-1 text-xs font-semibold">{inspection.stall_number}</p>
+                </dt>
+                <dd className="mt-0.5 text-xs font-semibold text-foreground">
+                  {format(new Date(inspection.created_at), "MMM d, yyyy")}
+                </dd>
               </div>
-            )}
-            {locationLabel && (
-              <div className="rounded-xl border border-border/70 bg-card p-3">
-                <p className="flex items-center gap-1 text-[10px] uppercase tracking-widest text-muted-foreground">
-                  <MapPin className="h-3 w-3" /> Where
-                </p>
-                <p className="mt-1 break-words text-xs font-semibold leading-snug">{locationLabel}</p>
+              <div className="p-3">
+                <dt className="flex items-center gap-1 text-[11px] font-medium text-muted-foreground">
+                  <Clock className="h-3 w-3" /> Time
+                </dt>
+                <dd className="mt-0.5 text-xs font-semibold text-foreground">
+                  {format(new Date(inspection.created_at), "h:mm a")}
+                </dd>
               </div>
-            )}
-            <div className="rounded-xl border border-border/70 bg-card p-3">
-              <p className="flex items-center gap-1 text-[10px] uppercase tracking-widest text-muted-foreground">
-                <ShieldCheck className="h-3 w-3" /> Regulatory Compliance
-              </p>
-              <p className={cn(
-                "mt-1 text-xs font-semibold",
-                resolvedRegulatoryCompliance === true
-                  ? "text-[hsl(var(--fresh))]"
-                  : resolvedRegulatoryCompliance === false
-                    ? "text-[hsl(var(--warning))]"
-                    : "text-muted-foreground"
-              )}>
-                {regulatoryComplianceLabel}
-              </p>
-            </div>
-          </div>
+              <div className="border-l border-border p-3">
+                <dt className="flex items-center gap-1 text-[11px] font-medium text-muted-foreground">
+                  <Beef className="h-3 w-3" /> Meat type
+                </dt>
+                <dd className="mt-0.5 text-xs font-semibold capitalize text-foreground">{inspection.meat_type}</dd>
+              </div>
+              {inspection.stall_number && (
+                <div className="p-3">
+                  <dt className="text-[11px] font-medium text-muted-foreground">Stall number</dt>
+                  <dd className="mt-0.5 font-mono text-xs font-semibold text-foreground">{inspection.stall_number}</dd>
+                </div>
+              )}
+              {locationLabel && (
+                <div className={cn("p-3", inspection.stall_number && "border-l border-border")}>
+                  <dt className="flex items-center gap-1 text-[11px] font-medium text-muted-foreground">
+                    <MapPin className="h-3 w-3" /> Where
+                  </dt>
+                  <dd className="mt-0.5 break-words text-xs font-semibold leading-snug text-foreground">{locationLabel}</dd>
+                </div>
+              )}
+              <div className={cn("p-3", !inspection.stall_number && !locationLabel ? "col-span-2" : "col-span-2")}>
+                <dt className="flex items-center gap-1 text-[11px] font-medium text-muted-foreground">
+                  <ShieldCheck className="h-3 w-3" /> Regulatory compliance
+                </dt>
+                <dd className={cn(
+                  "mt-0.5 text-xs font-semibold",
+                  resolvedRegulatoryCompliance === true
+                    ? "text-[hsl(var(--fresh))]"
+                    : resolvedRegulatoryCompliance === false
+                      ? "text-[hsl(var(--warning))]"
+                      : "text-muted-foreground"
+                )}>
+                  {regulatoryComplianceLabel}
+                </dd>
+              </div>
+            </dl>
           </div>
 
           {disputeSection}
