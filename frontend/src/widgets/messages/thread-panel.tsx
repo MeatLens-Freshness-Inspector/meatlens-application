@@ -52,30 +52,47 @@ export function ThreadPanel({
       : "Offline";
 
   return (
-    <section className="min-w-0 rounded-3xl border border-border/70 bg-card/92 p-4 lg:flex lg:max-h-[calc(100dvh-24rem)] lg:min-h-[560px] lg:flex-col">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
+    <section className="flex min-h-[60vh] min-w-0 flex-col overflow-hidden rounded-xl border border-border bg-card lg:max-h-[calc(100dvh-16rem)] lg:min-h-[520px]">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-3">
+        <div className="flex items-center gap-2.5 min-w-0">
           {!isDesktop && (
             <Button
               type="button"
               variant="outline"
               size="icon"
-              className="h-8 w-8 rounded-xl"
+              className="h-8 w-8 shrink-0 rounded-lg"
               onClick={onBack}
               aria-label="Back to contacts"
             >
               <ArrowLeft className="h-4 w-4" />
             </Button>
           )}
-          <h2 className="font-display text-base font-semibold">
-            {selectedContact ? `Chat with ${formatContactName(selectedContact)}` : "Choose someone to message"}
-          </h2>
+          <div className="min-w-0">
+            <h2 className="truncate text-sm font-semibold text-foreground">
+              {selectedContact ? `Chat with ${formatContactName(selectedContact)}` : "Choose someone to message"}
+            </h2>
+            {selectedContact ? (
+              <p className="text-xs text-muted-foreground">
+                {selectedContact.role === "admin" ? "Admin Contact" : "Inspector Contact"}
+              </p>
+            ) : null}
+          </div>
         </div>
         <div className="flex flex-wrap items-center justify-end gap-2">
           <span
             role="status"
-            className="rounded-full border border-border/70 bg-background/55 px-3 py-1 text-[11px] uppercase tracking-widest text-muted-foreground"
+            className="inline-flex items-center gap-1.5 rounded-md border border-border bg-surface-elevated px-2 py-0.5 text-xs font-medium text-muted-foreground"
           >
+            <span
+              className={`h-1.5 w-1.5 rounded-full ${
+                connectionStatus === "connected"
+                  ? "bg-fresh"
+                  : connectionStatus === "connecting"
+                    ? "bg-warning"
+                    : "bg-muted-foreground"
+              }`}
+              aria-hidden="true"
+            />
             {connectionCopy}
           </span>
           {connectionStatus === "disconnected" ? (
@@ -83,7 +100,7 @@ export function ThreadPanel({
               type="button"
               variant="outline"
               size="sm"
-              className="h-8 gap-1.5 rounded-xl px-3 text-xs"
+              className="h-8 gap-1.5 rounded-lg px-2.5 text-xs"
               onClick={onReconnect}
             >
               <RefreshCw className="h-3.5 w-3.5" />
@@ -93,34 +110,17 @@ export function ThreadPanel({
         </div>
       </div>
 
-      <Card className="mt-3 flex min-h-[52vh] flex-col overflow-hidden rounded-2xl border-border/70 bg-background/55 lg:min-h-0 lg:flex-1">
+      <Card className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-none border-0 bg-transparent">
         <CardContent className="flex min-h-0 flex-1 flex-col p-0">
-          <div className="border-b border-border/70 bg-background/60 px-4 py-3">
-            {selectedContact ? (
-              <>
-                <p className="font-display text-base font-semibold tracking-tight">
-                  {formatContactName(selectedContact)}
-                </p>
-                <p className="text-xs uppercase tracking-[0.16em] text-muted-foreground">
-                  {selectedContact.role === "admin" ? "Admin Contact" : "Inspector Contact"}
-                </p>
-              </>
-            ) : (
-              <p className="text-sm text-muted-foreground">
-                Select a contact to start chatting.
-              </p>
-            )}
-          </div>
-
           <div
             ref={messageListRef}
             onScroll={onMessageListScroll}
-            className="min-h-0 flex-1 overflow-y-auto px-3 py-3"
+            className="min-h-0 flex-1 overflow-y-auto px-4 py-4"
           >
             {!selectedContact ? (
               <div className="flex h-full items-center justify-center text-center text-sm text-muted-foreground">
                 <div className="space-y-1">
-                  <p className="font-display uppercase tracking-wider">No conversation selected</p>
+                  <p className="font-medium text-foreground">No conversation selected</p>
                   <p className="text-xs">Pick a contact to view and send messages.</p>
                 </div>
               </div>
@@ -132,12 +132,12 @@ export function ThreadPanel({
             ) : messages.length === 0 ? (
               <div className="flex h-full items-center justify-center text-center text-sm text-muted-foreground">
                 <div className="space-y-1">
-                  <p className="font-display uppercase tracking-wider">No messages yet</p>
+                  <p className="font-medium text-foreground">No messages yet</p>
                   <p className="text-xs">Send the first message to start this thread.</p>
                 </div>
               </div>
             ) : (
-              <div className="space-y-3">
+              <div className="space-y-2.5">
                 {messages.map((message, index) => {
                   const mine = message.sender_id === currentUserId;
                   const previousMessage = messages[index - 1];
@@ -152,24 +152,29 @@ export function ThreadPanel({
                         <div
                           role="separator"
                           aria-label={formatTimestamp(message.created_at)}
-                          className="mb-3 flex items-center gap-3 px-1 text-[10px] uppercase tracking-[0.14em] text-muted-foreground"
+                          className="my-3 flex items-center gap-3 px-1 text-[11px] text-muted-foreground"
                         >
+                          <span className="h-px flex-1 bg-border" aria-hidden="true" />
                           <span className="shrink-0">{formatTimestamp(message.created_at)}</span>
-                          <span className="h-px flex-1 bg-border/70" aria-hidden="true" />
+                          <span className="h-px flex-1 bg-border" aria-hidden="true" />
                         </div>
                       ) : null}
                       <div className={`flex ${mine ? "justify-end" : "justify-start"}`}>
                         <div
-                          className={`max-w-[82%] rounded-2xl border px-3 py-2 ${
+                          className={`max-w-[82%] rounded-xl px-3.5 py-2 ${
                             mine
-                              ? "border-primary/40 bg-[hsl(var(--primary)/0.18)] text-foreground"
-                              : "border-border/70 bg-background/75 text-foreground"
+                              ? "bg-primary text-primary-foreground"
+                              : "border border-border bg-surface-elevated text-foreground"
                           }`}
                         >
                           <p className="whitespace-pre-wrap text-sm leading-relaxed">
                             {message.content}
                           </p>
-                          <p className="mt-1 text-right text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
+                          <p
+                            className={`mt-1 text-right text-[10px] ${
+                              mine ? "text-primary-foreground/75" : "text-muted-foreground"
+                            }`}
+                          >
                             {formatTimestamp(message.created_at)}
                           </p>
                         </div>
@@ -183,7 +188,7 @@ export function ThreadPanel({
           </div>
 
           <form
-            className="flex items-center gap-2 border-t border-border/70 bg-background/65 p-3"
+            className="flex items-center gap-2 border-t border-border bg-card p-3"
             onSubmit={(event) => {
               event.preventDefault();
               void onSendMessage();
@@ -200,12 +205,12 @@ export function ThreadPanel({
               aria-label={selectedContact ? "Type your message" : "Choose someone to message"}
               disabled={!selectedContact || isSendingMessage}
               maxLength={2000}
-              className="h-11 rounded-xl bg-background/85"
+              className="h-10 rounded-lg"
             />
             <Button
               type="submit"
               disabled={!selectedContact || isSendingMessage || !draftMessage.trim()}
-              className="h-11 gap-2 rounded-xl px-4"
+              className="h-10 gap-1.5 rounded-lg px-4"
             >
               {isSendingMessage ? (
                 <Loader2 className="h-4 w-4 animate-spin" />

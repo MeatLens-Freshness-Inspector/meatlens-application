@@ -38,16 +38,16 @@ export default function MessagesPage() {
 
   if (!isOnlineAuthenticated || !messagesOnline) {
     return (
-      <div className="min-h-screen overflow-x-hidden bg-[radial-gradient(circle_at_top_left,hsl(var(--primary)/0.16),transparent_42%),linear-gradient(180deg,hsl(var(--background)),hsl(var(--background)))] pb-24">
-        <div className="mx-auto w-full max-w-4xl px-4 pt-4">
-          <div className="rounded-[28px] border border-border/70 bg-card/95 p-6 shadow-[0_26px_80px_-36px_rgba(0,0,0,0.7)] sm:p-8">
-            <p className="font-display text-xs uppercase tracking-[0.32em] text-primary/70">
-              Online Only
+      <div className="min-h-screen overflow-x-hidden bg-background pb-24">
+        <div className="mx-auto w-full max-w-3xl px-4 pt-6">
+          <div className="rounded-xl border border-border bg-card p-6 sm:p-8">
+            <p className="text-xs font-medium text-primary">
+              Online only
             </p>
-            <h1 className="mt-3 font-display text-3xl font-semibold tracking-tight text-foreground">
+            <h1 className="mt-2 text-2xl font-semibold tracking-tight text-foreground">
               Messages pause when the app is offline.
             </h1>
-            <p className="mt-3 max-w-2xl text-sm leading-6 text-muted-foreground sm:text-base">
+            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
               Your cached inspections and profile basics still work offline, but direct messaging
               requires a live backend session and reconnect will resume it automatically.
             </p>
@@ -60,8 +60,8 @@ export default function MessagesPage() {
   const showMessagesHeader = isDesktop || mobilePanel === "contacts";
 
   return (
-    <div className="min-h-screen overflow-x-hidden bg-[radial-gradient(circle_at_top_left,hsl(var(--primary)/0.16),transparent_42%),linear-gradient(180deg,hsl(var(--background)),hsl(var(--background)))] pb-24">
-      <div className="mx-auto w-full max-w-6xl min-w-0 px-4 pt-4">
+    <div className="min-h-screen overflow-x-hidden bg-background pb-24">
+      <div className="mx-auto w-full max-w-5xl min-w-0 px-4 pt-5">
         {showMessagesHeader ? (
           <MessagesHeader />
         ) : null}
