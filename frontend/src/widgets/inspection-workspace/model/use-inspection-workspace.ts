@@ -1,25 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { useAuth } from "@/entities/user";
-import {
-  buildInspectionInsert,
-  uploadClient,
-  useSubmitInspection,
-} from "@/features/inspection-submission";
+import { buildInspectionInsert, useSubmitInspection } from "@/features/inspection-submission";
 import { useInspectionDispute } from "@/features/inspection-disputes/model/use-inspection-dispute";
 import { useImmediateAnalysis } from "./use-immediate-analysis";
-import { queueDocumentationPhoto, removeScan } from "@/features/offline-sync";
-import { documentationPhotoClient } from "@/entities/documentation-photo";
-import {
-  clearDeveloperOptionsSession,
-  DEFAULT_DEVELOPER_OPTIONS_FLAGS,
-  developerOptionsClient,
-  getDeveloperOptionsFlags,
-  getDeveloperOptionsSession,
-  isDeveloperOptionsSessionExpired,
-  saveDeveloperAnalysisSnapshot,
-  type DeveloperOptionsFlags,
-} from "@/features/developer-tools";
 import { getConfidenceTextClass } from "@/shared/lib/confidence-level";
 import {
   EXPIRED_CERTIFICATE_REASON,
@@ -34,12 +18,8 @@ import {
   type InspectionPreScanForm,
 } from "@/entities/inspection";
 import {
-  analyzeOffline,
   getMockOfflineAnalysisResult,
   hasMockOfflineAnalysisResult,
-  isModelReady as getAnalysisReady,
-  loadActiveAnalysisModel,
-  setActiveAnalysisModel,
 } from "@/features/offline-analysis";
 import {
   formatInspectionLocationLabel,
@@ -59,11 +39,19 @@ import { useInspectionAnalysis } from "./use-inspection-analysis";
 import { resolveInspectionModelSelection } from "./analysis-model-selection";
 import { persistPendingScan as persistPendingScanPayload } from "./pending-scan";
 import { resolveInspectionSegmentationDisabled } from "./segmentation-selection";
+import { runInspectionAnalysisWorkflow } from "./run-inspection-analysis";
+import {
+  queueCapturedDocumentationPhoto,
+  saveDocumentationPhotoWorkflow,
+  uploadAnalysisImageOrQueue,
+} from "./save-inspection-workflow";
+import {
+  useAnalysisModelWarmup,
+  useInspectionDeveloperOptions,
+} from "./use-workspace-environment";
 import {
   createClientSubmissionId,
-  DEFAULT_MEAT_TYPE,
   FORCE_RETAKE_CONFIDENCE_THRESHOLD,
-  getDocumentationPhotoStallNumber,
   getCaptureStatusText,
   getConfidenceText,
   getSaveButtonLabel,
@@ -86,7 +74,6 @@ export function useInspectionWorkspace(): InspectPageViewModel {
   );
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [isImmediateAnalysisPending, setIsImmediateAnalysisPending] = useState(false);
-  const [isModelReady, setIsModelReady] = useState<boolean>(() => !navigator.onLine || getAnalysisReady());
   const [saveStatus, setSaveStatus] = useState<InspectionSaveStatus>("idle");
   const [clientSubmissionId, setClientSubmissionId] = useState<string | null>(null);
   const [coordinates, setCoordinates] = useState<InspectionCoordinates | null>(null);
@@ -96,8 +83,6 @@ export function useInspectionWorkspace(): InspectPageViewModel {
   const [inspectionDecisionSource, setInspectionDecisionSource] =
     useState<InspectionDecisionSource | null>(null);
   const [captureResetKey, setCaptureResetKey] = useState(0);
-  const [developerFlags, setDeveloperFlags] = useState<DeveloperOptionsFlags>(DEFAULT_DEVELOPER_OPTIONS_FLAGS);
-  const [isDeveloperUnlocked, setIsDeveloperUnlocked] = useState(false);
   const saveLockRef = useRef(false);
   const autoSaveAttemptedRef = useRef(false);
   const coordinateRequestIdRef = useRef(0);
@@ -140,39 +125,10 @@ export function useInspectionWorkspace(): InspectPageViewModel {
     applyLocationResolution(coordinates);
   }, [applyLocationResolution, coordinates]);
 
-  useEffect(() => {
-    if (!user || !isDeveloper) {
-      setDeveloperFlags(DEFAULT_DEVELOPER_OPTIONS_FLAGS);
-      setIsDeveloperUnlocked(false);
-      return;
-    }
-
-    const flags = getDeveloperOptionsFlags(user.id);
-    setDeveloperFlags(flags);
-
-    const session = getDeveloperOptionsSession(user.id);
-    if (!session || isDeveloperOptionsSessionExpired(session)) {
-      if (session) {
-        clearDeveloperOptionsSession(user.id);
-      }
-      setIsDeveloperUnlocked(false);
-      return;
-    }
-
-    setIsDeveloperUnlocked(true);
-
-    if (!navigator.onLine) {
-      return;
-    }
-
-    void developerOptionsClient.verify(session.token).then((valid) => {
-      if (valid) return;
-      clearDeveloperOptionsSession(user.id);
-      setIsDeveloperUnlocked(false);
-    }).catch(() => {
-      // Keep local unlocked session while offline verification is unavailable.
-    });
-  }, [isDeveloper, user]);
+  const { developerFlags, isDeveloperUnlocked } = useInspectionDeveloperOptions(
+    user?.id ?? null,
+    isDeveloper,
+  );
 
   const selectedAnalysisModel = resolveInspectionModelSelection(
     user ? { id: user.id } : null,
@@ -182,62 +138,7 @@ export function useInspectionWorkspace(): InspectPageViewModel {
     developerFlags.selectedModel,
   );
 
-  useEffect(() => {
-    setActiveAnalysisModel(selectedAnalysisModel);
-    let isCancelled = false;
-    let retryTimerId: number | null = null;
-
-    const updateReadiness = (ready: boolean) => {
-      if (isCancelled) return;
-      setIsModelReady(!navigator.onLine || ready);
-    };
-
-    const warmup = async () => {
-      if (!navigator.onLine) {
-        updateReadiness(true);
-        return;
-      }
-
-      if (getAnalysisReady()) {
-        updateReadiness(true);
-        return;
-      }
-
-      updateReadiness(false);
-      const loaded = await loadActiveAnalysisModel({ forceRetry: true });
-      if (isCancelled) return;
-
-      if (loaded || getAnalysisReady()) {
-        updateReadiness(true);
-        return;
-      }
-
-      retryTimerId = window.setTimeout(() => {
-        void warmup();
-      }, 1500);
-    };
-
-    const handleOnline = () => {
-      void warmup();
-    };
-
-    const handleOffline = () => {
-      updateReadiness(true);
-    };
-
-    void warmup();
-    window.addEventListener("online", handleOnline);
-    window.addEventListener("offline", handleOffline);
-
-    return () => {
-      isCancelled = true;
-      if (retryTimerId !== null) {
-        window.clearTimeout(retryTimerId);
-      }
-      window.removeEventListener("online", handleOnline);
-      window.removeEventListener("offline", handleOffline);
-    };
-  }, [selectedAnalysisModel]);
+  const isModelReady = useAnalysisModelWarmup(selectedAnalysisModel);
 
   const isPreScanBypassed = Boolean(
     user &&
@@ -291,19 +192,8 @@ export function useInspectionWorkspace(): InspectPageViewModel {
   const persistPendingDocumentationPhoto = useCallback(
     async (submissionId: string, capture: CapturedImagePayload, queuedAt: string) => {
       if (!user) return;
-
-      await queueDocumentationPhoto({
-        id: submissionId,
-        imageData: await capture.file.arrayBuffer(),
-        imageType: capture.file.type,
-        imageName: capture.file.name,
-        location: selectedLocation.trim() || null,
-        locationLatitude: coordinates?.latitude ?? null,
-        locationLongitude: coordinates?.longitude ?? null,
-        stallNumber: getDocumentationPhotoStallNumber(preScanForm),
-        capturedAt: capture.capturedAt,
-        queuedAt,
-        userId: user.id,
+      await queueCapturedDocumentationPhoto({
+        submissionId, capture, queuedAt, userId: user.id, selectedLocation, coordinates, preScanForm,
       });
     },
     [coordinates, preScanForm, selectedLocation, user],
@@ -454,46 +344,21 @@ export function useInspectionWorkspace(): InspectPageViewModel {
 
     setIsAnalyzing(true);
     try {
-      const analysisResult: AnalysisResult = await analyzeOffline(capturedInput.file, DEFAULT_MEAT_TYPE, {
-        guideBox: capturedInput.guideBox,
+      await runInspectionAnalysisWorkflow({
+        capture: capturedInput,
         disableRoiSegmentation,
+        clientSubmissionId,
+        clearQueuedAt: () => {
+          queuedAtRef.current = null;
+        },
+        setInspectionDecisionSource,
+        setResult,
+        shouldPersistSnapshot: Boolean(
+          user && isAdmin && isDeveloperUnlocked && developerFlags.persistAnalysisSnapshots,
+        ),
+        userId: user?.id ?? null,
+        selectedLocation,
       });
-
-      if (analysisResult.confidence_score < FORCE_RETAKE_CONFIDENCE_THRESHOLD) {
-        if (!navigator.onLine && clientSubmissionId) {
-          try {
-            await removeScan(clientSubmissionId);
-            queuedAtRef.current = null;
-          } catch {
-            // Keep analysis flow even if local queue cleanup fails.
-          }
-        }
-
-        toast.warning(
-          `Confidence ${analysisResult.confidence_score}% is below ${FORCE_RETAKE_CONFIDENCE_THRESHOLD}%. Retake is strongly recommended, but you may save manually if needed.`,
-        );
-      } else {
-        toast.success("MobileNetV3 ONNX analysis complete.");
-      }
-
-      setInspectionDecisionSource("ai");
-      setResult(analysisResult);
-      if (user && isAdmin && isDeveloperUnlocked && developerFlags.persistAnalysisSnapshots) {
-        saveDeveloperAnalysisSnapshot(user.id, {
-          capturedAt: capturedInput.capturedAt,
-          source: capturedInput.source,
-          meatType: DEFAULT_MEAT_TYPE,
-          location: selectedLocation.trim() || null,
-          result: analysisResult,
-        });
-      }
-    } catch (error) {
-      setResult(null);
-      if (error instanceof Error) {
-        toast.error(error.message);
-      } else {
-        toast.error("Analysis failed");
-      }
     } finally {
       setIsAnalyzing(false);
     }
@@ -536,57 +401,29 @@ export function useInspectionWorkspace(): InspectPageViewModel {
 
     const submissionId = clientSubmissionId ?? createClientSubmissionId();
     setClientSubmissionId(submissionId);
+    const getQueuedAt = () => {
+      const queuedAt = queuedAtRef.current ?? new Date().toISOString();
+      queuedAtRef.current = queuedAt;
+      return queuedAt;
+    };
+    const releaseSaveLock = () => {
+      saveLockRef.current = false;
+    };
 
     if (captureMode === "photo-only") {
       saveLockRef.current = true;
       setSaveStatus("saving");
-      try {
-        if (!navigator.onLine) {
-          const queuedAt = queuedAtRef.current ?? new Date().toISOString();
-          queuedAtRef.current = queuedAt;
-          await persistPendingDocumentationPhoto(submissionId, capturedInput, queuedAt);
-          setSaveStatus("queued");
-          toast.info("Photo saved on this phone. It will sync when you reconnect.");
-          return;
-        }
-
-        let imageUrl: string;
-        try {
-          imageUrl = await uploadClient.uploadInspectionImage(capturedInput.file);
-        } catch {
-          const queuedAt = queuedAtRef.current ?? new Date().toISOString();
-          queuedAtRef.current = queuedAt;
-          await persistPendingDocumentationPhoto(submissionId, capturedInput, queuedAt);
-          setSaveStatus("queued");
-          toast.info("Photo saved on this phone. It will sync when the connection is ready.");
-          return;
-        }
-
-        await documentationPhotoClient.create({
-          client_submission_id: submissionId,
-          image_url: imageUrl,
-          location: selectedLocation.trim() || null,
-          location_latitude: coordinates?.latitude ?? null,
-          location_longitude: coordinates?.longitude ?? null,
-          stall_number: getDocumentationPhotoStallNumber(preScanForm),
-          captured_at: capturedInput.capturedAt,
-        });
-        setSaveStatus("saved");
-        toast.success("Photo saved");
-      } catch (error) {
-        try {
-          const queuedAt = queuedAtRef.current ?? new Date().toISOString();
-          queuedAtRef.current = queuedAt;
-          await persistPendingDocumentationPhoto(submissionId, capturedInput, queuedAt);
-          setSaveStatus("queued");
-          toast.info("Photo saved on this phone. It will sync when the connection is ready.");
-        } catch (queueError) {
-          saveLockRef.current = false;
-          setSaveStatus("idle");
-          console.error("Documentation photo save error:", error, queueError);
-          toast.error("Could not save the photo. Please try again.");
-        }
-      }
+      await saveDocumentationPhotoWorkflow({
+        submissionId,
+        capture: capturedInput,
+        selectedLocation,
+        coordinates,
+        preScanForm,
+        getQueuedAt,
+        persistPendingDocumentationPhoto,
+        setSaveStatus,
+        releaseSaveLock,
+      });
       return;
     }
 
@@ -600,9 +437,7 @@ export function useInspectionWorkspace(): InspectPageViewModel {
 
     if (!navigator.onLine) {
       try {
-        const queuedAt = queuedAtRef.current ?? new Date().toISOString();
-        queuedAtRef.current = queuedAt;
-        await persistPendingScan(submissionId, capturedInput, queuedAt, result, coordinates);
+        await persistPendingScan(submissionId, capturedInput, getQueuedAt(), result, coordinates);
         setSaveStatus("queued");
         toast.info("You're offline - save queued. It will upload and record when you reconnect.");
       } catch {
@@ -613,46 +448,29 @@ export function useInspectionWorkspace(): InspectPageViewModel {
 
     saveLockRef.current = true;
     setSaveStatus("saving");
-
     try {
-      let imageUrl: string | null = null;
-      try {
-        imageUrl = await uploadClient.uploadInspectionImage(capturedInput.file);
-      } catch (uploadError) {
-        console.error("Image upload failed:", uploadError);
-        try {
-          const queuedAt = queuedAtRef.current ?? new Date().toISOString();
-          queuedAtRef.current = queuedAt;
-          await persistPendingScan(submissionId, capturedInput, queuedAt, result, coordinates);
-          setSaveStatus("queued");
-          toast.info("Inspection saved on this phone. It will sync with its photo when the connection is ready.");
-        } catch (queueError) {
-          saveLockRef.current = false;
-          setSaveStatus("idle");
-          console.error("Inspection image queue error:", uploadError, queueError);
-          toast.error("Could not save the inspection photo. Please try again.");
-        }
-        return;
-      }
-
+      const imageUrl = await uploadAnalysisImageOrQueue({
+        submissionId,
+        capture: capturedInput,
+        coordinates,
+        result,
+        getQueuedAt,
+        persistPendingScan,
+        setSaveStatus,
+        releaseSaveLock,
+      });
+      if (!imageUrl) return;
       const createdInspection = await createInspection.mutateAsync(
         buildInspectionInsert({
-          userId: user.id,
-          submissionId,
-          capturedAt: capturedInput.capturedAt,
-          location: selectedLocation,
-          coordinates,
-          decisionSource,
-          preScanForm,
-          result,
-          imageUrl,
+          userId: user.id, submissionId, capturedAt: capturedInput.capturedAt,
+          location: selectedLocation, coordinates, decisionSource, preScanForm, result, imageUrl,
         }),
       );
       setSavedInspectionId(createdInspection.id);
       setSaveStatus("saved");
       toast.success("Inspection saved");
     } catch (error) {
-      saveLockRef.current = false;
+      releaseSaveLock();
       setSaveStatus("idle");
       console.error("Save error:", error);
       toast.error("Failed to save inspection");
