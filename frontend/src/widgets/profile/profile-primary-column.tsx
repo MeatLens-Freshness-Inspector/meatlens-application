@@ -85,12 +85,12 @@ export function ProfilePrimaryColumn({
       {nativeBiometricProfileState ? (
         <section
           data-testid="profile-native-biometric-card"
-          className="order-2 rounded-3xl border border-primary/20 bg-card/92 p-4 lg:h-full"
+          className="order-2 rounded-xl border border-border bg-card p-4 sm:p-5 lg:h-full"
         >
           <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
             <div>
-              <h3 className="font-display text-lg font-semibold">Device Biometrics</h3>
-              <p className="mt-1 text-xs text-muted-foreground">
+              <h3 className="text-base font-semibold text-foreground">Device Biometrics</h3>
+              <p className="mt-0.5 text-xs text-muted-foreground">
                 Use this device&apos;s fingerprint, face, or device credential to sign in,
                 including when MeatLens is offline.
               </p>
@@ -101,7 +101,6 @@ export function ProfilePrimaryColumn({
             <Button
               type="button"
               variant={nativeBiometricEnrolled ? "outline" : "default"}
-              className="rounded-xl text-xs uppercase tracking-wider"
               onClick={onNativeBiometricToggle}
               disabled={isUpdatingNativeBiometric}
             >
@@ -118,12 +117,12 @@ export function ProfilePrimaryColumn({
 
       <section
         data-testid="profile-passkeys-card"
-        className="order-3 rounded-3xl border border-border/70 bg-card/92 p-4 lg:h-full"
+        className="order-3 rounded-xl border border-border bg-card p-4 sm:p-5 lg:h-full"
       >
         <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
           <div>
-            <h3 className="font-display text-lg font-semibold">Passkeys and Device Unlock</h3>
-            <p className="mt-1 text-xs text-muted-foreground">
+            <h3 className="text-base font-semibold text-foreground">Passkeys and Device Unlock</h3>
+            <p className="mt-0.5 text-xs text-muted-foreground">
               Register this device for faster sign-in with fingerprint, face
               recognition, or platform unlock.
             </p>
@@ -131,7 +130,7 @@ export function ProfilePrimaryColumn({
           <Button
             type="button"
             variant="outline"
-            className="rounded-xl border-border/80 text-xs uppercase tracking-wider"
+            size="sm"
             onClick={onRegisterPasskey}
             disabled={!passkeyAvailable || isRegisteringPasskey}
           >
@@ -145,7 +144,7 @@ export function ProfilePrimaryColumn({
         </div>
 
         {!passkeyAvailable ? (
-          <p className="mt-3 rounded-2xl border border-border/70 bg-background/50 px-3 py-3 text-sm text-muted-foreground">
+          <p className="mt-3 rounded-lg border border-border bg-surface-elevated px-3 py-2.5 text-xs text-muted-foreground">
             Passkeys are not available on this browser or device.
           </p>
         ) : null}
@@ -156,19 +155,19 @@ export function ProfilePrimaryColumn({
             Loading registered devices
           </div>
         ) : (
-          <div className="mt-4 space-y-3">
+          <div className="mt-4 space-y-2">
             {passkeys.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-border/70 bg-background/45 px-4 py-4 text-sm text-muted-foreground">
+              <div className="rounded-lg border border-dashed border-border bg-surface-elevated px-4 py-3 text-xs text-muted-foreground">
                 No passkeys enrolled yet.
               </div>
             ) : (
               passkeys.map((passkey) => (
                 <div
                   key={passkey.credentialId}
-                  className="flex flex-col gap-3 rounded-2xl border border-border/70 bg-background/50 px-4 py-4 md:flex-row md:items-center md:justify-between"
+                  className="flex flex-col gap-2 rounded-lg border border-border bg-surface-elevated px-3.5 py-3 md:flex-row md:items-center md:justify-between"
                 >
                   <div>
-                    <p className="font-medium text-foreground">{passkey.deviceLabel}</p>
+                    <p className="text-sm font-medium text-foreground">{passkey.deviceLabel}</p>
                     <p className="text-xs text-muted-foreground">
                       {passkey.localDeviceReady
                         ? "Local device unlock ready"
@@ -178,6 +177,7 @@ export function ProfilePrimaryColumn({
                   <Button
                     type="button"
                     variant="ghost"
+                    size="sm"
                     className="justify-start text-destructive hover:text-destructive"
                     onClick={() => void onRemovePasskey(passkey.credentialId)}
                     disabled={removingCredentialId === passkey.credentialId}
@@ -199,68 +199,64 @@ export function ProfilePrimaryColumn({
 
       <section
         data-testid="profile-tutorials-card"
-        className="order-5 rounded-3xl border border-border/70 bg-card/90 p-4 lg:h-full"
+        className="order-5 rounded-xl border border-border bg-card p-4 sm:p-5 lg:h-full"
       >
-        <div className="flex items-start justify-between gap-3">
-          <div>
-            <h3 className="font-display text-lg font-semibold">Tutorials</h3>
-            <p className="mt-1 text-xs text-muted-foreground">
-              Reopen the full onboarding walkthrough or jump into focused demo replays
-              whenever you need a refresher.
-            </p>
-          </div>
+        <div>
+          <h3 className="text-base font-semibold text-foreground">Tutorials</h3>
+          <p className="mt-0.5 text-xs text-muted-foreground">
+            Reopen the full onboarding walkthrough or jump into focused demo replays
+            whenever you need a refresher.
+          </p>
         </div>
 
-        <div className="mt-4 grid gap-3 lg:grid-cols-[1.08fr_0.92fr]">
-          <div className="rounded-2xl border border-primary/20 bg-[radial-gradient(circle_at_top_right,hsl(var(--primary)/0.18),transparent_52%),linear-gradient(180deg,hsl(var(--background)/0.92),hsl(var(--background)/0.74))] p-4">
+        <div className="mt-4 grid gap-3 lg:grid-cols-2">
+          <div className="flex flex-col rounded-lg border border-border bg-surface-elevated p-4">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="text-[11px] uppercase tracking-[0.18em] text-primary/90">
-                  Full Walkthrough
+                <p className="text-xs font-medium text-primary">
+                  Full walkthrough
                 </p>
-                <p className="mt-1 font-display text-base font-semibold">
+                <p className="mt-1 text-sm font-semibold text-foreground">
                   Replay the complete onboarding tutorial
                 </p>
-                <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+                <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
                   Run the same safety, profile, inspect, and history sequence from your
                   profile tab without changing your account state.
                 </p>
               </div>
-              <div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-primary/20 bg-[hsl(var(--primary)/0.14)]">
-                <Sparkles className="h-5 w-5 text-primary" />
-              </div>
+              <Sparkles className="h-4 w-4 shrink-0 text-primary" />
             </div>
             <Button
               type="button"
-              className="mt-4 h-10 rounded-xl px-5 font-display text-xs uppercase tracking-[0.16em]"
+              size="sm"
+              className="mt-4 self-start"
               onClick={onOpenProfileTutorial}
             >
               Replay Full Tutorial
             </Button>
           </div>
 
-          <div className="rounded-2xl border border-border/70 bg-background/55 p-4">
+          <div className="flex flex-col rounded-lg border border-border bg-surface-elevated p-4">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground">
-                  Quick Demos
+                <p className="text-xs font-medium text-muted-foreground">
+                  Quick demos
                 </p>
-                <p className="mt-1 font-display text-base font-semibold">
+                <p className="mt-1 text-sm font-semibold text-foreground">
                   Open the tutorial library
                 </p>
-                <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+                <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
                   Jump straight to Inspect, History, safety reminders, or profile
                   orientation demos.
                 </p>
               </div>
-              <div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-border/70 bg-background/70">
-                <LifeBuoy className="h-5 w-5 text-primary" />
-              </div>
+              <LifeBuoy className="h-4 w-4 shrink-0 text-muted-foreground" />
             </div>
             <Button
               type="button"
               variant="outline"
-              className="mt-4 h-10 rounded-xl border-border/80 px-5 text-xs uppercase tracking-[0.16em]"
+              size="sm"
+              className="mt-4 self-start"
               onClick={onOpenHelpTutorials}
             >
               Open Help Tutorials

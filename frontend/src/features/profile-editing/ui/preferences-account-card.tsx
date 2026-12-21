@@ -20,22 +20,22 @@ export function PreferencesAccountCard({
   return (
     <section
       data-testid="profile-preferences-account-card"
-      className="order-2 flex flex-col rounded-3xl border border-border/70 bg-card/92 p-4 lg:h-full"
+      className="order-2 flex flex-col rounded-xl border border-border bg-card p-4 sm:p-5 lg:h-full"
     >
       <div>
-        <h3 className="font-display text-lg font-semibold">Preferences and Account</h3>
-        <p className="mt-1 text-xs text-muted-foreground">
+        <h3 className="text-base font-semibold text-foreground">Preferences and Account</h3>
+        <p className="mt-0.5 text-xs text-muted-foreground">
           Choose how MeatLens looks and how much inspection detail it shows, or sign out.
         </p>
       </div>
 
-      <div className="mt-4 space-y-3">
-        <div data-testid="profile-theme-preference" className="flex h-16 items-center justify-between rounded-2xl border border-border/70 bg-background/55 p-3">
-          <div className="space-y-1">
-            <Label htmlFor="profile-details-theme" className="text-[11px] uppercase tracking-widest text-muted-foreground">
+      <div className="mt-4 divide-y divide-border rounded-lg border border-border">
+        <div data-testid="profile-theme-preference" className="flex items-center justify-between gap-3 px-3.5 py-3">
+          <div>
+            <Label htmlFor="profile-details-theme" className="text-sm font-medium text-foreground">
               Theme
             </Label>
-            <p className="text-sm text-foreground">{isLightMode ? "Light mode" : "Dark mode"}</p>
+            <p className="text-xs text-muted-foreground">{isLightMode ? "Light mode" : "Dark mode"}</p>
           </div>
           <Switch
             id="profile-details-theme"
@@ -45,12 +45,12 @@ export function PreferencesAccountCard({
           />
         </div>
 
-        <div data-testid="profile-results-preference" className="flex h-16 items-center justify-between rounded-2xl border border-border/70 bg-background/55 p-3">
-          <div className="space-y-1">
-            <Label htmlFor="profile-details-results" className="text-[11px] uppercase tracking-widest text-muted-foreground">
+        <div data-testid="profile-results-preference" className="flex items-center justify-between gap-3 px-3.5 py-3">
+          <div>
+            <Label htmlFor="profile-details-results" className="text-sm font-medium text-foreground">
               Inspect Result Detail
             </Label>
-            <p className="text-sm text-foreground">
+            <p className="text-xs text-muted-foreground">
               {isShowingDetailedResults ? "Detailed" : "Simplified"}
             </p>
           </div>
@@ -68,7 +68,7 @@ export function PreferencesAccountCard({
         type="button"
         variant="outline"
         onClick={onOpenSignOutConfirm}
-        className="mt-3 h-16 w-full justify-start gap-2 rounded-2xl border border-border/80 lg:mt-auto"
+        className="mt-4 h-10 w-full justify-start gap-2 rounded-lg text-destructive hover:bg-destructive/10 hover:text-destructive lg:mt-auto"
       >
         <LogOut className="h-4 w-4" />
         Sign Out
