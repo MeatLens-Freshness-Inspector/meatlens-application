@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import type { MarketLocation } from "../../../frontend/src/entities/market-location";
+import type { MarketLocation } from "../../../meatlens-app-frontend/src/entities/market-location";
 
 function assertRecord(value: unknown, message: string): asserts value is Record<string, unknown> {
   assert.ok(value && typeof value === "object" && !Array.isArray(value), message);

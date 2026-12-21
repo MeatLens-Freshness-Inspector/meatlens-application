@@ -1,21 +1,21 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import "../../backend/tests/setup/env";
-import type { AuthBootstrapPayload } from "../../frontend/src/integrations/api/AuthClient";
-import type { AnalysisResult, Inspection as FrontendInspection } from "../../frontend/src/types/inspection";
-import type { Inspection as BackendInspection } from "../../backend/src/types/inspection";
-import { auditLogService } from "../../backend/src/modules/audit/infrastructure/AuditLogService";
-import { authService } from "../../backend/src/modules/auth/infrastructure/SupabaseAuthFactory";
-import { inspectionService } from "../../backend/src/modules/inspections/infrastructure/InspectionService";
-import { marketLocationService } from "../../backend/src/modules/markets/infrastructure/MarketLocationService";
-import { profileService } from "../../backend/src/modules/users/infrastructure/ProfileService";
-import { getSessionLimitService } from "../../backend/src/modules/auth/infrastructure/SessionLimitService";
-import { startTestServer } from "../../backend/tests/support/appFactory";
-import { createProfileFixture, createUserFixture } from "../../backend/tests/support/fixtures";
+import "../../meatlens-app-backend/tests/setup/env";
+import type { AuthBootstrapPayload } from "../../meatlens-app-frontend/src/integrations/api/AuthClient";
+import type { AnalysisResult, Inspection as FrontendInspection } from "../../meatlens-app-frontend/src/types/inspection";
+import type { Inspection as BackendInspection } from "../../meatlens-app-backend/src/types/inspection";
+import { auditLogService } from "../../meatlens-app-backend/src/modules/audit/infrastructure/AuditLogService";
+import { authService } from "../../meatlens-app-backend/src/modules/auth/infrastructure/SupabaseAuthFactory";
+import { inspectionService } from "../../meatlens-app-backend/src/modules/inspections/infrastructure/InspectionService";
+import { marketLocationService } from "../../meatlens-app-backend/src/modules/markets/infrastructure/MarketLocationService";
+import { profileService } from "../../meatlens-app-backend/src/modules/users/infrastructure/ProfileService";
+import { getSessionLimitService } from "../../meatlens-app-backend/src/modules/auth/infrastructure/SessionLimitService";
+import { startTestServer } from "../../meatlens-app-backend/tests/support/appFactory";
+import { createProfileFixture, createUserFixture } from "../../meatlens-app-backend/tests/support/fixtures";
 import {
   createEncryptedJsonRequest,
   getEncryptedTestClient,
-} from "../../backend/tests/support/requestFactory";
+} from "../../meatlens-app-backend/tests/support/requestFactory";
 import { assertAnalysisResponseSchema } from "./schemas/analysis-response.schema";
 import { assertErrorResponseSchema } from "./schemas/error-response.schema";
 import { assertInspectionListSchema } from "./schemas/inspection.schema";

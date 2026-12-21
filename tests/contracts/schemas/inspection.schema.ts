@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import type { Inspection as FrontendInspection } from "../../../frontend/src/types/inspection";
+import type { Inspection as FrontendInspection } from "../../../meatlens-app-frontend/src/types/inspection";
 
 const classifications = new Set(["fresh", "not fresh", "spoiled", "acceptable", "warning"]);
 

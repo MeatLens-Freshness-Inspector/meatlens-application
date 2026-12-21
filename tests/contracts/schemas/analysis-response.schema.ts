@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import type { AnalysisResult, FreshnessClassification } from "../../../frontend/src/types/inspection";
+import type { AnalysisResult, FreshnessClassification } from "../../../meatlens-app-frontend/src/types/inspection";
 
 const analysisLabels = new Set<FreshnessClassification>(["fresh", "not fresh", "spoiled", "acceptable", "warning"]);
 const analysisSources = new Set(["mobilenetv3", "resnet50", "ensemble", "backend"]);
