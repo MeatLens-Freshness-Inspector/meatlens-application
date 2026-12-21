@@ -23,7 +23,7 @@ test("app owns global styles without changing their bytes or legacy cascade", ()
   assert.equal(existsSync(legacyAppStylesPath), false);
   assert.equal(
     sha256(globalsStylesPath),
-    "56f7272d5f44946ab5cc546c5f36ccbaef059dbb8d9201de0ab4903e844b5db4",
+    "bac87355883c017fb36ca0cc0c3832506419af10b995c9ea51d5e0e3cfbc2680",
   );
   assert.equal(
     sha256(appStylesPath),
