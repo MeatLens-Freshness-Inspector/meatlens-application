@@ -27,10 +27,10 @@ export function AssistantWidget({ isOnlineAuthenticated }: AssistantWidgetProps)
       <button
         onClick={() => setOpen(true)}
         data-testid="ai-chat-toggle"
-        className="fixed bottom-[calc(env(safe-area-inset-bottom,0px)+5rem)] right-3 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg transition-transform hover:scale-105 active:scale-95 sm:bottom-20 sm:right-4"
+        className="fixed bottom-[calc(env(safe-area-inset-bottom,0px)+5rem)] right-3 z-50 flex h-12 w-12 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-md transition-colors hover:bg-primary/90 sm:bottom-20 sm:right-4"
         aria-label="Open AI chat"
       >
-        <MessageCircle className="h-6 w-6" />
+        <MessageCircle className="h-5 w-5" />
       </button>
     );
   }
@@ -38,16 +38,20 @@ export function AssistantWidget({ isOnlineAuthenticated }: AssistantWidgetProps)
   return (
     <div
       data-testid="ai-chat-window"
-      className="fixed bottom-[calc(env(safe-area-inset-bottom,0px)+5rem)] left-3 right-3 z-50 flex w-[calc(100vw-1.5rem)] max-w-[380px] flex-col rounded-xl border border-border bg-card shadow-2xl sm:bottom-20 sm:left-auto sm:right-4 sm:w-[380px]"
+      className="fixed bottom-[calc(env(safe-area-inset-bottom,0px)+5rem)] left-3 right-3 z-50 flex w-[calc(100vw-1.5rem)] max-w-[380px] flex-col rounded-xl border border-border bg-card shadow-lg sm:bottom-20 sm:left-auto sm:right-4 sm:w-[380px]"
       style={{ height: "min(500px, calc(100dvh - 7.5rem - env(safe-area-inset-bottom, 0px)))" }}
     >
       <div className="flex items-center justify-between border-b border-border px-4 py-3">
         <div className="flex items-center gap-2">
-          <Bot className="h-5 w-5 text-primary" />
-          <span className="font-display text-sm font-semibold uppercase tracking-wider">MeatLens AI</span>
+          <Bot className="h-4 w-4 text-primary" />
+          <span className="text-sm font-semibold text-foreground">MeatLens Assistant</span>
         </div>
-        <button onClick={() => setOpen(false)} className="text-muted-foreground hover:text-foreground">
-          <X className="h-5 w-5" />
+        <button
+          onClick={() => setOpen(false)}
+          aria-label="Close AI chat"
+          className="rounded-md p-1 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+        >
+          <X className="h-4 w-4" />
         </button>
       </div>
 
