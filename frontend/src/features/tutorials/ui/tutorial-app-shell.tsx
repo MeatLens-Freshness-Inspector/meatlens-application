@@ -44,13 +44,11 @@ export function TutorialAppShell({
         <span>Online · Battery</span>
       </div>
 
-      <header className="border-b border-border/60 bg-card/90 px-3 py-2.5">
+      <header className="border-b border-border bg-card px-3 py-2">
         <div className="flex items-center gap-2">
-          <div className="flex h-7 w-7 items-center justify-center rounded-lg border border-border/60 bg-[hsl(var(--primary)/0.16)]">
-            <HeaderIcon className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-          </div>
+          <HeaderIcon className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
           <div>
-            <p className="font-display text-xs font-semibold">{title}</p>
+            <p className="text-xs font-semibold leading-tight text-foreground">{title}</p>
             <p className="text-[9px] text-muted-foreground">{subtitle}</p>
           </div>
         </div>
@@ -63,7 +61,7 @@ export function TutorialAppShell({
       <nav
         aria-label="Tutorial app navigation"
         data-tutorial-bottom-nav
-        className="flex flex-shrink-0 items-stretch justify-between gap-1 border-t border-border bg-card px-1.5 py-2 pb-[calc(0.5rem+env(safe-area-inset-bottom,0px))]"
+        className="flex flex-shrink-0 items-stretch justify-between gap-1 border-t border-border bg-card px-1.5 py-1.5 pb-[calc(0.375rem+env(safe-area-inset-bottom,0px))]"
       >
         {tutorialTabs.map(({ id, label, icon: Icon }) => {
           const isActive = id === activeTab;
@@ -76,12 +74,12 @@ export function TutorialAppShell({
               data-active={isActive ? "true" : "false"}
               aria-current={isActive ? "page" : undefined}
               className={cn(
-                "flex min-w-0 flex-1 flex-col items-center gap-1 rounded-lg px-1 py-1.5",
-                isActive ? "text-primary" : "text-muted-foreground",
+                "flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-lg px-1 py-1",
+                isActive ? "text-primary font-medium" : "text-muted-foreground",
               )}
             >
               <Icon className="h-4 w-4" aria-hidden="true" />
-              <span className="truncate font-display text-[9px] uppercase tracking-wider">
+              <span className="truncate text-[9px]">
                 {label}
               </span>
             </button>

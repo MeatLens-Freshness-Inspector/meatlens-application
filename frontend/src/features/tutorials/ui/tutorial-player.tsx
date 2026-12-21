@@ -56,19 +56,19 @@ export function TutorialPlayer({
     return (
       <div
         data-tutorial-player
-        className="h-[100dvh] min-h-[100dvh] overflow-x-hidden overflow-y-auto bg-[radial-gradient(circle_at_top_left,hsl(var(--primary)/0.18),transparent_36%),linear-gradient(180deg,hsl(var(--background)),hsl(var(--background)))] px-4 py-6 pb-[calc(10rem+env(safe-area-inset-bottom,0px))]"
+        className="h-[100dvh] min-h-[100dvh] overflow-x-hidden overflow-y-auto bg-background px-4 py-6 pb-[calc(10rem+env(safe-area-inset-bottom,0px))]"
       >
         <div className="mx-auto flex min-h-[calc(100vh-3rem)] max-w-5xl items-center justify-center">
-          <Card className="w-full max-w-xl rounded-[32px] border border-border/70 bg-card/95 shadow-[0_32px_100px_-48px_rgba(0,0,0,0.72)]">
-            <CardHeader className="space-y-4 text-center">
-              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-border/70 bg-[hsl(var(--primary)/0.16)]">
-                <Sparkles className="h-6 w-6 text-primary" />
+          <Card className="w-full max-w-md rounded-xl border border-border bg-card">
+            <CardHeader className="space-y-3 text-center">
+              <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-primary/12">
+                <Sparkles className="h-5 w-5 text-primary" />
               </div>
               <div className="space-y-1">
-                <CardTitle className="font-display text-2xl uppercase tracking-[0.14em] sm:text-3xl">
+                <CardTitle className="text-xl font-semibold tracking-tight sm:text-2xl">
                   {completionTitle}
                 </CardTitle>
-                <CardDescription className="mx-auto max-w-md text-sm sm:text-base">
+                <CardDescription className="mx-auto max-w-sm text-sm">
                   {completionBody}
                 </CardDescription>
               </div>
@@ -129,19 +129,20 @@ export function TutorialPlayer({
   return (
     <div
       data-tutorial-player
-      className="h-[100dvh] min-h-[100dvh] overflow-x-hidden overflow-y-auto bg-[radial-gradient(circle_at_top_left,hsl(var(--primary)/0.18),transparent_36%),linear-gradient(180deg,hsl(var(--background)),hsl(var(--background)))] px-4 py-6 pb-[calc(10rem+env(safe-area-inset-bottom,0px))]"
+      className="h-[100dvh] min-h-[100dvh] overflow-x-hidden overflow-y-auto bg-background px-4 py-6 pb-[calc(10rem+env(safe-area-inset-bottom,0px))]"
     >
-      <div className="mx-auto max-w-6xl">
+      <div className="mx-auto max-w-5xl">
         {/* Top bar: section label + skip */}
         <div className="mb-5 flex items-center justify-between gap-3">
-          <span className="text-[11px] uppercase tracking-[0.16em] text-muted-foreground">
+          <span className="text-xs font-medium text-muted-foreground">
             {activeStep.sectionTitle} · Step {stepIndex + 1} of {steps.length}
           </span>
           {onSkip ? (
             <Button
               type="button"
               variant="ghost"
-              className="h-8 px-2 text-[11px] uppercase tracking-[0.16em]"
+              size="sm"
+              className="h-8 px-2.5 text-xs text-muted-foreground hover:text-foreground"
               onClick={onSkip}
             >
               Skip for now
@@ -150,7 +151,7 @@ export function TutorialPlayer({
         </div>
 
         {/* Two-column layout: phone frame | instruction card */}
-        <div className="flex flex-col items-center gap-6 lg:flex-row lg:items-start lg:justify-center">
+        <div className="flex flex-col items-center gap-8 lg:flex-row lg:items-start lg:justify-center">
           {/* Phone frame with real mock UI */}
           <div className="flex-shrink-0">
             <MockPhoneFrame>
@@ -160,28 +161,28 @@ export function TutorialPlayer({
 
           {/* Instruction card */}
           <div className="w-full max-w-sm lg:max-w-md">
-            <Card className="rounded-[28px] border border-border/70 bg-card/95 shadow-[0_32px_100px_-48px_rgba(0,0,0,0.72)]">
-              <CardHeader className="space-y-4">
+            <Card className="rounded-xl border border-border bg-card">
+              <CardHeader className="space-y-3">
                 {/* Step progress dots */}
                 <div data-tutorial-progress aria-label={`Step ${stepIndex + 1} of ${steps.length}`} className="flex items-center gap-1">{stepDots}</div>
 
                 <div className="space-y-1">
-                  <p className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground">
+                  <p className="text-xs font-medium text-primary">
                     {activeStep.sectionTitle}
                   </p>
-                  <CardTitle className="font-display text-xl uppercase tracking-[0.12em] sm:text-2xl">
+                  <CardTitle className="text-xl font-semibold tracking-tight sm:text-2xl">
                     {activeStep.stepTitle}
                   </CardTitle>
                 </div>
 
-                <CardDescription className="text-sm leading-relaxed sm:text-base">
+                <CardDescription className="text-sm leading-relaxed">
                   {activeStep.instruction}
                 </CardDescription>
               </CardHeader>
 
               <CardContent className="space-y-4">
                 {/* Hotspot hint */}
-                <div className="flex items-start gap-3 rounded-2xl border border-border/70 bg-background/55 p-4">
+                <div className="flex items-start gap-2.5 rounded-lg border border-border bg-surface-elevated p-3.5">
                   {/* Pulsing dot indicator */}
                   <div className="mt-0.5 flex-shrink-0">
                     <span className="relative flex h-3 w-3">
