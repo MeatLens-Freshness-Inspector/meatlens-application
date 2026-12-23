@@ -4,8 +4,8 @@ import { fileURLToPath } from "node:url";
 
 const thisFile = fileURLToPath(import.meta.url);
 const repoRoot = path.resolve(path.dirname(thisFile), "..");
-const modelRoot = path.join(repoRoot, "model");
-const publicModelRoot = path.join(repoRoot, "frontend", "public", "model");
+const modelRoot = path.join(repoRoot, "meatlens-app-intelligence");
+const publicModelRoot = path.join(repoRoot, "meatlens-app-frontend", "public", "model");
 const modelDirectories = ["model1", "model2", "model3", "model4", "model5"];
 const browserAssetExtensions = new Set([".json", ".onnx", ".txt"]);
 
@@ -57,7 +57,7 @@ for (const directoryName of modelDirectories) {
 }
 
 const ortDistDirectory = path.join(repoRoot, "node_modules", "onnxruntime-web", "dist");
-const ortPublicDirectory = path.join(repoRoot, "frontend", "public", "ort");
+const ortPublicDirectory = path.join(repoRoot, "meatlens-app-frontend", "public", "ort");
 const ortRuntimeFiles = [
   "ort-wasm-simd-threaded.wasm",
   "ort-wasm-simd-threaded.mjs",

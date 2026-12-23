@@ -26,16 +26,16 @@ function isExternalTarget(target) {
 }
 
 export function checkDocumentation(repositoryRoot) {
-  const documentationRoot = path.join(repositoryRoot, "documentation");
+  const documentationRoot = path.join(repositoryRoot, "meatlens-app-documentation");
   const errors = [];
 
   if (!fs.existsSync(documentationRoot)) {
-    return ["documentation directory is missing"];
+    return ["meatlens-app-documentation directory is missing"];
   }
 
   for (const relativePath of REQUIRED_DOCUMENTS) {
     if (!fs.existsSync(path.join(documentationRoot, relativePath))) {
-      errors.push(`missing required guide: documentation/${relativePath}`);
+      errors.push(`missing required guide: meatlens-app-documentation/${relativePath}`);
     }
   }
 
@@ -56,8 +56,8 @@ export function checkDocumentation(repositoryRoot) {
   }
 
   for (const relativePath of [
-    "documentation/backend_documentation.md",
-    "documentation/frontend_documentation.md",
+    "meatlens-app-documentation/backend_documentation.md",
+    "meatlens-app-documentation/frontend_documentation.md",
   ]) {
     if (fs.existsSync(path.join(repositoryRoot, relativePath))) {
       errors.push(`obsolete documentation path exists: ${relativePath}`);

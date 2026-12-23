@@ -5,18 +5,17 @@ function normalizePath(filePath) {
 function isDocsOnlyPath(filePath) {
   return (
     filePath === "README.md" ||
-    filePath.startsWith("docs/") ||
-    filePath.startsWith("documentation/") ||
+    filePath.startsWith("meatlens-app-documentation/") ||
     filePath.endsWith(".md")
   );
 }
 
 function isFrontendPath(filePath) {
-  return filePath.startsWith("frontend/") || filePath === "netlify.toml";
+  return filePath.startsWith("meatlens-app-frontend/") || filePath === "netlify.toml";
 }
 
 function isBackendPath(filePath) {
-  return filePath.startsWith("backend/") || filePath === "render.yaml";
+  return filePath.startsWith("meatlens-app-backend/") || filePath === "render.yaml";
 }
 
 function isAndroidPath(filePath) {

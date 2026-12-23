@@ -26,15 +26,15 @@ yarn-debug.log*
 yarn-error.log*
 
 # Build outputs
-frontend/dist/
-backend/dist/
+meatlens-app-frontend/dist/
+meatlens-app-backend/dist/
 
 # Uploads (backend)
-backend/uploads/
+meatlens-app-backend/uploads/
 
 # Frontend cache
-frontend/.vite/
-frontend/.eslintcache
+meatlens-app-frontend/.vite/
+meatlens-app-frontend/.eslintcache
 # hidden files
 docs
 .worktrees/
@@ -46,8 +46,8 @@ docs
 PANEL_REVIEW.md
 
 # test output
-frontend/playwright-report/
-frontend/test-results/
+meatlens-app-frontend/playwright-report/
+meatlens-app-frontend/test-results/
 test-results/
 coverage/
 .nyc_output/

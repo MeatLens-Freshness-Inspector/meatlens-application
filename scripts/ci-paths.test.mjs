@@ -5,7 +5,7 @@ import { test } from "node:test";
 import { classifyChangedPaths } from "./ci-paths.mjs";
 
 test("classifies frontend-only changes without backend impact", () => {
-  const result = classifyChangedPaths(["frontend/src/App.tsx"]);
+  const result = classifyChangedPaths(["meatlens-app-frontend/src/App.tsx"]);
 
   assert.deepEqual(result, {
     frontend: true,
@@ -19,7 +19,7 @@ test("classifies frontend-only changes without backend impact", () => {
 });
 
 test("treats documentation-only changes as docs-only and not test-relevant", () => {
-  const result = classifyChangedPaths(["docs/superpowers/specs/2026-08-03-ci-cd-design.md"]);
+  const result = classifyChangedPaths(["meatlens-app-documentation/superpowers/specs/2026-08-03-ci-cd-design.md"]);
 
   assert.deepEqual(result, {
     frontend: false,
@@ -61,7 +61,7 @@ test("treats workflow changes as shared non-doc changes", () => {
 });
 
 test("prints workflow-ready CLI output", () => {
-  const result = spawnSync("node", ["scripts/ci-paths.mjs", "frontend/src/App.tsx"], {
+  const result = spawnSync("node", ["scripts/ci-paths.mjs", "meatlens-app-frontend/src/App.tsx"], {
     cwd: new URL("..", import.meta.url),
     encoding: "utf8",
   });

@@ -24,7 +24,7 @@ if (!apiBaseUrl.toLowerCase().includes("/api")) {
   console.warn("[netlify-preflight] VITE_API_BASE_URL does not include '/api'. Verify this is intentional.");
 }
 
-const modelRoot = path.join(rootDir, "model");
+const modelRoot = path.join(rootDir, "meatlens-app-intelligence");
 const modelDirectories = ["model1", "model2", "model3", "model4", "model5"];
 
 function hasAsset(directoryName, extension) {
@@ -40,14 +40,14 @@ function hasAsset(directoryName, extension) {
 
 for (const directoryName of modelDirectories) {
   if (!hasAsset(directoryName, ".onnx")) {
-    console.error(`[netlify-preflight] Missing ONNX model in model/${directoryName}.`);
+    console.error(`[netlify-preflight] Missing ONNX model in meatlens-app-intelligence/${directoryName}.`);
     process.exit(1);
   }
 
   if (!hasAsset(directoryName, ".json")) {
-    console.error(`[netlify-preflight] Missing model metadata in model/${directoryName}.`);
+    console.error(`[netlify-preflight] Missing model metadata in meatlens-app-intelligence/${directoryName}.`);
     process.exit(1);
   }
 }
 
-console.info("[netlify-preflight] Deployment checks passed for model/model1 through model/model5.");
+console.info("[netlify-preflight] Deployment checks passed for meatlens-app-intelligence/model1 through meatlens-app-intelligence/model5.");

@@ -1,7 +1,7 @@
 services:
   backend:
     build:
-      context: ./backend
+      context: ./meatlens-app-backend
       dockerfile: Dockerfile
     restart: unless-stopped
     ports:
@@ -27,7 +27,7 @@ services:
   frontend:
     build:
       context: .
-      dockerfile: frontend/Dockerfile
+      dockerfile: meatlens-app-frontend/Dockerfile
       args:
         - VITE_API_URL=${VITE_API_URL:-}
     restart: unless-stopped

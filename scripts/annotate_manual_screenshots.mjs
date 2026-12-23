@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import sharp from "sharp";
 
-const assetDir = path.resolve("documentation", "manual-assets");
+const assetDir = path.resolve("meatlens-app-documentation", "manual-assets");
 const manifestPath = path.join(assetDir, "mobile-manifest.json");
 const manifest = JSON.parse(await fs.readFile(manifestPath, "utf8"));
 

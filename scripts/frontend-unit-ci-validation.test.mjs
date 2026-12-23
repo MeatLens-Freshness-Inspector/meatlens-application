@@ -8,7 +8,7 @@ const workflow = await readFile(workflowPath, "utf8");
 
 test("frontend unit CI runs every deterministic shard through the blocking matrix command", () => {
   const shards = [...workflow.matchAll(
-    /^[ \t]*- suite: unit shard (\d+)\/(\d+)\r?\n[ \t]+command: timeout 110s npm run test:unit:ci -w frontend -- --shard=(\d+)\/(\d+)$/gm,
+    /^[ \t]*- suite: unit shard (\d+)\/(\d+)\r?\n[ \t]+command: timeout 110s npm run test:unit:ci -w meatlens-app-frontend -- --shard=(\d+)\/(\d+)$/gm,
   )].map(([, suiteIndex, suiteCount, commandIndex, commandCount]) => ({
     suite: `${suiteIndex}/${suiteCount}`,
     command: `${commandIndex}/${commandCount}`,

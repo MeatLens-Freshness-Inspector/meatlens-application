@@ -1,0 +1,64 @@
+.landing-page {
+  --landing-surface: #ffffff;
+  --landing-surface-muted: #f7f7f8;
+  --landing-ink: #111312;
+  --landing-ink-muted: #525855;
+  --landing-rule: #d9dde0;
+  --landing-rule-strong: #111312;
+  --landing-accent: #218c5a;
+  --landing-accent-dark: #176942;
+  --landing-status-warn: #a65c00;
+  --landing-status-danger: #b42318;
+  background: var(--landing-surface);
+  color: var(--landing-ink);
+  font-family: var(--font-body);
+  text-align: left;
+}
+
+.landing-page :where(h1, h2, h3, h4, h5, h6) {
+  font-family: var(--font-display);
+}
+
+.landing-page :where(button, a, label, input, select, textarea) {
+  font-family: var(--font-body);
+}
+
+.landing-page .landing-numeral {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.04em;
+}
+
+.landing-page .landing-container {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 80rem;
+  padding-inline: 1.25rem;
+}
+
+@media (min-width: 640px) {
+  .landing-page .landing-container {
+    padding-inline: 2rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .landing-page .landing-container {
+    padding-inline: 3rem;
+  }
+}
+
+.landing-page :where(button, a, input, [role="button"]):focus-visible {
+  outline: 2px solid var(--landing-accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-page *,
+  .landing-page *::before,
+  .landing-page *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
