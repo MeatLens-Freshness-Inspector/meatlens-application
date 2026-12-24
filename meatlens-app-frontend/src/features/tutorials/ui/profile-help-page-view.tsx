@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { ArrowLeft, LifeBuoy } from "lucide-react";
 import { Button } from "@/shared/ui";
 import {
@@ -8,13 +9,16 @@ import {
   CardTitle,
 } from "@/shared/ui/card";
 import { TutorialPlayer } from "./tutorial-player";
+import type { TutorialStepDefinition } from "../model/inspection-tutorial";
 import type { ProfileHelpPageViewModel } from "../model/profile-tutorial-page-types";
 import {
   PROFILE_HELP_DESCRIPTION,
   PROFILE_HELP_TITLE,
 } from "../model/profile-tutorial-page";
 
-type ProfileHelpPageViewProps = ProfileHelpPageViewModel;
+type ProfileHelpPageViewProps = ProfileHelpPageViewModel & {
+  renderScene?: (step: TutorialStepDefinition, onAdvance: () => void) => ReactNode;
+};
 
 export function ProfileHelpPageView({
   activeDemo,
@@ -24,6 +28,7 @@ export function ProfileHelpPageView({
   closeActiveDemo,
   navigateBack,
   openCard,
+  renderScene,
 }: ProfileHelpPageViewProps) {
   if (activeDemo && activeDemoSteps) {
     return (
@@ -33,6 +38,7 @@ export function ProfileHelpPageView({
         completionTitle={`${activeDemoTitle} complete`}
         completionBody="This replay used simulated data only and did not change your account."
         onFinish={closeActiveDemo}
+        renderScene={renderScene}
       />
     );
   }

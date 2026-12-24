@@ -1,5 +1,6 @@
+import type { ReactNode } from "react";
 import { TutorialPlayer } from "@/features/tutorials";
-import { firstRunOnboardingSteps } from "@/features/tutorials";
+import { firstRunOnboardingSteps, type TutorialStepDefinition } from "@/features/tutorials";
 import type { OnboardingPageViewModel } from "@/features/onboarding";
 import {
   ONBOARDING_COMPLETION_BODY,
@@ -7,13 +8,16 @@ import {
   ONBOARDING_FINISH_LABEL,
 } from "@/features/onboarding";
 
-type OnboardingPageViewProps = OnboardingPageViewModel;
+type OnboardingPageViewProps = OnboardingPageViewModel & {
+  renderScene?: (step: TutorialStepDefinition, onAdvance: () => void) => ReactNode;
+};
 
 export function OnboardingPageView({
   errorMessage,
   isBusy,
   onFinish,
   secondaryAction,
+  renderScene,
 }: OnboardingPageViewProps) {
   return (
     <TutorialPlayer
@@ -25,6 +29,7 @@ export function OnboardingPageView({
       isBusy={isBusy}
       errorMessage={errorMessage}
       secondaryAction={secondaryAction}
+      renderScene={renderScene}
     />
   );
 }

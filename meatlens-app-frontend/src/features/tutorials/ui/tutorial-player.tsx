@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { useEffect, useState } from "react";
 import React from "react";
 import { Sparkles } from "lucide-react";
@@ -26,6 +27,7 @@ interface TutorialPlayerProps {
     label: string;
     onClick: () => void;
   };
+  renderScene?: (step: TutorialStepDefinition, onAdvance: () => void) => ReactNode;
 }
 
 export function TutorialPlayer({
@@ -38,6 +40,7 @@ export function TutorialPlayer({
   isBusy = false,
   errorMessage = null,
   secondaryAction,
+  renderScene,
 }: TutorialPlayerProps) {
   const [stepIndex, setStepIndex] = useState(0);
 
@@ -152,10 +155,12 @@ export function TutorialPlayer({
 
         {/* Two-column layout: phone frame | instruction card */}
         <div className="flex flex-col items-center gap-8 lg:flex-row lg:items-start lg:justify-center">
-          {/* Phone frame with real mock UI */}
+          {/* Phone frame with real app UI */}
           <div className="flex-shrink-0">
             <MockPhoneFrame>
-              <TutorialScene step={activeStep} onAdvance={handleAdvance} />
+              {renderScene
+                ? renderScene(activeStep, handleAdvance)
+                : <TutorialScene step={activeStep} onAdvance={handleAdvance} />}
             </MockPhoneFrame>
           </div>
 

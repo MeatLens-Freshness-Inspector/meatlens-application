@@ -226,6 +226,14 @@ test("PDR #10: landing page, normalized profile cards, and redesigned tutorial U
     }
   }
   assert.deepEqual(tutorialViolations, []);
+
+  for (const page of [
+    "meatlens-app-frontend/src/pages/inspector/onboarding-page.tsx",
+    "meatlens-app-frontend/src/pages/inspector/profile-tutorial-page.tsx",
+    "meatlens-app-frontend/src/pages/inspector/profile-help-page.tsx",
+  ]) {
+    assert.match(read(page), /renderRealTutorialScene/, `${page} must render real app scenes`);
+  }
 });
 
 // CI/CD integration check

@@ -1,4 +1,5 @@
-import { firstRunOnboardingSteps } from "../model/inspection-tutorial";
+import type { ReactNode } from "react";
+import { firstRunOnboardingSteps, type TutorialStepDefinition } from "../model/inspection-tutorial";
 import { TutorialPlayer } from "./tutorial-player";
 import type { ProfileTutorialPageViewModel } from "../model/profile-tutorial-page-types";
 import {
@@ -7,12 +8,15 @@ import {
   PROFILE_TUTORIAL_FINISH_LABEL,
 } from "../model/profile-tutorial-page";
 
-type ProfileTutorialPageViewProps = ProfileTutorialPageViewModel;
+type ProfileTutorialPageViewProps = ProfileTutorialPageViewModel & {
+  renderScene?: (step: TutorialStepDefinition, onAdvance: () => void) => ReactNode;
+};
 
 export function ProfileTutorialPageView({
   onFinish,
   onSkip,
   secondaryAction,
+  renderScene,
 }: ProfileTutorialPageViewProps) {
   return (
     <TutorialPlayer
@@ -23,6 +27,7 @@ export function ProfileTutorialPageView({
       onFinish={onFinish}
       onSkip={onSkip}
       secondaryAction={secondaryAction}
+      renderScene={renderScene}
     />
   );
 }

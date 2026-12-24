@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import React from "react";
-import { Camera, ClipboardList, MessageSquare, UserRound } from "lucide-react";
+import { Camera, ClipboardList, MessageCircle, MessageSquare, UserRound } from "lucide-react";
 import { cn } from "@/shared/lib/utils";
 
 export type TutorialAppTab = "inspect" | "history" | "messages" | "profile";
@@ -9,6 +9,8 @@ interface TutorialAppShellProps {
   activeTab: TutorialAppTab;
   title: string;
   subtitle: string;
+  showPageHeader?: boolean;
+  showAssistantButton?: boolean;
   children: ReactNode;
 }
 
@@ -30,6 +32,8 @@ export function TutorialAppShell({
   activeTab,
   title,
   subtitle,
+  showPageHeader = true,
+  showAssistantButton = true,
   children,
 }: TutorialAppShellProps) {
   const HeaderIcon = tutorialTabIcons[activeTab];
@@ -37,27 +41,36 @@ export function TutorialAppShell({
   return (
     <div
       data-tutorial-app-shell
-      className="flex min-h-full flex-col bg-background"
+      className="relative flex h-full min-h-0 flex-1 flex-col bg-background"
     >
-      <div className="flex items-center justify-between px-4 py-1 text-[9px] text-muted-foreground">
-        <span>9:41</span>
-        <span>Online · Battery</span>
-      </div>
-
-      <header className="border-b border-border bg-background px-3.5 pb-2.5 pt-1.5">
-        <div className="flex items-center gap-2">
-          <HeaderIcon className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
-          <div className="min-w-0">
-            <p className="truncate text-sm font-semibold leading-tight tracking-tight text-foreground">{title}</p>
-            <p className="truncate text-[10px] text-muted-foreground">{subtitle}</p>
+      {showPageHeader ? (
+        <header className="border-b border-border bg-background px-4 pb-3 pt-4">
+          <div className="flex items-center gap-2">
+            <HeaderIcon className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+            <div className="min-w-0">
+              <p className="truncate text-lg font-semibold leading-tight tracking-tight text-foreground">{title}</p>
+              <p className="truncate text-xs text-muted-foreground">{subtitle}</p>
+            </div>
           </div>
-        </div>
-      </header>
+        </header>
+      ) : null}
 
-      <div data-tutorial-app-content className="min-h-0 flex-1 overflow-y-auto">
+      <div data-tutorial-app-content className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden">
         {children}
       </div>
 
+      {/* Matches real AssistantWidget floating toggle button */}
+      {showAssistantButton ? (
+        <div
+          data-tutorial-assistant-fab
+          aria-hidden="true"
+          className="pointer-events-none absolute bottom-[76px] right-3 z-20 flex h-12 w-12 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-md"
+        >
+          <MessageCircle className="h-5 w-5" />
+        </div>
+      ) : null}
+
+      {/* Exact replica of real BottomNav component */}
       <nav
         aria-label="Tutorial app navigation"
         data-tutorial-bottom-nav
@@ -74,19 +87,19 @@ export function TutorialAppShell({
               data-active={isActive ? "true" : "false"}
               aria-current={isActive ? "page" : undefined}
               className={cn(
-                "relative flex min-w-0 flex-1 flex-col items-center gap-1 rounded-lg px-1 py-1 transition-colors",
+                "relative flex min-w-0 flex-1 flex-col items-center gap-1 rounded-lg px-1 py-1.5 transition-colors",
                 isActive ? "font-medium text-primary" : "text-muted-foreground",
               )}
             >
               <span
                 className={cn(
-                  "flex h-6 w-10 items-center justify-center rounded-full transition-colors",
+                  "flex h-7 w-11 items-center justify-center rounded-full transition-colors",
                   isActive ? "bg-primary/12" : "bg-transparent",
                 )}
               >
-                <Icon className="h-[16px] w-[16px]" strokeWidth={isActive ? 2.25 : 1.75} aria-hidden="true" />
+                <Icon className="h-[18px] w-[18px]" strokeWidth={isActive ? 2.25 : 1.75} aria-hidden="true" />
               </span>
-              <span className="truncate text-[10px] leading-none">
+              <span className="truncate text-[11px] leading-none">
                 {label}
               </span>
             </button>

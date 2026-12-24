@@ -4,16 +4,17 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import { MemoryRouter } from "react-router-dom";
 import { test } from "node:test";
+
+// Ensure automatic-JSX components render cleanly under tsx's classic transform.
+(globalThis as { React?: typeof React }).React = React;
 import {
-  HistoryMockScene,
-  InspectMockScene,
-  MessagesMockScene,
-  ProfileMockScene,
-  SafetyMockScene,
+  MockPhoneFrame,
   TutorialAppShell,
   tutorialDefinitions,
 } from "../../../src/features/tutorials";
+import { renderRealTutorialScene } from "../../../src/widgets/tutorial-scenes";
 
 const testDir = path.dirname(fileURLToPath(import.meta.url));
 const frontendRoot = path.resolve(testDir, "../../..");
@@ -42,6 +43,10 @@ function walkFiles(dir: string): string[] {
   return results;
 }
 
+function renderWithRouter(node: React.ReactNode): string {
+  return renderToStaticMarkup(<MemoryRouter>{node}</MemoryRouter>);
+}
+
 test("all tutorial UI files strictly exclude legacy pre-redesign classes", () => {
   const violations: string[] = [];
 
@@ -61,75 +66,124 @@ test("all tutorial UI files strictly exclude legacy pre-redesign classes", () =>
   assert.deepEqual(violations, []);
 });
 
-test("TutorialAppShell strictly mirrors BottomNav active pill and flat header", () => {
+test("MockPhoneFrame renders a scaled 390px mobile viewport and device status bar", () => {
+  const markup = renderToStaticMarkup(
+    <MockPhoneFrame>
+      <div />
+    </MockPhoneFrame>,
+  );
+
+  assert.match(markup, /data-tutorial-phone-status-bar/);
+  assert.match(markup, /data-tutorial-real-viewport/);
+  assert.match(markup, /width:390px/);
+  assert.match(markup, /transform:scale\(/);
+});
+
+test("TutorialAppShell strictly mirrors real BottomNav and floating AssistantWidget FAB", () => {
   const markup = renderToStaticMarkup(
     <TutorialAppShell activeTab="inspect" title="Inspect" subtitle="Capture and assess a meat sample">
       <div />
     </TutorialAppShell>,
   );
 
-  assert.match(markup, /bg-primary\/12/, "active tab should render BottomNav pill indicator");
-  assert.match(markup, /border-t border-border bg-card\/95/, "bottom nav should match BottomNav surface");
-  assert.match(markup, /border-b border-border bg-background/, "header should use flat app header surface");
-  assert.match(markup, /stroke-width="2\.25"/, "active icon should use BottomNav active stroke width");
-  assert.match(markup, /stroke-width="1\.75"/, "inactive icon should use BottomNav inactive stroke width");
+  assert.match(markup, /data-tutorial-assistant-fab/);
+  assert.match(markup, /bg-primary\/12/);
+  assert.match(markup, /h-7 w-11/);
+  assert.match(markup, /h-\[18px\] w-\[18px\]/);
+  assert.match(markup, /text-\[11px\] leading-none/);
+  assert.match(markup, /border-t border-border bg-card\/95/);
+  assert.match(markup, /stroke-width="2\.25"/);
+  assert.match(markup, /stroke-width="1\.75"/);
 });
 
-test("every tutorial mock scene matches real app copy and flat card structure", () => {
-  const safety = renderToStaticMarkup(
-    <SafetyMockScene step={tutorialDefinitions.safety[0]} onAdvance={() => {}} />,
+test("real Inspect tutorial scene renders the actual InspectHeroSection, InspectPreScanSection, and InspectCaptureSection", () => {
+  const prescanMarkup = renderWithRouter(
+    renderRealTutorialScene(tutorialDefinitions.inspect.find((s) => s.id === "inspect-prescan")!, () => {}),
   );
-  assert.match(safety, /border-warning\/30 bg-warning\/10/);
+
+  // Real InspectHeroSection
+  assert.match(prescanMarkup, /<h1[^>]*>Inspect<\/h1>/);
+  assert.match(prescanMarkup, /Capture and assess a meat sample/);
+  // Real InspectPreScanSection (exact form inputs & radio buttons)
+  assert.match(prescanMarkup, /Before you scan/);
+  assert.match(prescanMarkup, /Check the stall details and safety conditions before taking a photo/);
+  assert.match(prescanMarkup, /id="stall-number"/);
+  assert.match(prescanMarkup, /id="certificate-proof"/);
+  assert.match(prescanMarkup, /id="meat-expiry-date"/);
+  assert.match(prescanMarkup, /id="storageCorrect-yes"/);
+  assert.match(prescanMarkup, /id="lightColorCorrect-yes"/);
+  assert.match(prescanMarkup, /id="areaClean-yes"/);
+  // Real InspectCaptureSection
+  assert.match(prescanMarkup, /Capture Station/);
+  assert.match(prescanMarkup, /Location will be detected automatically after capture\./);
+  assert.match(prescanMarkup, /Complete the required pre-scan checklist before opening the camera\./);
+  assert.match(prescanMarkup, /Analyze sample/);
+  assert.match(prescanMarkup, /Take photo only/);
+  assert.match(prescanMarkup, /data-tutorial-assistant-fab/);
+
+  // Real InspectAnalysisSection & InspectActionsSection on save step
+  const saveMarkup = renderWithRouter(
+    renderRealTutorialScene(tutorialDefinitions.inspect.find((s) => s.id === "inspect-save")!, () => {}),
+  );
+  assert.match(saveMarkup, /Analysis Output/);
+  assert.match(saveMarkup, /Save Record/);
+  assert.match(saveMarkup, /Retake/);
+  assert.match(saveMarkup, /data-tutorial-dispute-state="before-save"/);
+});
+
+test("real History, Messages, Profile, and Safety scenes render actual app components", () => {
+  const safety = renderWithRouter(
+    renderRealTutorialScene(tutorialDefinitions.safety[0], () => {}),
+  );
+  assert.match(safety, /<h1[^>]*>Safety Reminder<\/h1>/);
   assert.match(safety, /Official protocol still applies/);
+  assert.match(safety, /I understand the reminder/);
 
-  const profile = renderToStaticMarkup(
-    <ProfileMockScene step={tutorialDefinitions.profile[0]} onAdvance={() => {}} />,
+  const profile = renderWithRouter(
+    renderRealTutorialScene(tutorialDefinitions.profile[0], () => {}),
   );
-  assert.match(profile, /My Profile/);
-  assert.match(profile, /Detailed Information/);
-  assert.match(profile, /Replay Full Tutorial/);
-  assert.match(profile, /Open Help Tutorials/);
+  assert.match(profile, /<h1[^>]*>My Profile<\/h1>/);
+  assert.match(profile, /data-testid="profile-detailed-info-card"/);
+  assert.match(profile, /data-testid="profile-passkeys-card"/);
+  assert.match(profile, /data-testid="profile-tutorials-card"/);
+  assert.match(profile, /data-testid="profile-legal-card"/);
 
-  const inspectCapture = renderToStaticMarkup(
-    <InspectMockScene
-      step={tutorialDefinitions.inspect.find((s) => s.id === "inspect-capture")!}
-      onAdvance={() => {}}
-    />,
+  const historyList = renderWithRouter(
+    renderRealTutorialScene(tutorialDefinitions.history[0], () => {}),
   );
-  assert.match(inspectCapture, /Capture and assess a meat sample/);
-  assert.match(inspectCapture, /Before you scan/);
-  assert.match(inspectCapture, /Capture Station/);
-  assert.match(inspectCapture, /Checks freshness after capture\./);
-
-  const inspectAnalysis = renderToStaticMarkup(
-    <InspectMockScene
-      step={tutorialDefinitions.inspect.find((s) => s.id === "inspect-save")!}
-      onAdvance={() => {}}
-    />,
-  );
-  assert.match(inspectAnalysis, /Analysis Output/);
-  assert.match(inspectAnalysis, /Save Record/);
-  assert.match(inspectAnalysis, /Dispute result/);
-
-  const historyList = renderToStaticMarkup(
-    <HistoryMockScene step={tutorialDefinitions.history[0]} onAdvance={() => {}} />,
-  );
+  assert.match(historyList, /<h1[^>]*>History<\/h1>/);
   assert.match(historyList, /Open a saved inspection to review its result\./);
-  assert.match(historyList, /Saved without running freshness analysis\./);
+  assert.match(historyList, /id="history-search"/);
+  assert.match(historyList, /data-testid="inspection-card-layout"/);
+  assert.match(historyList, /id="documentation-photos-heading"/);
+  assert.match(historyList, /id="history-report-heading"/);
   assert.match(historyList, /Export all inspections as PDF/);
 
-  const messagesDirectory = renderToStaticMarkup(
-    <MessagesMockScene step={tutorialDefinitions.messages[0]} onAdvance={() => {}} />,
+  const messagesDir = renderWithRouter(
+    renderRealTutorialScene(tutorialDefinitions.messages[0], () => {}),
   );
-  assert.match(messagesDirectory, /People you can message/);
-  assert.match(messagesDirectory, /Refresh contacts/);
-  assert.match(messagesDirectory, /Find a person by name/);
+  assert.match(messagesDir, /<h1[^>]*>Messages<\/h1>/);
+  assert.match(messagesDir, /People you can message/);
+  assert.match(messagesDir, /Refresh contacts/);
+  assert.match(messagesDir, /Find a person by name/);
 
-  const messagesThread = renderToStaticMarkup(
-    <MessagesMockScene step={tutorialDefinitions.messages[1]} onAdvance={() => {}} />,
+  const messagesThread = renderWithRouter(
+    renderRealTutorialScene(tutorialDefinitions.messages[1], () => {}),
   );
+  assert.match(messagesThread, /<h1[^>]*>Messages<\/h1>/);
+  assert.match(messagesThread, /Chat with Inspection support contact/);
   assert.match(messagesThread, /role="status"/);
-  assert.match(messagesThread, /bg-fresh/);
-  assert.match(messagesThread, /Send the first message to start this thread\./);
+  assert.match(messagesThread, /No messages yet/);
   assert.match(messagesThread, /Type your message/);
+});
+
+test("all three tutorial route pages wire renderRealTutorialScene", () => {
+  for (const pagePath of [
+    "src/pages/inspector/onboarding-page.tsx",
+    "src/pages/inspector/profile-tutorial-page.tsx",
+    "src/pages/inspector/profile-help-page.tsx",
+  ]) {
+    const source = fs.readFileSync(path.join(frontendRoot, pagePath), "utf8");
+    assert.match(source, /renderRealTutorialScene/, `${pagePath} must render real app scenes`);
+  }
 });

@@ -33,6 +33,7 @@ export { ProfileMockScene } from "./ui/scenes/profile-mock-scene";
 export { InspectMockScene } from "./ui/scenes/inspect-mock-scene";
 export { HistoryMockScene } from "./ui/scenes/history-mock-scene";
 export { MessagesMockScene } from "./ui/scenes/messages-mock-scene";
+export { MockHotspot } from "./ui/mock-hotspot";
 export { MockPhoneFrame } from "./ui/mock-phone-frame";
 export {
   TutorialAppShell,
