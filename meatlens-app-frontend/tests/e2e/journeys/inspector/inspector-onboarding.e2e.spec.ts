@@ -60,8 +60,8 @@ test("renders a simulated profile walkthrough instead of editable account inputs
   await page.goto("/onboarding");
   await page.getByRole("button", { name: /i understand the reminder/i }).click();
 
-  await expect(page.getByLabel("Full Name")).toHaveCount(0);
-  await expect(page.getByLabel("Email")).toHaveCount(0);
+  await expect(page.getByRole("textbox", { name: /full name/i })).toHaveCount(0);
+  await expect(page.getByRole("textbox", { name: /email/i })).toHaveCount(0);
   await expect(page.getByRole("button", { name: /show my account details/i })).toBeVisible();
 });
 
