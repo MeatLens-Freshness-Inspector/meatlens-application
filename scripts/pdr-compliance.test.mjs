@@ -206,8 +206,8 @@ test("PDR #9: camera exports to native phone camera, prefers continuous autofocu
   assert.match(captureQuality, /Image appears blurry/);
 });
 
-// PDR #10: Landing page and normalized profile UI exist
-test("PDR #10: landing page and normalized profile cards exist", () => {
+// PDR #10: Landing page, normalized profile UI, and tutorial UI parity exist
+test("PDR #10: landing page, normalized profile cards, and redesigned tutorial UI exist", () => {
   const landing = read("meatlens-app-frontend/src/pages/public/landing-page.tsx");
   assert.match(landing, /HeroSection/);
   assert.match(landing, /WorkflowSection/);
@@ -217,6 +217,15 @@ test("PDR #10: landing page and normalized profile cards exist", () => {
   const profileSecondary = read("meatlens-app-frontend/src/widgets/profile/profile-secondary-column.tsx");
   assert.match(profileSecondary, /View Terms and Conditions/);
   assert.match(profileSecondary, /View Privacy Policy/);
+
+  const tutorialViolations = [];
+  for (const file of walkSourceFiles("meatlens-app-frontend/src/features/tutorials/ui")) {
+    const content = read(file);
+    if (/\brounded-2xl\b|\bfont-display\b|\bbg-card\/9[02]\b|shadow-\[0_0_0_6px_/.test(content)) {
+      tutorialViolations.push(file);
+    }
+  }
+  assert.deepEqual(tutorialViolations, []);
 });
 
 // CI/CD integration check
