@@ -123,55 +123,56 @@ export function HistoryMockScene({ step, onAdvance }: HistoryMockSceneProps) {
           </section>
         </div>
       ) : (
-        <div className="flex flex-col gap-2 p-3">
-          <div className="flex items-center gap-2 rounded-2xl border border-border/70 bg-card/90 p-3">
+        <div className="flex flex-col gap-2.5 p-3">
+          <div className="flex items-center gap-2.5 rounded-xl border border-border bg-card p-3">
             <MockHotspot active={isBack} onAdvance={onAdvance} label="Back" ariaLabel={step.hotspotLabel}>
-              <div className="flex h-8 w-8 items-center justify-center rounded-full border border-border/60 bg-background/60">
-                <ArrowLeft className="h-3.5 w-3.5" />
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border bg-background text-foreground">
+                <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
               </div>
             </MockHotspot>
-            <div>
-              <p className="font-display text-[10px] font-semibold">{fixture.recordLabel}</p>
-              <p className="text-[8px] text-muted-foreground">{fixture.locationLabel}</p>
+            <div className="min-w-0">
+              <p className="truncate text-xs font-semibold text-foreground">{fixture.recordLabel}</p>
+              <p className="truncate text-[10px] text-muted-foreground">{fixture.locationLabel}</p>
             </div>
           </div>
 
-          <div data-tutorial-detail-summary className="rounded-2xl border border-border/70 bg-card/90 p-3">
-            <div className="flex items-center justify-between">
-              <p className="font-display text-[9px] uppercase tracking-wider text-muted-foreground">Result</p>
-              <span className="rounded-md border border-fresh/40 bg-fresh/20 px-1.5 py-0.5 text-[8px] font-semibold text-fresh">
+          <section data-tutorial-detail-summary className="rounded-xl border border-border bg-card p-3">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-[10px] font-medium text-muted-foreground">Result</p>
+              <span className="rounded-md border border-fresh/30 bg-fresh/15 px-1.5 py-0.5 text-[10px] font-medium text-fresh">
                 {fixture.classification}
               </span>
             </div>
-            <p className="mt-2 text-[9px] uppercase tracking-wider text-muted-foreground">Confidence</p>
-            <div className="mt-1 flex items-center gap-1.5">
+            <p className="mt-2.5 text-[10px] font-medium text-muted-foreground">Confidence</p>
+            <div className="mt-1 flex items-center gap-2">
               <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-secondary">
                 <div className="h-full w-[94%] rounded-full bg-fresh" />
               </div>
-              <span className="font-display text-[10px] font-bold text-fresh">{fixture.confidenceLabel}</span>
+              <span className="font-mono text-xs font-semibold tabular-nums text-fresh">{fixture.confidenceLabel}</span>
             </div>
-            <p className="mt-2 flex items-center gap-1 text-[8px] text-muted-foreground">
-              <MapPin className="h-2.5 w-2.5" />{fixture.locationLabel}
+            <p className="mt-2.5 flex items-center gap-1 text-[10px] text-muted-foreground">
+              <MapPin className="h-3 w-3 shrink-0" aria-hidden="true" />
+              <span>{fixture.locationLabel}</span>
             </p>
-          </div>
+          </section>
 
-          <div className="rounded-2xl border border-primary/25 bg-primary/5 p-3">
-            <p className="font-display text-[9px] uppercase tracking-wider text-primary">Dispute result</p>
-            <p className="mt-1 text-[8px] leading-relaxed text-muted-foreground">
+          <section className="rounded-xl border border-border bg-card p-3">
+            <p className="text-xs font-semibold text-foreground">Dispute result</p>
+            <p className="mt-1 text-[10px] leading-relaxed text-muted-foreground">
               Use this when the saved result does not match your field evidence.
             </p>
-          </div>
+          </section>
 
           <MockHotspot active={isReviewDetails} onAdvance={onAdvance} label="Review saved result" ariaLabel={step.hotspotLabel}>
-            <div className="rounded-2xl border border-border/70 bg-card/90 p-3">
+            <section className="rounded-xl border border-border bg-card p-3">
               <div className="flex items-center gap-1.5">
-                <Hash className="h-2.5 w-2.5 text-muted-foreground" />
-                <p className="font-display text-[9px] uppercase tracking-wider text-muted-foreground">Saved details</p>
+                <Hash className="h-3 w-3 text-muted-foreground" aria-hidden="true" />
+                <p className="text-xs font-semibold text-foreground">Saved details</p>
               </div>
-              <p className="mt-1.5 text-[9px] leading-relaxed text-muted-foreground">
+              <p className="mt-1 text-[10px] leading-relaxed text-muted-foreground">
                 Review the stored explanation from this inspection.
               </p>
-            </div>
+            </section>
           </MockHotspot>
         </div>
       )}
