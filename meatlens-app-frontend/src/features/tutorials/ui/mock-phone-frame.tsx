@@ -12,7 +12,7 @@ export function MockPhoneFrame({ children, className }: MockPhoneFrameProps) {
     <div
       data-tutorial-phone-frame
       className={cn(
-        "relative mx-auto flex w-[min(300px,calc(100vw-2rem))] max-w-full flex-col rounded-[40px] border-[3px] border-border bg-[hsl(var(--background))] shadow-xl",
+        "relative mx-auto flex w-[min(300px,calc(100vw-2rem))] max-w-full flex-col rounded-[40px] border-[3px] border-border bg-background shadow-xl",
         className
       )}
       style={{ height: "580px" }}
@@ -40,7 +40,7 @@ export function MockPhoneFrame({ children, className }: MockPhoneFrameProps) {
       {/* Home indicator bar */}
       <div
         data-tutorial-phone-home-indicator
-        className="flex flex-shrink-0 items-center justify-center rounded-b-[36px] bg-[hsl(var(--background))] py-2"
+        className="flex flex-shrink-0 items-center justify-center rounded-b-[36px] bg-background py-2"
       >
         <div className="h-1 w-24 rounded-full bg-foreground/25" />
       </div>
