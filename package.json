@@ -31,6 +31,7 @@
     "test:architecture": "npm run test:architecture -w meatlens-app-backend",
     "test:contract": "tsx --test \"tests/contracts/**/*.test.ts\"",
     "test:scripts": "node --test \"scripts/*.test.mjs\"",
+    "test:pdr": "node --test scripts/pdr-compliance.test.mjs",
     "test:android:unit": "node scripts/run-android-gradle.mjs :app:testDebugUnitTest",
     "test:android:instrumentation": "node scripts/run-android-gradle.mjs :app:connectedDebugAndroidTest",
     "test:android:compile": "node scripts/run-android-gradle.mjs :app:testDebugUnitTest :app:assembleDebugAndroidTest",
