@@ -10,6 +10,7 @@ import { test } from "node:test";
 // Ensure automatic-JSX components render cleanly under tsx's classic transform.
 (globalThis as { React?: typeof React }).React = React;
 import {
+  firstRunOnboardingSteps,
   MockPhoneFrame,
   TutorialAppShell,
   tutorialDefinitions,
@@ -217,4 +218,24 @@ test("active tutorial hotspot marks itself for auto-scroll and scrolls scaled ph
   assert.ok(scrolledTo, "should scroll offscreen bottom hotspot into view");
   assert.equal((scrolledTo as { top: number; behavior: string }).behavior, "smooth");
   assert.ok((scrolledTo as { top: number; behavior: string }).top > 400);
+});
+
+test("every onboarding step exposes exactly one accessible button matching its hotspotLabel", () => {
+  for (const step of firstRunOnboardingSteps) {
+    const markup = renderWithRouter(renderRealTutorialScene(step, () => {}));
+
+    // Only the overlay hotspot button should remain exposed outside aria-hidden preview wrappers.
+    const hiddenWrapperMatches = markup.match(/aria-hidden="true"/g) ?? [];
+    assert.ok(hiddenWrapperMatches.length >= 1, `${step.id} should hide preview children from a11y tree`);
+
+    const escapedLabel = step.hotspotLabel.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const overlayButtonMatches = markup.match(
+      new RegExp(`<button[^>]*aria-label="${escapedLabel}"`, "g"),
+    ) ?? [];
+    assert.equal(
+      overlayButtonMatches.length,
+      1,
+      `${step.id} must expose exactly 1 overlay button with aria-label="${step.hotspotLabel}"`,
+    );
+  }
 });

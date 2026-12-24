@@ -69,7 +69,10 @@ export function MockHotspot({
 
   if (!active) {
     return (
-      <div className={cn("pointer-events-none opacity-65", className)}>
+      <div
+        className={cn("pointer-events-none opacity-65", className)}
+        aria-hidden="true"
+      >
         {children}
       </div>
     );
@@ -92,8 +95,8 @@ export function MockHotspot({
         </div>
       )}
 
-      {/* Button overlay ensures real nested inputs/links/buttons don't steal clicks */}
-      <div className="pointer-events-none w-full select-none">{children}</div>
+      {/* Button overlay ensures real nested inputs/links/buttons don't steal clicks or duplicate a11y names */}
+      <div className="pointer-events-none w-full select-none" aria-hidden="true">{children}</div>
       <button
         type="button"
         className="absolute inset-0 z-10 h-full w-full cursor-pointer rounded-xl bg-transparent focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1"

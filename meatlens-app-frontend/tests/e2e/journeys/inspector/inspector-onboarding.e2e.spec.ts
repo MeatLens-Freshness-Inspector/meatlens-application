@@ -88,7 +88,7 @@ test("advances through the strict guided tutorial in order", async ({ page }) =>
   await page.getByRole("button", { name: /review inspection scope/i }).click();
   await page.getByRole("button", { name: /choose market/i }).click();
   await expect(page.getByRole("button", { name: /review pre-scan protocol/i })).toBeVisible();
-  await expect(page.getByRole("combobox", { name: /select market location/i })).toBeVisible();
+  await expect(page.getByText(/dagupan city slaughterhouse/i).first()).toBeVisible();
 });
 
 test("marks onboarding complete and opens Inspect after the required demos", async ({ page }) => {
