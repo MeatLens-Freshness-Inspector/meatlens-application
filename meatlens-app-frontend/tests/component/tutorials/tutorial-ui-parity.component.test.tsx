@@ -75,8 +75,12 @@ test("MockPhoneFrame renders a scaled 390px mobile viewport and device status ba
 
   assert.match(markup, /data-tutorial-phone-status-bar/);
   assert.match(markup, /data-tutorial-real-viewport/);
+  assert.match(markup, /data-tutorial-real-viewport[^>]*class="[^"]*absolute left-0 top-0/);
+  assert.match(markup, /data-tutorial-real-viewport[^>]*class="[^"]*shrink-0/);
   assert.match(markup, /width:390px/);
-  assert.match(markup, /transform:scale\(/);
+  assert.match(markup, /height:133\.5616%/);
+  assert.match(markup, /transform:scale\(0\.748718\)/);
+  assert.match(markup, /overflow-hidden rounded-\[42px\] border-\[4px\]/);
 });
 
 test("TutorialAppShell strictly mirrors real BottomNav and floating AssistantWidget FAB", () => {

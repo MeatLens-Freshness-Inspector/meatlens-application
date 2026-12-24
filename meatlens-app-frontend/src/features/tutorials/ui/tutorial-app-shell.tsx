@@ -64,7 +64,7 @@ export function TutorialAppShell({
         <div
           data-tutorial-assistant-fab
           aria-hidden="true"
-          className="pointer-events-none absolute bottom-[76px] right-3 z-20 flex h-12 w-12 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-md"
+          className="pointer-events-none absolute bottom-[76px] right-4 z-20 flex h-12 w-12 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-md"
         >
           <MessageCircle className="h-5 w-5" />
         </div>
