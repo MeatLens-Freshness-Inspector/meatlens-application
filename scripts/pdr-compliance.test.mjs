@@ -128,8 +128,8 @@ test("PDR #4 & #6: regulatory data analysis, org templates, and role-based repor
   assert.match(organizations, /"gordon_college_ccs"/);
 });
 
-// PDR #5: Developer dashboard (dataset export + training-run import)
-test("PDR #5: developer dashboard exposes protected dataset export and training-run import flows", () => {
+// PDR #5: Developer dashboard plug-and-play dataset curation, export, and training-run import
+test("PDR #5: developer dashboard exposes plug-and-play dataset export and training-run import flows", () => {
   const routes = read("meatlens-app-backend/src/modules/developer/presentation/dashboard-routes.ts");
   assert.match(routes, /router\.get\("\/datasets",\s*requireDeveloper/);
   assert.match(routes, /router\.post\("\/datasets\/export\/start",\s*requireDeveloper/);
@@ -137,6 +137,15 @@ test("PDR #5: developer dashboard exposes protected dataset export and training-
   assert.match(routes, /router\.patch\("\/datasets\/:inspectionId\/manual-classification",\s*requireDeveloper/);
   assert.match(routes, /router\.get\("\/training-runs",\s*requireDeveloper/);
   assert.match(routes, /router\.post\(\s*"\/training-runs\/import",\s*requireDeveloper/);
+
+  const service = read("meatlens-app-backend/src/modules/developer/infrastructure/DeveloperDashboardService.ts");
+  assert.match(service, /"training_manifest_template\.json"/);
+  assert.match(service, /"README\.md"/);
+  assert.match(service, /buildDatasetExportReadme/);
+  assert.match(service, /buildTrainingManifestTemplate/);
+
+  assert.equal(exists("meatlens-app-intelligence/training/README.md"), true);
+  assert.equal(exists("meatlens-app-intelligence/training/package_training_run.py"), true);
 
   const datasetsUi = read("meatlens-app-frontend/src/features/developer-tools/ui/datasets-section.tsx");
   assert.match(datasetsUi, /Export Dataset/);

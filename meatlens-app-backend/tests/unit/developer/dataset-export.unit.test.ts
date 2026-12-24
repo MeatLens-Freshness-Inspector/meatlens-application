@@ -123,7 +123,22 @@ test("dataset export ZIP contains manifest, inspections.csv, images, and missing
 
     assert.ok(zipEntries["manifest.json"]);
     assert.ok(zipEntries["inspections.csv"]);
+    assert.ok(zipEntries["README.md"]);
+    assert.ok(zipEntries["training_manifest_template.json"]);
     assert.ok(zipEntries["images/inspection-with-image.jpg"]);
+
+    const readme = Buffer.from(zipEntries["README.md"]).toString("utf-8");
+    assert.match(readme, /Import Run Results/);
+    assert.match(readme, /package_training_run\.py/);
+
+    const manifestTemplate = JSON.parse(
+      Buffer.from(zipEntries["training_manifest_template.json"]).toString("utf-8"),
+    ) as {
+      datasetRecordCount: number;
+      metrics: { accuracy: number; precision: number; recall: number; f1Score: number };
+    };
+    assert.equal(manifestTemplate.datasetRecordCount, 2);
+    assert.deepEqual(manifestTemplate.metrics, { accuracy: 0, precision: 0, recall: 0, f1Score: 0 });
 
     const manifest = JSON.parse(Buffer.from(zipEntries["manifest.json"]).toString("utf-8")) as {
       rowsMissingImages: string[];

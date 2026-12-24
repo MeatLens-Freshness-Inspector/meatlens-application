@@ -412,6 +412,19 @@ export class DeveloperDashboardService {
         rowsMissingImages,
       };
       await this.addBytesToZip(zip, "manifest.json", strToU8(JSON.stringify(manifest, null, 2)), flushZipOutput);
+      const manifestTemplate = this.buildTrainingManifestTemplate(manifest);
+      await this.addBytesToZip(
+        zip,
+        "training_manifest_template.json",
+        strToU8(JSON.stringify(manifestTemplate, null, 2)),
+        flushZipOutput,
+      );
+      await this.addBytesToZip(
+        zip,
+        "README.md",
+        strToU8(this.buildDatasetExportReadme(manifest)),
+        flushZipOutput,
+      );
       zip.end();
       await flushZipOutput();
       if (!archiveEnded) throw new Error("Dataset ZIP archive did not finish writing");
@@ -629,6 +642,52 @@ export class DeveloperDashboardService {
     return [
       headers.join(","),
       ...rows,
+    ].join("\n");
+  }
+
+  private buildTrainingManifestTemplate(manifest: DatasetExportManifest): TrainingRunManifest {
+    return {
+      runId: "replace-with-unique-run-id",
+      createdAt: manifest.exportedAt,
+      modelFamily: "mobilenetv3small",
+      modelVariant: "cnn_only",
+      modelVersion: "v1.0.0",
+      datasetName: "meatlens-exported-dataset",
+      datasetRecordCount: manifest.exportedRecordCount,
+      metrics: {
+        accuracy: 0,
+        precision: 0,
+        recall: 0,
+        f1Score: 0,
+      },
+      notes: "Replace metrics (0.0 to 1.0) and artifactDescriptors after local or Colab training.",
+      artifactDescriptors: [
+        {
+          path: "model.onnx",
+          label: "Trained ONNX model",
+        },
+      ],
+    };
+  }
+
+  private buildDatasetExportReadme(manifest: DatasetExportManifest): string {
+    return [
+      "# MeatLens Developer Dataset Export",
+      "",
+      `Exported at: ${manifest.exportedAt}`,
+      `Records: ${manifest.exportedRecordCount} (${manifest.imageCount} with images)`,
+      "",
+      "## Package Contents",
+      "- `inspections.csv` — ground-truth labels (`manual classification`), meat type, scope label, date, confidence, and image filename.",
+      "- `images/` — downloaded field inspection images referenced by `inspections.csv`.",
+      "- `manifest.json` — export metadata, filters, and any `rowsMissingImages`.",
+      "- `training_manifest_template.json` — starter `manifest.json` schema for uploading training results back into MeatLens.",
+      "",
+      "## Plug-and-Play Workflow",
+      "1. Train your model locally or in Google Colab using `inspections.csv` and `images/`.",
+      "2. Package your trained model artifact(s) and `manifest.json` (copied from `training_manifest_template.json` with metrics normalized between `0` and `1`) using `meatlens-app-intelligence/training/package_training_run.py`.",
+      "3. Upload the resulting ZIP under **Developer Dashboard → Training → Import Run Results**.",
+      "",
     ].join("\n");
   }
 
