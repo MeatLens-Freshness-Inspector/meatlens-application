@@ -1,5 +1,5 @@
 import React from "react";
-import { Camera, CheckCircle2, ChevronDown, ChevronUp, MapPin, Scale, ScanLine, Save, ShieldAlert, TestTube2 } from "lucide-react";
+import { ArrowRight, Camera, CheckCircle2, ChevronDown, ChevronUp, Info, MapPin, Save, Scale, ScanLine, ShieldAlert, TestTube2 } from "lucide-react";
 import { tutorialFixtures } from "../../model/tutorial-fixtures";
 import type { TutorialStepDefinition } from "../../model/inspection-tutorial";
 import { MockHotspot } from "../mock-hotspot";
@@ -24,33 +24,98 @@ export function InspectMockScene({ step, onAdvance }: InspectMockSceneProps) {
   const hasAnalysis = isSave || isDispute;
 
   return (
-    <TutorialAppShell activeTab="inspect" title="Inspect" subtitle="Capture, analyze, and classify meat freshness">
+    <TutorialAppShell activeTab="inspect" title="Inspect" subtitle="Capture and assess a meat sample">
       <div className="flex flex-col gap-2.5 p-3">
+        {/* Mirrors InspectHeroSection location badge & status summary */}
         <section className="rounded-xl border border-border bg-card p-2.5">
-          <div className="flex items-center gap-2">
-            <TestTube2 className="h-3.5 w-3.5 shrink-0 text-primary" />
-            <div><p className="text-xs font-semibold leading-tight">Inspect</p><p className="text-[9px] text-muted-foreground">Field capture workflow</p></div>
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex min-w-0 items-center gap-1.5 rounded-lg border border-border bg-surface-elevated px-2 py-1">
+              <MapPin className="h-3 w-3 shrink-0 text-primary" aria-hidden="true" />
+              <span className="truncate text-[10px] font-medium text-foreground">{fixture.locationLabel}</span>
+            </div>
+            <span className="shrink-0 rounded-md border border-border bg-secondary px-1.5 py-0.5 text-[9px] font-medium text-muted-foreground">
+              {hasAnalysis ? "Ready" : hasCapture ? "Captured" : fixture.captureStatus}
+            </span>
           </div>
-          <div className="mt-2.5 grid grid-cols-2 divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface-elevated">
-            <div className="px-2 py-1.5"><p className="text-[8px] font-medium text-muted-foreground">Market location</p><p className="mt-0.5 truncate text-[10px] font-semibold">{fixture.locationLabel}</p><p className="text-[8px] text-muted-foreground">{fixture.gpsStatus}</p></div>
-            <div className="border-l border-border !border-t-0 px-2 py-1.5"><p className="text-[8px] font-medium text-muted-foreground">Capture status</p><p className="mt-0.5 text-xs font-semibold">{hasCapture ? "Captured" : fixture.captureStatus}</p></div>
-            <div className="px-2 py-1.5"><p className="text-[8px] font-medium text-muted-foreground">Analysis status</p><p className="mt-0.5 text-xs font-semibold">{hasAnalysis ? "Ready" : fixture.analysisStatus}</p></div>
-            <div className="border-l border-border px-2 py-1.5"><p className="text-[8px] font-medium text-muted-foreground">Confidence</p><p className="mt-0.5 font-mono text-xs font-semibold text-fresh tabular-nums">{hasAnalysis ? "94%" : fixture.confidenceLabel}</p></div>
+          <div className="mt-2 grid grid-cols-2 divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface-elevated">
+            <div className="px-2 py-1.5">
+              <p className="text-[9px] font-medium text-muted-foreground">GPS status</p>
+              <p className="mt-0.5 truncate text-[10px] font-semibold text-foreground">{fixture.gpsStatus}</p>
+            </div>
+            <div className="border-l border-border !border-t-0 px-2 py-1.5">
+              <p className="text-[9px] font-medium text-muted-foreground">Confidence</p>
+              <p className="mt-0.5 font-mono text-xs font-semibold tabular-nums text-fresh">{hasAnalysis ? "94%" : fixture.confidenceLabel}</p>
+            </div>
           </div>
         </section>
 
+        {/* Mirrors InspectScopeReminder */}
         <MockHotspot active={isScope} onAdvance={onAdvance} label="Tap here" ariaLabel={step.hotspotLabel}>
-          <section className="rounded-xl border border-border bg-card p-2.5">
-            <div className="flex items-center justify-between gap-2"><div className="flex items-center gap-1.5"><ShieldAlert className="h-3.5 w-3.5 text-warning" /><p className="text-[10px] font-semibold">{fixture.scopeTitle}</p></div><span className="flex items-center gap-0.5 text-[8px] font-medium text-primary">{isScope ? "Hide details" : "Show details"}{isScope ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}</span></div>
-            {isScope ? <p className="mt-1.5 text-[9px] leading-relaxed text-muted-foreground">Use the result as decision support only. Official inspection protocol still applies.</p> : <p className="mt-1.5 text-[9px] text-muted-foreground">Details stay hidden until you ask to review them.</p>}
-            {isScope && <p className="mt-1.5 text-[9px] font-medium text-primary">{fixture.scopeCtaLabel} →</p>}
+          <section className="rounded-xl border border-border bg-card px-3 py-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5">
+                <Info className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+                <p className="text-xs font-medium text-foreground">{fixture.scopeTitle}</p>
+              </div>
+              {isScope ? (
+                <ChevronUp className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+              ) : (
+                <ChevronDown className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+              )}
+            </div>
+            {isScope ? (
+              <div className="mt-2 border-t border-border pt-2">
+                <p className="text-[10px] leading-relaxed text-muted-foreground">
+                  Pork samples only. Screening support, not diagnosis. Final decision remains with the inspector.
+                </p>
+                <p className="mt-1.5 inline-flex items-center gap-1 text-[10px] font-medium text-primary">
+                  {fixture.scopeCtaLabel}
+                  <ArrowRight className="h-3 w-3" aria-hidden="true" />
+                </p>
+              </div>
+            ) : (
+              <p className="mt-1 text-[9px] text-muted-foreground">Show scope reminder details</p>
+            )}
           </section>
         </MockHotspot>
 
+        {/* Mirrors InspectPreScanSection */}
         <MockHotspot active={isPreScan} onAdvance={onAdvance} label="Tap here" ariaLabel={step.hotspotLabel}>
           <section className="rounded-xl border border-border bg-card p-2.5">
-            <div className="flex items-start justify-between gap-2"><div><div className="flex items-center gap-1.5"><ShieldAlert className="h-3.5 w-3.5 text-warning" /><p className="text-[10px] font-semibold">Pre-Scan Safety Protocol</p></div><p className="mt-0.5 text-[9px] leading-relaxed text-muted-foreground">Complete this checklist before opening the camera.</p></div><span className="rounded border border-border bg-secondary px-1.5 py-0.5 text-[8px] font-medium text-muted-foreground">{fixture.preScanStatus}</span></div>
-            <div className="mt-2.5 grid grid-cols-2 gap-1.5 text-[8px]"><div className="rounded-md border border-input bg-background px-2 py-1.5">Stall Number<br /><span className="text-muted-foreground">e.g. 12-A</span></div><div className="rounded-md border border-input bg-background px-2 py-1.5">Certificate Proof<br /><span className="text-muted-foreground">Required reference</span></div><div className="rounded-md border border-input bg-background px-2 py-1.5">Meat Expiry Date<br /><span className="text-muted-foreground">Select date</span></div><div className="rounded-md border border-input bg-background px-2 py-1.5">Storage Correct<br /><span className="text-muted-foreground">Select answer</span></div><div className="rounded-md border border-input bg-background px-2 py-1.5">Light Color Correct<br /><span className="text-muted-foreground">Select answer</span></div><div className="rounded-md border border-input bg-background px-2 py-1.5">Area Clean<br /><span className="text-muted-foreground">Select answer</span></div></div>
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <div className="flex items-center gap-1.5">
+                  <ShieldAlert className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+                  <p className="text-xs font-semibold text-foreground">Before you scan</p>
+                </div>
+                <p className="mt-0.5 text-[9px] leading-relaxed text-muted-foreground">
+                  Pre-Scan Safety Protocol · Complete before opening the camera.
+                </p>
+              </div>
+              <span className="rounded-md border border-border bg-secondary px-1.5 py-0.5 text-[9px] font-medium text-muted-foreground">
+                {fixture.preScanStatus}
+              </span>
+            </div>
+            <div className="mt-2 grid grid-cols-2 gap-1.5 text-[9px]">
+              <div className="rounded-lg border border-input bg-background px-2 py-1.5 font-medium text-foreground">
+                Stall Number<br /><span className="font-normal text-muted-foreground">e.g. 12-A</span>
+              </div>
+              <div className="rounded-lg border border-input bg-background px-2 py-1.5 font-medium text-foreground">
+                Certificate Proof<br /><span className="font-normal text-muted-foreground">Required reference</span>
+              </div>
+              <div className="rounded-lg border border-input bg-background px-2 py-1.5 font-medium text-foreground">
+                Meat Expiry Date<br /><span className="font-normal text-muted-foreground">Select date</span>
+              </div>
+              <div className="rounded-lg border border-input bg-background px-2 py-1.5 font-medium text-foreground">
+                Storage Correct<br /><span className="font-normal text-muted-foreground">Yes / No</span>
+              </div>
+              <div className="rounded-lg border border-input bg-background px-2 py-1.5 font-medium text-foreground">
+                Light Color Correct<br /><span className="font-normal text-muted-foreground">Yes / No</span>
+              </div>
+              <div className="rounded-lg border border-input bg-background px-2 py-1.5 font-medium text-foreground">
+                Area Clean<br /><span className="font-normal text-muted-foreground">Yes / No</span>
+              </div>
+            </div>
           </section>
         </MockHotspot>
 
