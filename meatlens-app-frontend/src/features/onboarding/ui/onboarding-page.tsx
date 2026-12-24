@@ -13,7 +13,6 @@ export function OnboardingPageView({
   errorMessage,
   isBusy,
   onFinish,
-  onSkip,
   secondaryAction,
 }: OnboardingPageViewProps) {
   return (
@@ -22,7 +21,6 @@ export function OnboardingPageView({
       finishLabel={ONBOARDING_FINISH_LABEL}
       completionTitle={ONBOARDING_COMPLETION_TITLE}
       completionBody={ONBOARDING_COMPLETION_BODY}
-      onSkip={onSkip}
       onFinish={onFinish}
       isBusy={isBusy}
       errorMessage={errorMessage}

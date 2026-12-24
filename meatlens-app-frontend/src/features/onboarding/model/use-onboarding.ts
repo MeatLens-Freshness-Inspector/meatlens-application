@@ -3,10 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { useAuth } from "@/entities/user";
 import { profileClient } from "@/entities/user/api";
-import {
-  clearOnboardingSkippedForSession,
-  markOnboardingSkippedForSession,
-} from "./session";
+import { clearOnboardingSkippedForSession } from "./session";
 import type { OnboardingPageViewModel } from "./types";
 import {
   getOnboardingErrorMessage,
@@ -18,13 +15,6 @@ export function useOnboarding(): OnboardingPageViewModel {
   const { user, setProfileState } = useAuth();
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isBusy, setIsBusy] = useState(false);
-
-  const onSkip = () => {
-    if (!user) return;
-
-    markOnboardingSkippedForSession(user.id);
-    navigate("/inspect", { replace: true });
-  };
 
   const onFinish = () => {
     void (async () => {
@@ -54,7 +44,6 @@ export function useOnboarding(): OnboardingPageViewModel {
     errorMessage,
     isBusy,
     onFinish,
-    onSkip,
     secondaryAction: {
       label: ONBOARDING_SECONDARY_ACTION_LABEL,
       onClick: () => navigate("/profile/help"),

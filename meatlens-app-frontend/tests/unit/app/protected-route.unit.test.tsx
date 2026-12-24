@@ -82,7 +82,6 @@ const readyState: Omit<ProtectedRouteProps, "children"> = {
   profile: null,
   profileStatus: "ready",
   retryProfileLoad: async () => undefined,
-  skippedForSession: false,
 };
 
 test("protected route redirects anonymous users to login", async () => {
@@ -106,6 +105,21 @@ test("protected route renders its children for a ready authenticated user", asyn
   try {
     await view.render();
     assert.equal(view.container.querySelector('[data-testid="protected"]')?.textContent, "protected");
+  } finally {
+    await view.cleanup();
+  }
+});
+
+test("protected route redirects incomplete non-admin users to onboarding", async () => {
+  const view = renderGuard({
+    ...readyState,
+    user: { id: "user-1" },
+    profile: { onboarding_completed_at: null },
+  });
+
+  try {
+    await view.render();
+    assert.equal(view.container.querySelector('[data-testid="location"]')?.textContent, "/onboarding");
   } finally {
     await view.cleanup();
   }

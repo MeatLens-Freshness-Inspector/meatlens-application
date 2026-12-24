@@ -88,10 +88,14 @@ test("PDR #2: regulatory compliance checklist and revised Terms and Conditions e
 });
 
 // PDR #3: In-app "how to use" / User Guide / Tutorials
-test("PDR #3: onboarding tutorial gate and profile revisit actions exist", () => {
+test("PDR #3: onboarding tutorial gate is mandatory and profile revisit actions exist", () => {
   const protectedRoute = read("meatlens-app-frontend/src/app/router/guards/protected-route.tsx");
   assert.match(protectedRoute, /!profile\?\.onboarding_completed_at/);
   assert.match(protectedRoute, /Navigate to="\/onboarding"/);
+  assert.doesNotMatch(protectedRoute, /skippedForSession/);
+
+  const onboardingPage = read("meatlens-app-frontend/src/features/onboarding/ui/onboarding-page.tsx");
+  assert.doesNotMatch(onboardingPage, /onSkip/);
 
   const router = read("meatlens-app-frontend/src/app/router/app-router.tsx");
   assert.match(router, /ROUTE_PATHS\.onboarding/);

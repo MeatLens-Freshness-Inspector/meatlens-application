@@ -16,7 +16,6 @@ export type ProtectedRouteProps = {
   profile: ProtectedRouteProfile;
   profileStatus: string;
   retryProfileLoad: () => Promise<void> | void;
-  skippedForSession: boolean;
 };
 
 export function ProtectedRoute({
@@ -28,7 +27,6 @@ export function ProtectedRoute({
   profile,
   profileStatus,
   retryProfileLoad,
-  skippedForSession,
 }: ProtectedRouteProps) {
   if (isLoading || profileStatus === "loading") {
     return <NetworkLoadingScreen status="auth_loading" />;
@@ -42,7 +40,7 @@ export function ProtectedRoute({
     return <NetworkLoadingScreen status="auth_loading" />;
   }
 
-  if (!isAdmin && !profile?.onboarding_completed_at && !skippedForSession) {
+  if (!isAdmin && !profile?.onboarding_completed_at) {
     return <Navigate to="/onboarding" replace />;
   }
 

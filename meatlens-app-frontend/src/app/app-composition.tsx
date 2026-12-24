@@ -19,7 +19,6 @@ import { AdminRoute as AdminRouteGuard, type AdminRouteProps } from "@/app/route
 import { OnboardingRoute as OnboardingRouteGuard, type OnboardingRouteProps } from "@/app/router/guards/onboarding-route";
 import { AppLayout } from "@/app/layouts/app-layout";
 import { PublicLayout } from "@/app/layouts/public-layout";
-import { hasSkippedOnboardingForSession } from "@/features/onboarding";
 import { uploadClient } from "@/features/inspection-submission";
 import { inspectionClient } from "@/entities/inspection";
 import { marketLocationClient } from "@/entities/market-location";
@@ -155,7 +154,6 @@ function AuthProtectedRoute({
       profile={profile}
       profileStatus={profileStatus}
       retryProfileLoad={retryProfileLoad}
-      skippedForSession={user ? hasSkippedOnboardingForSession(user.id) : false}
     >
       {children}
     </ProtectedRouteGuard>
