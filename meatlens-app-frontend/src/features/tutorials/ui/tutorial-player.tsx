@@ -84,7 +84,7 @@ export function TutorialPlayer({
                   type="button"
                   onClick={onFinish}
                   disabled={isBusy}
-                  className="h-11 rounded-xl px-5"
+                  className="h-10 rounded-lg px-5"
                 >
                   {finishLabel}
                 </Button>
@@ -94,7 +94,7 @@ export function TutorialPlayer({
                     variant="outline"
                     onClick={secondaryAction.onClick}
                     disabled={isBusy}
-                    className="h-11 rounded-xl px-5"
+                    className="h-10 rounded-lg px-5"
                   >
                     {secondaryAction.label}
                   </Button>
@@ -133,7 +133,7 @@ export function TutorialPlayer({
     >
       <div className="mx-auto max-w-5xl">
         {/* Top bar: section label + skip */}
-        <div className="mb-5 flex items-center justify-between gap-3">
+        <div className="mb-5 flex items-center justify-between gap-3 border-b border-border pb-3">
           <span className="text-xs font-medium text-muted-foreground">
             {activeStep.sectionTitle} · Step {stepIndex + 1} of {steps.length}
           </span>
