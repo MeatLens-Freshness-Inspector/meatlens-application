@@ -37,19 +37,19 @@ export function TutorialAppShell({
   return (
     <div
       data-tutorial-app-shell
-      className="flex min-h-full flex-col bg-[hsl(var(--background))]"
+      className="flex min-h-full flex-col bg-background"
     >
       <div className="flex items-center justify-between px-4 py-1 text-[9px] text-muted-foreground">
         <span>9:41</span>
         <span>Online · Battery</span>
       </div>
 
-      <header className="border-b border-border bg-card px-3 py-2">
+      <header className="border-b border-border bg-background px-3.5 pb-2.5 pt-1.5">
         <div className="flex items-center gap-2">
           <HeaderIcon className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
-          <div>
-            <p className="text-xs font-semibold leading-tight text-foreground">{title}</p>
-            <p className="text-[9px] text-muted-foreground">{subtitle}</p>
+          <div className="min-w-0">
+            <p className="truncate text-sm font-semibold leading-tight tracking-tight text-foreground">{title}</p>
+            <p className="truncate text-[10px] text-muted-foreground">{subtitle}</p>
           </div>
         </div>
       </header>
@@ -61,7 +61,7 @@ export function TutorialAppShell({
       <nav
         aria-label="Tutorial app navigation"
         data-tutorial-bottom-nav
-        className="flex flex-shrink-0 items-stretch justify-between gap-1 border-t border-border bg-card px-1.5 py-2 pb-[calc(0.5rem+env(safe-area-inset-bottom,0px))]"
+        className="flex flex-shrink-0 items-stretch justify-between gap-1 border-t border-border bg-card/95 px-2 py-1.5 pb-[calc(0.5rem+env(safe-area-inset-bottom,0px))] backdrop-blur-md"
       >
         {tutorialTabs.map(({ id, label, icon: Icon }) => {
           const isActive = id === activeTab;
@@ -74,12 +74,19 @@ export function TutorialAppShell({
               data-active={isActive ? "true" : "false"}
               aria-current={isActive ? "page" : undefined}
               className={cn(
-                "flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-lg px-1 py-1",
-                isActive ? "text-primary font-medium" : "text-muted-foreground",
+                "relative flex min-w-0 flex-1 flex-col items-center gap-1 rounded-lg px-1 py-1 transition-colors",
+                isActive ? "font-medium text-primary" : "text-muted-foreground",
               )}
             >
-              <Icon className="h-4 w-4" aria-hidden="true" />
-              <span className="truncate text-[9px]">
+              <span
+                className={cn(
+                  "flex h-6 w-10 items-center justify-center rounded-full transition-colors",
+                  isActive ? "bg-primary/12" : "bg-transparent",
+                )}
+              >
+                <Icon className="h-[16px] w-[16px]" strokeWidth={isActive ? 2.25 : 1.75} aria-hidden="true" />
+              </span>
+              <span className="truncate text-[10px] leading-none">
                 {label}
               </span>
             </button>
