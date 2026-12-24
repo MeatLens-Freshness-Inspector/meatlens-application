@@ -1,4 +1,4 @@
-import React, { type ReactNode } from "react";
+import React, { useEffect, useRef, type ReactNode } from "react";
 import { cn } from "@/shared/lib/utils";
 
 interface MockHotspotProps {
@@ -10,6 +10,41 @@ interface MockHotspotProps {
   className?: string;
 }
 
+const BADGE_HEADROOM_PX = 40;
+const BOTTOM_FAB_CLEARANCE_PX = 96;
+
+export function scrollHotspotIntoView(element: HTMLElement): void {
+  const scrollContainer = element.closest<HTMLElement>("[data-tutorial-app-content]");
+  if (!scrollContainer) return;
+
+  const containerRect = scrollContainer.getBoundingClientRect();
+  const elementRect = element.getBoundingClientRect();
+  const scale =
+    containerRect.height > 0 && scrollContainer.clientHeight > 0
+      ? containerRect.height / scrollContainer.clientHeight
+      : 1;
+
+  const elementHeight = elementRect.height / scale;
+  const relativeTop = (elementRect.top - containerRect.top) / scale;
+  const relativeBottom = relativeTop + elementHeight;
+
+  const isAbove = relativeTop < BADGE_HEADROOM_PX;
+  const isBelow = relativeBottom > scrollContainer.clientHeight - BOTTOM_FAB_CLEARANCE_PX;
+  if (!isAbove && !isBelow) return;
+
+  const centeredOffset = Math.max(
+    BADGE_HEADROOM_PX,
+    (scrollContainer.clientHeight - elementHeight) / 2,
+  );
+  const targetTop = Math.max(0, scrollContainer.scrollTop + relativeTop - centeredOffset);
+
+  if (typeof scrollContainer.scrollTo === "function") {
+    scrollContainer.scrollTo({ top: targetTop, behavior: "smooth" });
+  } else {
+    scrollContainer.scrollTop = targetTop;
+  }
+}
+
 export function MockHotspot({
   children,
   active,
@@ -18,6 +53,20 @@ export function MockHotspot({
   ariaLabel,
   className,
 }: MockHotspotProps) {
+  const hotspotRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!active) return;
+
+    const frameId = requestAnimationFrame(() => {
+      if (hotspotRef.current) {
+        scrollHotspotIntoView(hotspotRef.current);
+      }
+    });
+
+    return () => cancelAnimationFrame(frameId);
+  }, [active, ariaLabel, label]);
+
   if (!active) {
     return (
       <div className={cn("pointer-events-none opacity-65", className)}>
@@ -27,7 +76,11 @@ export function MockHotspot({
   }
 
   return (
-    <div className={cn("relative", className)}>
+    <div
+      ref={hotspotRef}
+      data-tutorial-active-hotspot="true"
+      className={cn("relative", className)}
+    >
       {/* Crisp highlight ring matching real app card radius */}
       <div className="pointer-events-none absolute -inset-1 rounded-xl bg-primary/15 motion-safe:animate-ping" />
       <div className="pointer-events-none absolute -inset-0.5 rounded-xl ring-2 ring-primary/70" />

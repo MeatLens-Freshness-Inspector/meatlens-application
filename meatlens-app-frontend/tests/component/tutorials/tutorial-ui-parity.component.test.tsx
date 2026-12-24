@@ -14,6 +14,7 @@ import {
   TutorialAppShell,
   tutorialDefinitions,
 } from "../../../src/features/tutorials";
+import { scrollHotspotIntoView } from "../../../src/features/tutorials/ui/mock-hotspot";
 import { renderRealTutorialScene } from "../../../src/widgets/tutorial-scenes";
 
 const testDir = path.dirname(fileURLToPath(import.meta.url));
@@ -190,4 +191,30 @@ test("all three tutorial route pages wire renderRealTutorialScene", () => {
     const source = fs.readFileSync(path.join(frontendRoot, pagePath), "utf8");
     assert.match(source, /renderRealTutorialScene/, `${pagePath} must render real app scenes`);
   }
+});
+
+test("active tutorial hotspot marks itself for auto-scroll and scrolls scaled phone viewport", () => {
+  const saveMarkup = renderWithRouter(
+    renderRealTutorialScene(tutorialDefinitions.inspect.find((s) => s.id === "inspect-save")!, () => {}),
+  );
+  assert.match(saveMarkup, /data-tutorial-active-hotspot="true"/);
+
+  let scrolledTo: { top: number; behavior: string } | null = null;
+  const fakeContainer = {
+    clientHeight: 700,
+    scrollTop: 0,
+    getBoundingClientRect: () => ({ top: 100, height: 525 }), // 0.75 scale
+    scrollTo: (opts: { top: number; behavior: string }) => {
+      scrolledTo = opts;
+    },
+  };
+  const fakeHotspot = {
+    closest: (selector: string) => (selector === "[data-tutorial-app-content]" ? fakeContainer : null),
+    getBoundingClientRect: () => ({ top: 760, height: 30 }), // 880px down in unscaled viewport
+  } as unknown as HTMLElement;
+
+  scrollHotspotIntoView(fakeHotspot);
+  assert.ok(scrolledTo, "should scroll offscreen bottom hotspot into view");
+  assert.equal((scrolledTo as { top: number; behavior: string }).behavior, "smooth");
+  assert.ok((scrolledTo as { top: number; behavior: string }).top > 400);
 });
