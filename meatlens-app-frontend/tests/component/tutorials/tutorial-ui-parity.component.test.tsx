@@ -4,6 +4,9 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import { act } from "react";
+import { createRoot } from "react-dom/client";
+import { JSDOM } from "jsdom";
 import { MemoryRouter } from "react-router-dom";
 import { test } from "node:test";
 
@@ -11,6 +14,7 @@ import { test } from "node:test";
 (globalThis as { React?: typeof React }).React = React;
 import {
   firstRunOnboardingSteps,
+  MockHotspot,
   MockPhoneFrame,
   TutorialAppShell,
   tutorialDefinitions,
@@ -237,5 +241,66 @@ test("every onboarding step exposes exactly one accessible button matching its h
       1,
       `${step.id} must expose exactly 1 overlay button with aria-label="${step.hotspotLabel}"`,
     );
+  }
+});
+
+test("MockHotspot keeps overlay button clickable when transitioning from inactive to active", async () => {
+  const dom = new JSDOM("<!doctype html><html><body></body></html>", { url: "http://localhost/" });
+  const prevWindow = globalThis.window;
+  const prevDoc = globalThis.document;
+  const prevRaf = globalThis.requestAnimationFrame;
+  const prevCaf = globalThis.cancelAnimationFrame;
+
+  Object.defineProperty(globalThis, "IS_REACT_ACT_ENVIRONMENT", { configurable: true, value: true });
+  Object.defineProperty(globalThis, "window", { configurable: true, value: dom.window });
+  Object.defineProperty(globalThis, "document", { configurable: true, value: dom.window.document });
+  Object.defineProperty(globalThis, "requestAnimationFrame", { configurable: true, value: () => 0 });
+  Object.defineProperty(globalThis, "cancelAnimationFrame", { configurable: true, value: () => {} });
+
+  const container = dom.window.document.createElement("div");
+  dom.window.document.body.appendChild(container);
+  const root = createRoot(container);
+  let clicked = false;
+
+  try {
+    await act(async () => {
+      root.render(
+        <MockHotspot active={false} onAdvance={() => { clicked = true; }} ariaLabel="Show my access code">
+          <button type="button">Inner</button>
+        </MockHotspot>,
+      );
+    });
+
+    await act(async () => {
+      root.render(
+        <MockHotspot active onAdvance={() => { clicked = true; }} ariaLabel="Show my access code">
+          <button type="button">Inner</button>
+        </MockHotspot>,
+      );
+    });
+
+    const overlayButton = container.querySelector('button[aria-label="Show my access code"]') as HTMLButtonElement | null;
+    const preview = container.querySelector("[data-tutorial-hotspot-preview]") as HTMLDivElement | null;
+    const hotspotRoot = container.querySelector('[data-tutorial-active-hotspot="true"]') as HTMLDivElement | null;
+
+    assert.ok(overlayButton, "overlay button must render when activated");
+    assert.ok(preview, "dedicated preview wrapper must exist");
+    assert.ok(hotspotRoot, "active hotspot root must exist");
+    assert.equal(hotspotRoot.inert, false, "hotspot root must NEVER become inert");
+    assert.equal(preview.inert, true, "preview wrapper must stay inert");
+    assert.equal(preview.contains(overlayButton), false, "overlay button must NOT be nested inside inert preview");
+
+    await act(async () => {
+      overlayButton.click();
+    });
+    assert.equal(clicked, true);
+  } finally {
+    await act(async () => root.unmount());
+    Object.defineProperty(globalThis, "IS_REACT_ACT_ENVIRONMENT", { configurable: true, value: undefined });
+    Object.defineProperty(globalThis, "window", { configurable: true, value: prevWindow });
+    Object.defineProperty(globalThis, "document", { configurable: true, value: prevDoc });
+    Object.defineProperty(globalThis, "requestAnimationFrame", { configurable: true, value: prevRaf });
+    Object.defineProperty(globalThis, "cancelAnimationFrame", { configurable: true, value: prevCaf });
+    dom.window.close();
   }
 });
