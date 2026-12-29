@@ -22,7 +22,7 @@ test("API docs category counts match the registered backend route audit", () => 
     "documentation-photos": 2,
     "audit-logs": 2,
     "developer-options": 2,
-    "developer-dashboard": 14,
+    "developer-dashboard": 22,
     "model-accuracy": 2,
     "user-chat": 3,
   });
