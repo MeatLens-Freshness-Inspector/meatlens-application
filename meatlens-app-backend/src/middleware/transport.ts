@@ -174,8 +174,9 @@ function installResponseEncryption(res: Response, context: NonNullable<Request["
 }
 
 export function isTransportPlaintextEndpoint(req: Request): boolean {
-  return req.method.toUpperCase() === "GET"
-    && (
+  const method = req.method.toUpperCase();
+  if (method === "GET") {
+    return (
       req.path === "/api/analysis/health"
       || req.path === "/api/transport/public-key"
       || (
@@ -185,6 +186,16 @@ export function isTransportPlaintextEndpoint(req: Request): boolean {
       )
       || /^\/api\/upload\/inspection-image\/[^/]+\/[^/]+$/.test(req.path)
     );
+  }
+
+  if (method === "POST") {
+    const authHeader = req.header?.("authorization") ?? "";
+    const hasBearerToken = authHeader.startsWith("Bearer ") && authHeader.slice("Bearer ".length).trim().length >= 32;
+    return hasBearerToken
+      && /^\/api\/developer-dashboard\/training-jobs\/[^/]+\/(callback|results)$/.test(req.path);
+  }
+
+  return false;
 }
 
 function readTransportKeyHeader(value: string, keyStore: TransportKeyStore): Buffer {
