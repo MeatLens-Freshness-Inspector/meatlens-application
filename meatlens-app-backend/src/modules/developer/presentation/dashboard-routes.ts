@@ -1,11 +1,14 @@
 import { Router } from "express";
 import { DeveloperDashboardController } from "./controllers/DeveloperDashboardController";
+import { Ec2TrainingController } from "./controllers/Ec2TrainingController";
+import { developerPackageUpload } from "../../../middleware/developerPackageUpload";
 import { requireDeveloper } from "../../../middleware/auth";
 import { requireAdmin } from "../../../middleware/auth";
 import { InspectionResultDisputeController } from "../../inspections/presentation/controllers/InspectionResultDisputeController";
 
 const router = Router();
 const controller = new DeveloperDashboardController();
+const ec2TrainingController = new Ec2TrainingController();
 const disputeController = new InspectionResultDisputeController();
 
 router.get("/overview", requireDeveloper, (req, res) => controller.getOverview(req, res));
@@ -33,6 +36,20 @@ router.post(
   "/training-runs/import",
   requireDeveloper,
   (req, res) => controller.importTrainingRun(req, res),
+);
+
+router.get("/training-jobs/config", requireDeveloper, (req, res) => ec2TrainingController.getConfig(req, res));
+router.get("/training-jobs", requireDeveloper, (req, res) => void ec2TrainingController.listJobs(req, res));
+router.post("/training-jobs", requireDeveloper, (req, res) => void ec2TrainingController.createJob(req, res));
+router.post("/training-jobs/colab", requireDeveloper, (req, res) => void ec2TrainingController.createColabJob(req, res));
+router.get("/training-jobs/:jobId", requireDeveloper, (req, res) => void ec2TrainingController.getJob(req, res));
+router.post("/training-jobs/:jobId/cancel", requireDeveloper, (req, res) => void ec2TrainingController.cancelJob(req, res));
+router.post("/training-jobs/:jobId/callback", (req, res) => void ec2TrainingController.receiveCallback(req, res));
+router.post(
+  "/training-jobs/:jobId/results",
+  (req, res, next) => void ec2TrainingController.verifyResultsUploadAuth(req, res, next),
+  developerPackageUpload.single("package"),
+  (req, res) => void ec2TrainingController.uploadResults(req, res),
 );
 
 export default router;
