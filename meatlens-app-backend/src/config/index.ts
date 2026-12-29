@@ -29,6 +29,14 @@ export class Config {
   readonly transportKeyId: string;
   readonly transportMaxEnvelopeBytes: number;
   readonly transportMaxPayloadBytes: number;
+  readonly ec2TrainingEnabled: boolean;
+  readonly ec2TrainingWorkerUrl: string;
+  readonly ec2TrainingSharedSecret: string;
+  readonly ec2TrainingCallbackBaseUrl: string;
+  readonly ec2TrainingRegion: string;
+  readonly ec2TrainingDefaultInstanceType: string;
+  readonly ec2TrainingAllowedInstanceTypes: string[];
+  readonly ec2TrainingRequestTimeoutMs: number;
 
   private constructor() {
     this.port = parseInt(process.env.PORT || "3001", 10);
@@ -61,6 +69,23 @@ export class Config {
     this.transportKeyId = process.env.TRANSPORT_KEY_ID?.trim() || "v1";
     this.transportMaxEnvelopeBytes = 16 * 1024 * 1024;
     this.transportMaxPayloadBytes = 12 * 1024 * 1024;
+    this.ec2TrainingEnabled = parseBooleanEnv(process.env.EC2_TRAINING_ENABLED, false);
+    this.ec2TrainingWorkerUrl = process.env.EC2_TRAINING_WORKER_URL?.trim().replace(/\/+$/, "") || "";
+    this.ec2TrainingSharedSecret = process.env.EC2_TRAINING_SHARED_SECRET?.trim() || "";
+    this.ec2TrainingCallbackBaseUrl = process.env.EC2_TRAINING_CALLBACK_BASE_URL?.trim().replace(/\/+$/, "") || "";
+    this.ec2TrainingRegion = process.env.EC2_TRAINING_REGION?.trim() || "ap-southeast-1";
+    this.ec2TrainingDefaultInstanceType = process.env.EC2_TRAINING_DEFAULT_INSTANCE_TYPE?.trim() || "g4dn.xlarge";
+    const configuredInstanceTypes = (process.env.EC2_TRAINING_ALLOWED_INSTANCE_TYPES ?? "")
+      .split(",")
+      .map((item) => item.trim())
+      .filter(Boolean);
+    this.ec2TrainingAllowedInstanceTypes = configuredInstanceTypes.length > 0
+      ? configuredInstanceTypes
+      : ["g4dn.xlarge", "g4dn.2xlarge", "g5.xlarge", "c6i.2xlarge", "t3.large"];
+    this.ec2TrainingRequestTimeoutMs = Math.max(
+      1_000,
+      parseInt(process.env.EC2_TRAINING_REQUEST_TIMEOUT_MS || "15000", 10) || 15_000,
+    );
   }
 
   static getInstance(): Config {
