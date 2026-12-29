@@ -8,9 +8,9 @@ const scriptsDir = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(scriptsDir, "..");
 const workflow = fs.readFileSync(path.join(repoRoot, ".github", "workflows", "ci.yml"), "utf8");
 
-test("Android CI uses Java 17 and Gradle dependency caching", () => {
+test("Android CI uses Java 21 and Gradle dependency caching", () => {
   assert.match(workflow, /android-tests:/);
-  assert.match(workflow, /uses: actions\/setup-java@v4[\s\S]*distribution: temurin[\s\S]*java-version: ['"]?17['"]?/);
+  assert.match(workflow, /uses: actions\/setup-java@v4[\s\S]*distribution: temurin[\s\S]*java-version: ['"]?21['"]?/);
   assert.match(workflow, /uses: gradle\/actions\/setup-gradle@v4/);
   assert.match(workflow, /working-directory: android/);
 });
@@ -20,7 +20,7 @@ test("Android CI generates ignored Capacitor project files before Gradle", () =>
 
   assert.match(
     androidJob,
-    /- name: Generate Capacitor Android project files[\s\S]*run: npx cap update android[\s\S]*- uses: actions\/setup-java@v4/,
+    /- name: Ensure Capacitor Android assets directory exists[\s\S]*run: mkdir -p android\/app\/src\/main\/assets\/public[\s\S]*- name: Generate Capacitor Android project files[\s\S]*run: npx cap update android[\s\S]*- uses: actions\/setup-java@v4/,
   );
 });
 
