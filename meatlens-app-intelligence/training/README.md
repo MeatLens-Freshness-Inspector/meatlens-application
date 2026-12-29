@@ -44,3 +44,14 @@ python meatlens-app-intelligence/training/package_training_run.py \
 Upload the generated ZIP in **Developer Dashboard → Training → Import Run Results**.
 The backend validates `manifest.json` and every listed artifact, stores the run,
 and updates the dashboard overview immediately.
+
+## Optional: In-App Cloud Training Modes
+Inside **Developer Dashboard → Training**, two additional flows build on the
+same `training-runs` store:
+- **Google Colab Bridge (free GPU, available immediately once DB migration is applied):**
+  Generates a pre-configured `.ipynb` notebook (and copyable cell) with a
+  short-lived dataset download URL and callback token so Colab streams live
+  progress and auto-imports the finished ONNX run without manual zipping.
+- **AWS EC2 Worker (blueprint, not deployed yet):**
+  See `meatlens-app-intelligence/ec2-training/README.md` for fully automated,
+  headless EC2 training once deployed.
