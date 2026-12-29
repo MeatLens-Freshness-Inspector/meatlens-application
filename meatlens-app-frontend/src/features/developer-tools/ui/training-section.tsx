@@ -3,7 +3,15 @@ import { UploadCloud } from "lucide-react";
 import { Badge } from "@/shared/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
 import { Input } from "@/shared/ui";
-import type { TrainingRunRecord } from "@/entities/developer-metrics";
+import type {
+  ColabTrainingSessionResponse,
+  CreateColabTrainingJobInput,
+  CreateEc2TrainingJobInput,
+  Ec2TrainingConfigResponse,
+  Ec2TrainingJobRecord,
+  TrainingRunRecord,
+} from "@/entities/developer-metrics";
+import { DeveloperEc2TrainingPanel } from "./ec2-training-panel";
 
 function formatPercent(value: number): string {
   return `${Math.round(value * 1000) / 10}%`;
@@ -19,18 +27,44 @@ export function DeveloperTrainingSection({
   onImport,
   isImporting,
   isLoading,
+  ec2Config = null,
+  ec2Jobs = [],
+  isLoadingEc2 = false,
+  isStartingEc2 = false,
+  isCreatingColab = false,
+  colabSession = null,
+  cancellingEc2JobId = null,
+  onStartEc2Job,
+  onStartColabJob,
+  onClearColabSession,
+  onCancelEc2Job,
+  onRefreshEc2,
 }: {
   trainingRuns: TrainingRunRecord[];
   onImport: (file: File) => Promise<void>;
   isImporting: boolean;
   isLoading: boolean;
+  ec2Config?: Ec2TrainingConfigResponse | null;
+  ec2Jobs?: Ec2TrainingJobRecord[];
+  isLoadingEc2?: boolean;
+  isStartingEc2?: boolean;
+  isCreatingColab?: boolean;
+  colabSession?: ColabTrainingSessionResponse | null;
+  cancellingEc2JobId?: string | null;
+  onStartEc2Job?: (input: CreateEc2TrainingJobInput) => Promise<void>;
+  onStartColabJob?: (input: CreateColabTrainingJobInput) => Promise<void>;
+  onClearColabSession?: () => void;
+  onCancelEc2Job?: (jobId: string) => Promise<void>;
+  onRefreshEc2?: () => Promise<void>;
 }) {
   return (
-    <section className="space-y-4">
+    <section className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="font-display text-xl font-semibold">Training</h2>
-          <p className="text-sm text-muted-foreground">Imported results from local training runs.</p>
+          <p className="text-sm text-muted-foreground">
+            Import results from local or Colab training runs, or launch in-app training on AWS EC2.
+          </p>
         </div>
         <Badge variant="outline">{trainingRuns.length} runs</Badge>
       </div>
@@ -60,6 +94,23 @@ export function DeveloperTrainingSection({
           </p>
         </CardContent>
       </Card>
+
+      {onStartEc2Job && onCancelEc2Job && onRefreshEc2 ? (
+        <DeveloperEc2TrainingPanel
+          config={ec2Config}
+          jobs={ec2Jobs}
+          isLoading={isLoadingEc2}
+          isStarting={isStartingEc2}
+          isCreatingColab={isCreatingColab}
+          colabSession={colabSession}
+          cancellingJobId={cancellingEc2JobId}
+          onStartJob={onStartEc2Job}
+          onStartColabJob={onStartColabJob}
+          onClearColabSession={onClearColabSession}
+          onCancelJob={onCancelEc2Job}
+          onRefresh={onRefreshEc2}
+        />
+      ) : null}
 
       <div className="grid gap-3">
         {isLoading ? (
