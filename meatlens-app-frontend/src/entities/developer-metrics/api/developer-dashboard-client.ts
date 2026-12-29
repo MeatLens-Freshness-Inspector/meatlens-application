@@ -139,6 +139,139 @@ export interface TrainingRunRecord {
   artifactPaths: string[];
 }
 
+export type TrainingJobProvider = "aws_ec2" | "google_colab";
+
+export type Ec2TrainingJobStatus =
+  | "queued"
+  | "preparing"
+  | "downloading_dataset"
+  | "training"
+  | "evaluating"
+  | "packaging"
+  | "uploading_results"
+  | "completed"
+  | "failed"
+  | "cancelled";
+
+export interface Ec2TrainingHyperparameters {
+  epochs: number;
+  batchSize: number;
+  learningRate: number;
+  validationSplit: number;
+  seed?: number;
+}
+
+export interface Ec2TrainingEpochMetric {
+  epoch: number;
+  loss?: number;
+  accuracy?: number;
+  valLoss?: number;
+  valAccuracy?: number;
+  recordedAt: string;
+}
+
+export interface Ec2TrainingLogEntry {
+  timestamp: string;
+  level: "info" | "warn" | "error";
+  message: string;
+}
+
+export interface Ec2TrainingJobRecord {
+  jobId: string;
+  ownerId: string;
+  runId: string;
+  status: Ec2TrainingJobStatus;
+  provider: TrainingJobProvider;
+  instanceType: string;
+  modelFamily: string;
+  modelVariant: string;
+  modelVersion: string;
+  datasetName: string;
+  datasetExportId: string | null;
+  datasetFilters: Partial<DeveloperDatasetFilterState>;
+  datasetRecordCount: number | null;
+  hyperparameters: Ec2TrainingHyperparameters;
+  progressPercent: number;
+  stage: string;
+  currentEpoch: number;
+  totalEpochs: number;
+  metrics: {
+    accuracy: number;
+    precision: number;
+    recall: number;
+    f1Score: number;
+  } | null;
+  epochHistory: Ec2TrainingEpochMetric[];
+  logs: Ec2TrainingLogEntry[];
+  notes: string;
+  ec2InstanceId: string | null;
+  workerJobId: string | null;
+  resultManifestPath: string | null;
+  resultArtifactPaths: string[];
+  errorMessage: string | null;
+  createdAt: string;
+  startedAt: string | null;
+  completedAt: string | null;
+  updatedAt: string;
+}
+
+export interface Ec2TrainingConfigResponse {
+  enabled: boolean;
+  configured: boolean;
+  region: string;
+  defaultInstanceType: string;
+  allowedInstanceTypes: string[];
+  missingConfiguration: string[];
+  limits: {
+    minEpochs: number;
+    maxEpochs: number;
+    minBatchSize: number;
+    maxBatchSize: number;
+    minLearningRate: number;
+    maxLearningRate: number;
+    minValidationSplit: number;
+    maxValidationSplit: number;
+  };
+}
+
+export interface CreateEc2TrainingJobInput {
+  modelFamily: string;
+  modelVariant: string;
+  modelVersion: string;
+  datasetName: string;
+  instanceType?: string;
+  datasetFilters?: {
+    meatType?: string;
+    classification?: string;
+    hasImage?: boolean;
+  };
+  hyperparameters: Ec2TrainingHyperparameters;
+  notes?: string;
+}
+
+export interface CreateColabTrainingJobInput {
+  modelFamily: string;
+  modelVariant: string;
+  modelVersion: string;
+  datasetName: string;
+  datasetFilters?: {
+    meatType?: string;
+    classification?: string;
+    hasImage?: boolean;
+  };
+  hyperparameters: Ec2TrainingHyperparameters;
+  notes?: string;
+}
+
+export interface ColabTrainingSessionResponse {
+  job: Ec2TrainingJobRecord;
+  notebookFilename: string;
+  notebookJson: string;
+  bootstrapSnippet: string;
+  colabLaunchUrl: string;
+  callbackTokenExpiresAt: string;
+}
+
 export const DEFAULT_DEVELOPER_DATASET_FILTERS: DeveloperDatasetFilterState = {
   limit: 25,
   offset: 0,
@@ -393,6 +526,96 @@ export class DeveloperDashboardClient {
 
     if (!response.ok) {
       throw new Error(await readApiErrorMessage(response, "Failed to import training run"));
+    }
+
+    return response.json();
+  }
+
+  async getEc2TrainingConfig(): Promise<Ec2TrainingConfigResponse> {
+    const response = await fetchWithTimeout(`${API_BASE_URL}/developer-dashboard/training-jobs/config`, {
+      headers: this.createHeaders(),
+    });
+
+    if (!response.ok) {
+      throw new Error(await readApiErrorMessage(response, "Failed to load EC2 training configuration"));
+    }
+
+    return response.json();
+  }
+
+  async listEc2TrainingJobs(): Promise<Ec2TrainingJobRecord[]> {
+    const response = await fetchWithTimeout(`${API_BASE_URL}/developer-dashboard/training-jobs`, {
+      headers: this.createHeaders(),
+    });
+
+    if (!response.ok) {
+      throw new Error(await readApiErrorMessage(response, "Failed to fetch EC2 training jobs"));
+    }
+
+    return response.json();
+  }
+
+  async getEc2TrainingJob(jobId: string): Promise<Ec2TrainingJobRecord> {
+    const response = await fetchWithTimeout(
+      `${API_BASE_URL}/developer-dashboard/training-jobs/${encodeURIComponent(jobId)}`,
+      { headers: this.createHeaders() },
+    );
+
+    if (!response.ok) {
+      throw new Error(await readApiErrorMessage(response, "Failed to fetch EC2 training job"));
+    }
+
+    return response.json();
+  }
+
+  async createEc2TrainingJob(input: CreateEc2TrainingJobInput): Promise<Ec2TrainingJobRecord> {
+    const response = await fetchWithTimeout(
+      `${API_BASE_URL}/developer-dashboard/training-jobs`,
+      {
+        method: "POST",
+        headers: this.createHeaders({ "Content-Type": "application/json" }),
+        body: JSON.stringify(input),
+      },
+      LONG_RUNNING_REQUEST_TIMEOUT_MS,
+    );
+
+    if (!response.ok) {
+      throw new Error(await readApiErrorMessage(response, "Failed to start EC2 training job"));
+    }
+
+    return response.json();
+  }
+
+  async createColabTrainingJob(input: CreateColabTrainingJobInput): Promise<ColabTrainingSessionResponse> {
+    const response = await fetchWithTimeout(
+      `${API_BASE_URL}/developer-dashboard/training-jobs/colab`,
+      {
+        method: "POST",
+        headers: this.createHeaders({ "Content-Type": "application/json" }),
+        body: JSON.stringify(input),
+      },
+      LONG_RUNNING_REQUEST_TIMEOUT_MS,
+    );
+
+    if (!response.ok) {
+      throw new Error(await readApiErrorMessage(response, "Failed to prepare Google Colab training session"));
+    }
+
+    return response.json();
+  }
+
+  async cancelEc2TrainingJob(jobId: string): Promise<Ec2TrainingJobRecord> {
+    const response = await fetchWithTimeout(
+      `${API_BASE_URL}/developer-dashboard/training-jobs/${encodeURIComponent(jobId)}/cancel`,
+      {
+        method: "POST",
+        headers: this.createHeaders({ "Content-Type": "application/json" }),
+        body: JSON.stringify({}),
+      },
+    );
+
+    if (!response.ok) {
+      throw new Error(await readApiErrorMessage(response, "Failed to cancel EC2 training job"));
     }
 
     return response.json();
