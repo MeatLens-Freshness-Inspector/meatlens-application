@@ -102,6 +102,32 @@ The legacy `POST /api/developer-dashboard/datasets/export` service path remains
 available for compatibility, but new clients should use the progress-aware
 start/progress/download lifecycle.
 
+### In-app AWS EC2 training jobs
+
+Alongside local/Colab ZIP import (`POST /api/developer-dashboard/training-runs/import`),
+the developer dashboard exposes an optional AWS EC2 training-job flow (disabled
+by default via `EC2_TRAINING_ENABLED=false` until the worker is deployed):
+
+- `GET /api/developer-dashboard/training-jobs/config` reports deployment
+  readiness, region, allowed instance types, and hyperparameter bounds.
+- `GET /api/developer-dashboard/training-jobs` lists the developer's EC2 jobs.
+- `POST /api/developer-dashboard/training-jobs` exports the filtered dataset,
+  persists a job with a hashed per-job callback token, and dispatches an
+  HMAC-SHA256 signed request to the EC2 worker (`503` while not deployed).
+- `POST /api/developer-dashboard/training-jobs/colab` creates a tracked
+  `google_colab` job and returns a ready-to-run `.ipynb` notebook plus a
+  copyable bootstrap cell that downloads the dataset, streams live epoch
+  progress to `/callback`, and uploads the finished ZIP to `/results`.
+- `GET /api/developer-dashboard/training-jobs/:jobId` returns job progress,
+  epoch history, metrics, and logs.
+- `POST /api/developer-dashboard/training-jobs/:jobId/cancel` cancels an active
+  job and notifies the worker best-effort.
+- `POST /api/developer-dashboard/training-jobs/:jobId/callback` receives worker
+  status/log/epoch updates authenticated by the per-job bearer token.
+- `POST /api/developer-dashboard/training-jobs/:jobId/results` accepts the
+  finished training-run ZIP authenticated by the per-job bearer token and
+  imports it into the existing training-runs store.
+
 ## Model accuracy and calibration
 
 Register a model version before deploying it:
