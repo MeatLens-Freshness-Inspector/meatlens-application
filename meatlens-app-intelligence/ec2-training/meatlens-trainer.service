@@ -1,0 +1,18 @@
+[Unit]
+Description=MeatLens AWS EC2 Training Worker
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ubuntu
+WorkingDirectory=/opt/meatlens/meatlens-app-intelligence/ec2-training
+EnvironmentFile=/opt/meatlens/meatlens-app-intelligence/ec2-training/.env
+ExecStart=/opt/meatlens/venv/bin/python /opt/meatlens/meatlens-app-intelligence/ec2-training/worker_server.py
+Restart=on-failure
+RestartSec=10
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
