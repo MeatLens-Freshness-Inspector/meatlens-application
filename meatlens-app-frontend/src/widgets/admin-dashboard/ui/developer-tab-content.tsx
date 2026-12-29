@@ -66,6 +66,18 @@ const DeveloperTabContent = () => {
             onImport={developer.importTrainingRun}
             isImporting={developer.isImportingTrainingRun}
             isLoading={developer.isLoadingTrainingRuns}
+            ec2Config={developer.ec2TrainingConfig}
+            ec2Jobs={developer.ec2TrainingJobs}
+            isLoadingEc2={developer.isLoadingEc2Training}
+            isStartingEc2={developer.isStartingEc2Training}
+            isCreatingColab={developer.isCreatingColabSession}
+            colabSession={developer.colabSession}
+            cancellingEc2JobId={developer.cancellingEc2JobId}
+            onStartEc2Job={developer.startEc2TrainingJob}
+            onStartColabJob={developer.createColabTrainingSession}
+            onClearColabSession={developer.clearColabSession}
+            onCancelEc2Job={developer.cancelEc2TrainingJob}
+            onRefreshEc2={developer.loadEc2TrainingData}
           />
         </TabsContent>
       </Tabs>
