@@ -675,6 +675,8 @@ jobs:
       - name: Install dependencies if the shared cache is unavailable
         if: steps.node-modules-cache.outputs.cache-hit != 'true'
         run: npm ci --prefer-offline --no-audit --no-fund
+      - name: Ensure Capacitor Android assets directory exists
+        run: mkdir -p android/app/src/main/assets/public
       - name: Generate Capacitor Android project files
         run: npx cap update android
       - name: Ensure Gradle wrapper is executable
@@ -683,7 +685,7 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: '21'
       - uses: gradle/actions/setup-gradle@v4
       - name: Run Android JVM and instrumentation compile gate
         id: android-tests
