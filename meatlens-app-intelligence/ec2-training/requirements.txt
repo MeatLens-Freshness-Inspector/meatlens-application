@@ -1,0 +1,9 @@
+# Core training and ONNX export dependencies for the AWS EC2 worker.
+# Install on an AWS Deep Learning AMI or inside the provided Dockerfile.
+numpy>=1.26,<2.1
+pandas>=2.2,<3.0
+Pillow>=10.3,<12.0
+scikit-learn>=1.4,<2.0
+tensorflow>=2.16,<2.19
+tf2onnx>=1.16,<2.0
+onnx>=1.16,<2.0
