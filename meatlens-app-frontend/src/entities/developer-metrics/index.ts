@@ -4,6 +4,9 @@ export {
   developerDashboardClient,
 } from "./api/developer-dashboard-client";
 export type {
+  ColabTrainingSessionResponse,
+  CreateColabTrainingJobInput,
+  CreateEc2TrainingJobInput,
   DeveloperDatasetExportDownload,
   DeveloperDatasetExportHistoryItem,
   DeveloperDatasetFilterState,
@@ -11,8 +14,15 @@ export type {
   DeveloperDisputeMutationResponse,
   DeveloperOverviewMetricPoint,
   DeveloperOverviewResponse,
+  Ec2TrainingConfigResponse,
+  Ec2TrainingEpochMetric,
+  Ec2TrainingHyperparameters,
+  Ec2TrainingJobRecord,
+  Ec2TrainingJobStatus,
+  Ec2TrainingLogEntry,
   InAppClassBreakdown,
   InAppMeatTypeBreakdown,
   InAppModelMetrics,
+  TrainingJobProvider,
   TrainingRunRecord,
 } from "./api/developer-dashboard-client";
