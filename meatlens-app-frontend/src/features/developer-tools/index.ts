@@ -31,6 +31,7 @@ export {
 export { DeveloperOverviewSection } from "./ui/developer-metrics";
 export { DeveloperDatasetsSection } from "./ui/datasets-section";
 export { DeveloperTrainingSection } from "./ui/training-section";
+export { DeveloperEc2TrainingPanel } from "./ui/ec2-training-panel";
 export { InspectionDisputeReviewSection } from "./ui/disputes-section";
 export * from "./model/api-docs-catalog";
 export * from "./model/api-docs-types";
