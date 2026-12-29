@@ -1,18 +1,34 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import {
   DEFAULT_DEVELOPER_DATASET_FILTERS,
   developerDashboardClient,
+  type ColabTrainingSessionResponse,
+  type CreateColabTrainingJobInput,
+  type CreateEc2TrainingJobInput,
   type DeveloperDatasetFilterState,
   type DeveloperDatasetExportHistoryItem,
   type DeveloperDatasetExportProgress,
   type DeveloperDatasetListResponse,
   type DeveloperOverviewResponse,
+  type Ec2TrainingConfigResponse,
+  type Ec2TrainingJobRecord,
   type TrainingRunRecord,
 } from "@/entities/developer-metrics";
 import type { FreshnessClassification } from "@/entities/inspection";
 import type { ExportProgress } from "@/shared/lib/use-export-task";
 import type { DeveloperWorkspaceTabKey } from "./types";
+
+const EC2_JOB_POLL_INTERVAL_MS = 5_000;
+const ACTIVE_EC2_JOB_STATUSES = new Set([
+  "queued",
+  "preparing",
+  "downloading_dataset",
+  "training",
+  "evaluating",
+  "packaging",
+  "uploading_results",
+]);
 
 function formatDatasetExportStage(progress: DeveloperDatasetExportProgress): string {
   switch (progress.stage) {
@@ -58,6 +74,15 @@ export function useDeveloperDashboard() {
   const [datasetExportsLoaded, setDatasetExportsLoaded] = useState(false);
   const [downloadingDatasetExportId, setDownloadingDatasetExportId] = useState<string | null>(null);
   const [isLoadingTrainingRuns, setIsLoadingTrainingRuns] = useState(false);
+  const [ec2TrainingConfig, setEc2TrainingConfig] = useState<Ec2TrainingConfigResponse | null>(null);
+  const [ec2TrainingJobs, setEc2TrainingJobs] = useState<Ec2TrainingJobRecord[]>([]);
+  const [ec2TrainingLoaded, setEc2TrainingLoaded] = useState(false);
+  const [isLoadingEc2Training, setIsLoadingEc2Training] = useState(false);
+  const [isStartingEc2Training, setIsStartingEc2Training] = useState(false);
+  const [isCreatingColabSession, setIsCreatingColabSession] = useState(false);
+  const [colabSession, setColabSession] = useState<ColabTrainingSessionResponse | null>(null);
+  const [cancellingEc2JobId, setCancellingEc2JobId] = useState<string | null>(null);
+  const previousActiveJobIdsRef = useRef<Set<string>>(new Set());
   const [isExportingDatasets, setIsExportingDatasets] = useState(false);
   const [exportProgress, setExportProgress] = useState<ExportProgress | null>(null);
   const [exportStage, setExportStage] = useState<string | null>(null);
@@ -184,6 +209,93 @@ export function useDeveloperDashboard() {
     }
   }, []);
 
+  const loadEc2TrainingData = useCallback(async (options?: { silent?: boolean }) => {
+    const silent = options?.silent === true;
+    if (!silent) {
+      setIsLoadingEc2Training(true);
+    }
+    try {
+      const [config, jobs] = await Promise.all([
+        developerDashboardClient.getEc2TrainingConfig(),
+        developerDashboardClient.listEc2TrainingJobs(),
+      ]);
+      setEc2TrainingConfig(config);
+      setEc2TrainingJobs(jobs);
+      setEc2TrainingLoaded(true);
+
+      const previousActive = previousActiveJobIdsRef.current;
+      const completedFromActive = jobs.some(
+        (job) => previousActive.has(job.jobId) && job.status === "completed",
+      );
+      previousActiveJobIdsRef.current = new Set(
+        jobs.filter((job) => ACTIVE_EC2_JOB_STATUSES.has(job.status)).map((job) => job.jobId),
+      );
+      if (completedFromActive) {
+        void loadTrainingRuns();
+        void loadOverview();
+      }
+    } catch (error) {
+      if (!silent) {
+        toast.error(error instanceof Error ? error.message : "Failed to load EC2 training status");
+      }
+      setEc2TrainingLoaded(true);
+    } finally {
+      if (!silent) {
+        setIsLoadingEc2Training(false);
+      }
+    }
+  }, [loadOverview, loadTrainingRuns]);
+
+  const startEc2TrainingJob = useCallback(async (input: CreateEc2TrainingJobInput) => {
+    setIsStartingEc2Training(true);
+    try {
+      const job = await developerDashboardClient.createEc2TrainingJob(input);
+      setEc2TrainingJobs((current) => [job, ...current.filter((item) => item.jobId !== job.jobId)]);
+      previousActiveJobIdsRef.current.add(job.jobId);
+      toast.success("EC2 training job queued");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Failed to start EC2 training job");
+    } finally {
+      setIsStartingEc2Training(false);
+    }
+  }, []);
+
+  const createColabTrainingSession = useCallback(async (input: CreateColabTrainingJobInput) => {
+    setIsCreatingColabSession(true);
+    try {
+      const session = await developerDashboardClient.createColabTrainingJob(input);
+      setColabSession(session);
+      setEc2TrainingJobs((current) => [
+        session.job,
+        ...current.filter((item) => item.jobId !== session.job.jobId),
+      ]);
+      previousActiveJobIdsRef.current.add(session.job.jobId);
+      toast.success("Google Colab notebook ready — download and click Run All in Colab");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Failed to prepare Google Colab session");
+    } finally {
+      setIsCreatingColabSession(false);
+    }
+  }, []);
+
+  const clearColabSession = useCallback(() => {
+    setColabSession(null);
+  }, []);
+
+  const cancelEc2TrainingJob = useCallback(async (jobId: string) => {
+    setCancellingEc2JobId(jobId);
+    try {
+      const updated = await developerDashboardClient.cancelEc2TrainingJob(jobId);
+      setEc2TrainingJobs((current) => current.map((job) => (job.jobId === jobId ? updated : job)));
+      previousActiveJobIdsRef.current.delete(jobId);
+      toast.success("EC2 training job cancelled");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Failed to cancel EC2 training job");
+    } finally {
+      setCancellingEc2JobId(null);
+    }
+  }, []);
+
   useEffect(() => {
     if (activeDeveloperTab === "overview") {
       void loadOverview();
@@ -208,6 +320,23 @@ export function useDeveloperDashboard() {
     }
   }, [activeDeveloperTab, isLoadingTrainingRuns, loadTrainingRuns, trainingRuns.length]);
 
+  useEffect(() => {
+    if (activeDeveloperTab === "training" && !ec2TrainingLoaded && !isLoadingEc2Training) {
+      void loadEc2TrainingData();
+    }
+  }, [activeDeveloperTab, ec2TrainingLoaded, isLoadingEc2Training, loadEc2TrainingData]);
+
+  const hasActiveEc2Jobs = ec2TrainingJobs.some((job) => ACTIVE_EC2_JOB_STATUSES.has(job.status));
+  useEffect(() => {
+    if (activeDeveloperTab !== "training" || !hasActiveEc2Jobs) {
+      return undefined;
+    }
+    const timer = globalThis.setInterval(() => {
+      void loadEc2TrainingData({ silent: true });
+    }, EC2_JOB_POLL_INTERVAL_MS);
+    return () => globalThis.clearInterval(timer);
+  }, [activeDeveloperTab, hasActiveEc2Jobs, loadEc2TrainingData]);
+
   return {
     activeDeveloperTab,
     setActiveDeveloperTab,
@@ -215,12 +344,19 @@ export function useDeveloperDashboard() {
     datasets,
     datasetExports,
     trainingRuns,
+    ec2TrainingConfig,
+    ec2TrainingJobs,
     datasetFilters,
     setDatasetFilters,
     isLoadingOverview,
     isLoadingDatasets,
     isLoadingDatasetExports,
     isLoadingTrainingRuns,
+    isLoadingEc2Training,
+    isStartingEc2Training,
+    isCreatingColabSession,
+    colabSession,
+    cancellingEc2JobId,
     isExportingDatasets,
     exportProgress,
     exportStage,
@@ -230,6 +366,11 @@ export function useDeveloperDashboard() {
     loadDatasets,
     loadDatasetExports,
     loadTrainingRuns,
+    loadEc2TrainingData,
+    startEc2TrainingJob,
+    createColabTrainingSession,
+    clearColabSession,
+    cancelEc2TrainingJob,
     updateDatasetManualClassification,
     exportDatasets,
     downloadDatasetExport,
