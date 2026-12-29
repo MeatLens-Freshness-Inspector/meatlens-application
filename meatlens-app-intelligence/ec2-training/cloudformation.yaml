@@ -1,0 +1,107 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: MeatLens AWS EC2 Training Worker (Blueprint — deploy only when ready)
+
+Parameters:
+  InstanceType:
+    Type: String
+    Default: g4dn.xlarge
+    AllowedValues:
+      - g4dn.xlarge
+      - g4dn.2xlarge
+      - g5.xlarge
+      - c6i.2xlarge
+      - t3.large
+    Description: EC2 instance type for model training jobs.
+  AmiId:
+    Type: AWS::EC2::Image::Id
+    Description: Deep Learning AMI (Ubuntu) ID for your target region.
+  KeyName:
+    Type: AWS::EC2::KeyPair::KeyName
+    Description: SSH key pair for operator access.
+  BackendIngressCidr:
+    Type: String
+    Description: CIDR block allowed to reach the worker webhook port (restrict to your backend egress IPs).
+  AdminSshCidr:
+    Type: String
+    Description: CIDR block allowed for SSH administration (use your IP/32).
+  VolumeSizeGiB:
+    Type: Number
+    Default: 100
+    MinValue: 40
+    MaxValue: 500
+    Description: Root EBS volume size in GiB for datasets and model checkpoints.
+  WorkerPort:
+    Type: Number
+    Default: 8090
+    Description: Port on which worker_server.py listens (place behind HTTPS reverse proxy/ALB in production).
+
+Resources:
+  TrainerRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: ec2.amazonaws.com
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore
+        - arn:aws:iam::aws:policy/CloudWatchAgentServerPolicy
+
+  TrainerInstanceProfile:
+    Type: AWS::IAM::InstanceProfile
+    Properties:
+      Roles:
+        - !Ref TrainerRole
+
+  TrainerSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: Restrict MeatLens EC2 training worker ingress
+      SecurityGroupIngress:
+        - IpProtocol: tcp
+          FromPort: !Ref WorkerPort
+          ToPort: !Ref WorkerPort
+          CidrIp: !Ref BackendIngressCidr
+          Description: MeatLens backend signed job dispatch
+        - IpProtocol: tcp
+          FromPort: 22
+          ToPort: 22
+          CidrIp: !Ref AdminSshCidr
+          Description: Restricted operator SSH access
+
+  TrainerInstance:
+    Type: AWS::EC2::Instance
+    Properties:
+      InstanceType: !Ref InstanceType
+      ImageId: !Ref AmiId
+      KeyName: !Ref KeyName
+      IamInstanceProfile: !Ref TrainerInstanceProfile
+      SecurityGroupIds:
+        - !Ref TrainerSecurityGroup
+      MetadataOptions:
+        HttpTokens: required
+      BlockDeviceMappings:
+        - DeviceName: /dev/sda1
+          Ebs:
+            VolumeSize: !Ref VolumeSizeGiB
+            VolumeType: gp3
+            Encrypted: true
+      Tags:
+        - Key: Name
+          Value: meatlens-training-worker
+        - Key: Component
+          Value: ml-training
+
+Outputs:
+  InstanceId:
+    Description: EC2 training worker instance ID
+    Value: !Ref TrainerInstance
+  PublicDnsName:
+    Description: Public DNS name (place behind HTTPS before setting EC2_TRAINING_WORKER_URL)
+    Value: !GetAtt TrainerInstance.PublicDnsName
+  WorkerHealthUrl:
+    Description: Internal HTTP health endpoint
+    Value: !Sub "http://${TrainerInstance.PublicDnsName}:${WorkerPort}/health"
