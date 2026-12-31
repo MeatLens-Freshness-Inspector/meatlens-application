@@ -359,6 +359,7 @@ export class DeveloperDashboardService {
         { length: datasetItems.length },
         () => null,
       );
+      const imageDownloadErrors = new Map<string, string>();
       const imageTotal = Math.max(1, datasetItems.length);
       const workerCount = Math.min(IMAGE_DOWNLOAD_CONCURRENCY, datasetItems.length);
       let nextIndex = 0;
@@ -370,7 +371,12 @@ export class DeveloperDashboardService {
           nextIndex += 1;
           if (currentIndex >= datasetItems.length) return;
 
-          const downloadedImage = await this.downloadInspectionImage(datasetItems[currentIndex], directory);
+          const inspection = datasetItems[currentIndex];
+          const downloadedImage = await this.downloadInspectionImage(
+            inspection,
+            directory,
+            (reason) => imageDownloadErrors.set(inspection.id, reason),
+          );
           downloadedImages[currentIndex] = downloadedImage;
           if (downloadedImage) {
             try {
@@ -391,7 +397,13 @@ export class DeveloperDashboardService {
         .filter((inspection, index) => Boolean(inspection.image_url) && !downloadedImages[index])
         .map((inspection) => inspection.id);
       if (failedImageIds.length > 0) {
-        throw new Error(`Failed to download required inspection images: ${failedImageIds.join(", ")}`);
+        const sample = failedImageIds.slice(0, 5).map((id) => {
+          const reason = imageDownloadErrors.get(id);
+          return reason ? `${id} (${reason})` : id;
+        });
+        const remainingCount = failedImageIds.length - sample.length;
+        const remaining = remainingCount > 0 ? `, and ${remainingCount} more` : "";
+        throw new Error(`Failed to download required inspection images: ${sample.join(", ")}${remaining}`);
       }
 
       onProgress?.({ stage: "assembling-zip", current: 0, total: 1 });
@@ -446,11 +458,13 @@ export class DeveloperDashboardService {
   private async downloadInspectionImage(
     inspection: Inspection,
     directory: string,
+    onFailure: (reason: string) => void,
   ): Promise<DownloadedExportImage | null> {
     if (!inspection.image_url) {
       return null;
     }
 
+    let lastFailure = "network error";
     for (let attempt = 0; attempt <= IMAGE_DOWNLOAD_RETRIES; attempt += 1) {
       const controller = new AbortController();
       const timeout = setTimeout(() => controller.abort(), IMAGE_DOWNLOAD_TIMEOUT_MS);
@@ -460,6 +474,7 @@ export class DeveloperDashboardService {
         const signedUrl = await storageService.createInspectionImageSignedUrl(inspection.image_url);
         const imageResponse = await fetch(signedUrl ?? inspection.image_url, { signal: controller.signal });
         if (!imageResponse.ok) {
+          lastFailure = `HTTP ${imageResponse.status}`;
           await imageResponse.body?.cancel().catch(() => undefined);
           continue;
         }
@@ -475,16 +490,17 @@ export class DeveloperDashboardService {
           extension: this.resolveImageExtension(inspection.image_url, imageResponse.headers.get("content-type")),
           path: imagePath,
         };
-      } catch {
+      } catch (error) {
+        lastFailure = error instanceof Error
+          ? error.name === "AbortError" ? "timed out" : error.name
+          : "network error";
         await rm(imagePath, { force: true });
-        if (attempt === IMAGE_DOWNLOAD_RETRIES) {
-          return null;
-        }
       } finally {
         clearTimeout(timeout);
       }
     }
 
+    onFailure(lastFailure);
     return null;
   }
 
