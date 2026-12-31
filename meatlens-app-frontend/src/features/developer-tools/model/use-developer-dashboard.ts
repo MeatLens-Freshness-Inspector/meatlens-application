@@ -14,11 +14,13 @@ import {
   type DeveloperOverviewResponse,
   type Ec2TrainingConfigResponse,
   type Ec2TrainingJobRecord,
+  type ModelReleaseRecord,
   type TrainingRunRecord,
 } from "@/entities/developer-metrics";
 import {
   getInstalledTrainingModelInfo,
   installOfflineTrainingModel,
+  setOfflineTrainingModelSelected,
   setActiveAnalysisModel,
   type InstalledTrainingModelInfo,
 } from "@/features/offline-analysis";
@@ -74,6 +76,8 @@ export function useDeveloperDashboard() {
   const [datasets, setDatasets] = useState<DeveloperDatasetListResponse | null>(null);
   const [datasetExports, setDatasetExports] = useState<DeveloperDatasetExportHistoryItem[]>([]);
   const [trainingRuns, setTrainingRuns] = useState<TrainingRunRecord[]>([]);
+  const [releasedModels, setReleasedModels] = useState<ModelReleaseRecord[]>([]);
+  const [releasingTrainingRunId, setReleasingTrainingRunId] = useState<string | null>(null);
   const [installedTrainingModel, setInstalledTrainingModel] = useState<InstalledTrainingModelInfo | null>(null);
   const [installingTrainingRunId, setInstallingTrainingRunId] = useState<string | null>(null);
   const [datasetFilters, setDatasetFilters] = useState<DeveloperDatasetFilterState>(
@@ -126,7 +130,12 @@ export function useDeveloperDashboard() {
   const loadTrainingRuns = useCallback(async () => {
     setIsLoadingTrainingRuns(true);
     try {
-      setTrainingRuns(await developerDashboardClient.listTrainingRuns());
+      const [runs, releases] = await Promise.all([
+        developerDashboardClient.listTrainingRuns(),
+        developerDashboardClient.listReleasedModels(),
+      ]);
+      setTrainingRuns(runs);
+      setReleasedModels(releases);
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Failed to load training runs");
     } finally {
@@ -220,6 +229,29 @@ export function useDeveloperDashboard() {
     }
   }, []);
 
+  const releaseTrainingRunModel = useCallback(async (runId: string) => {
+    setReleasingTrainingRunId(runId);
+    try {
+      const release = await developerDashboardClient.releaseTrainingRunModel(runId);
+      setReleasedModels((current) => [release, ...current.filter((item) => item.releaseId !== release.releaseId)]);
+      toast.success("Model released to admins and inspectors");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Failed to release model");
+    } finally {
+      setReleasingTrainingRunId(null);
+    }
+  }, []);
+
+  const unreleaseTrainingRunModel = useCallback(async (releaseId: string) => {
+    try {
+      await developerDashboardClient.unreleaseModel(releaseId);
+      setReleasedModels((current) => current.filter((item) => item.releaseId !== releaseId));
+      toast.success("Model removed from the installer catalog");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Failed to remove model release");
+    }
+  }, []);
+
   const installTrainingRunOffline = useCallback(async (runId: string) => {
     const run = trainingRuns.find((candidate) => candidate.runId === runId);
     if (!run) {
@@ -260,6 +292,7 @@ export function useDeveloperDashboard() {
       if (user?.id) {
         const flags = getDeveloperOptionsFlags(user.id);
         setDeveloperOptionsFlags(user.id, { ...flags, selectedModel: "trained_local" });
+        setOfflineTrainingModelSelected(user.id, true);
       }
       setActiveAnalysisModel("trained_local");
       toast.success("Training model installed and activated for offline use");
@@ -409,6 +442,8 @@ export function useDeveloperDashboard() {
     datasets,
     datasetExports,
     trainingRuns,
+    releasedModels,
+    releasingTrainingRunId,
     installedTrainingModel,
     installingTrainingRunId,
     ec2TrainingConfig,
@@ -443,5 +478,7 @@ export function useDeveloperDashboard() {
     downloadDatasetExport,
     importTrainingRun,
     installTrainingRunOffline,
+    releaseTrainingRunModel,
+    unreleaseTrainingRunModel,
   };
 }

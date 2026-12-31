@@ -63,6 +63,10 @@ const DeveloperTabContent = () => {
         <TabsContent value="training" className="mt-5">
           <DeveloperTrainingSection
             trainingRuns={developer.trainingRuns}
+            releasedModels={developer.releasedModels}
+            releasingTrainingRunId={developer.releasingTrainingRunId}
+            onReleaseModel={developer.releaseTrainingRunModel}
+            onUnreleaseModel={developer.unreleaseTrainingRunModel}
             installedTrainingRunId={developer.installedTrainingModel?.runId ?? null}
             installingTrainingRunId={developer.installingTrainingRunId}
             onInstallOffline={developer.installTrainingRunOffline}

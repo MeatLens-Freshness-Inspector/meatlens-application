@@ -9,6 +9,7 @@ import type {
   CreateEc2TrainingJobInput,
   Ec2TrainingConfigResponse,
   Ec2TrainingJobRecord,
+  ModelReleaseRecord,
   TrainingRunRecord,
 } from "@/entities/developer-metrics";
 import { DeveloperEc2TrainingPanel } from "./ec2-training-panel";
@@ -42,6 +43,10 @@ export function DeveloperTrainingSection({
   installedTrainingRunId = null,
   installingTrainingRunId = null,
   onInstallOffline,
+  releasedModels = [],
+  releasingTrainingRunId = null,
+  onReleaseModel,
+  onUnreleaseModel,
 }: {
   trainingRuns: TrainingRunRecord[];
   onImport: (file: File) => Promise<void>;
@@ -62,6 +67,10 @@ export function DeveloperTrainingSection({
   installedTrainingRunId?: string | null;
   installingTrainingRunId?: string | null;
   onInstallOffline?: (runId: string) => Promise<void>;
+  releasedModels?: ModelReleaseRecord[];
+  releasingTrainingRunId?: string | null;
+  onReleaseModel?: (runId: string) => Promise<void>;
+  onUnreleaseModel?: (releaseId: string) => Promise<void>;
 }) {
   return (
     <section className="space-y-6">
@@ -144,6 +153,39 @@ export function DeveloperTrainingSection({
               </div>
               <div className="flex flex-wrap items-center justify-end gap-2">
                 <Badge variant="outline">{run.modelVersion}</Badge>
+                {(() => {
+                  const release = releasedModels.find((item) => item.runId === run.runId);
+                  const canRelease = (run.artifactDescriptors ?? []).some((artifact) =>
+                    artifact.path.toLowerCase().endsWith(".onnx")) &&
+                    (run.artifactDescriptors ?? []).some((artifact) => {
+                      const name = artifact.path.toLowerCase().split(/[\\/]/).pop() ?? "";
+                      return name === "model_metadata.json" || name.endsWith("_metadata.json");
+                    });
+                  if (!canRelease) return null;
+                  if (release && onUnreleaseModel) {
+                    return (
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        onClick={() => void onUnreleaseModel(release.releaseId)}
+                      >
+                        Remove release
+                      </Button>
+                    );
+                  }
+                  return onReleaseModel ? (
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      disabled={releasingTrainingRunId !== null}
+                      onClick={() => void onReleaseModel(run.runId)}
+                    >
+                      {releasingTrainingRunId === run.runId ? "Releasing..." : "Release to inspectors and admins"}
+                    </Button>
+                  ) : null;
+                })()}
                 {onInstallOffline &&
                 (run.artifactDescriptors ?? []).some((artifact) => artifact.path.toLowerCase().endsWith(".onnx")) &&
                 (run.artifactDescriptors ?? []).some((artifact) => {
