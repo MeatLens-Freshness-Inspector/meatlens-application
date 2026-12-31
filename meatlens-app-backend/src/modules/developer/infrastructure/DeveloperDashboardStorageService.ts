@@ -37,6 +37,12 @@ export class DeveloperDashboardStorageService {
     return await data.text();
   }
 
+  async downloadBuffer(storagePath: string): Promise<Uint8Array> {
+    const { data, error } = await supabase.storage.from(this.bucketName).download(storagePath);
+    if (error) throw new Error(`Storage download failed: ${error.message}`);
+    return new Uint8Array(await data.arrayBuffer());
+  }
+
   async listTrainingRunIds(): Promise<string[]> {
     const { data, error } = await supabase.storage.from(this.bucketName).list(this.trainingPrefix, {
       limit: 200,

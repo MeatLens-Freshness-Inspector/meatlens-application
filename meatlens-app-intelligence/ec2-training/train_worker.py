@@ -281,6 +281,20 @@ def _package_run(
     record_count: int,
     output_zip: Path,
 ) -> None:
+    metadata_path = artifact_path.parent / "model_metadata.json"
+    metadata_path.write_text(
+        json.dumps(
+            {
+                "backbone": str(payload["modelFamily"]),
+                "preprocess_function_name": "unit_range",
+                "input_size": 224,
+                "image_crop_mode": "stretch",
+                "label_order": LABELS,
+            },
+            indent=2,
+        ),
+        encoding="utf-8",
+    )
     cmd = [
         sys.executable,
         str(PACKAGER_SCRIPT),
@@ -296,6 +310,7 @@ def _package_run(
         "--f1-score", f"{metrics['f1Score']:.6f}",
         "--notes", str(payload.get("notes") or "Trained via MeatLens AWS EC2 worker"),
         "--artifact", f"{artifact_path}:Trained ONNX model",
+        "--artifact", f"{metadata_path}:Model preprocessing metadata",
         "--output", str(output_zip),
     ]
     subprocess.run(cmd, check=True)

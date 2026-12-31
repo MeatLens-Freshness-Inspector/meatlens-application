@@ -92,6 +92,10 @@ function isSafeRelativePath(value: string): boolean {
   );
 }
 
+function isSafeTrainingRunId(value: string): boolean {
+  return /^[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}$/.test(value) && value !== "." && value !== "..";
+}
+
 function csvEscape(value: unknown): string {
   if (value === null || value === undefined) {
     return "";
@@ -544,6 +548,23 @@ export class DeveloperDashboardService {
     return runs.sort((left, right) => Date.parse(right.createdAt) - Date.parse(left.createdAt));
   }
 
+  async downloadTrainingRunArtifact(runId: string, artifactPath: string): Promise<Uint8Array> {
+    if (!isSafeTrainingRunId(runId) || !isSafeRelativePath(artifactPath)) {
+      throw new Error("Invalid training artifact request");
+    }
+
+    const manifestPath = developerDashboardStorageService.buildManifestPath(runId);
+    const manifest = JSON.parse(await developerDashboardStorageService.downloadText(manifestPath)) as TrainingRunManifest;
+    this.assertManifest(manifest);
+    if (manifest.runId !== runId || !manifest.artifactDescriptors?.some((artifact) => artifact.path === artifactPath)) {
+      throw new Error("Training artifact was not found in this run");
+    }
+
+    return developerDashboardStorageService.downloadBuffer(
+      developerDashboardStorageService.buildArtifactPath(runId, artifactPath),
+    );
+  }
+
   async importTrainingRunPackage(filePath: string): Promise<TrainingRunRecord> {
     const zip = unzipSync(new Uint8Array(await fs.readFile(filePath)));
     const manifestEntry = zip["manifest.json"];
@@ -600,6 +621,10 @@ export class DeveloperDashboardService {
 
     if (Number.isNaN(Date.parse(manifest.createdAt))) {
       throw new Error("Training package manifest.json field createdAt must be an ISO datetime");
+    }
+
+    if (!isSafeTrainingRunId(manifest.runId)) {
+      throw new Error("Training package manifest.json field runId is invalid");
     }
 
     if (!Number.isInteger(manifest.datasetRecordCount) || manifest.datasetRecordCount < 0) {

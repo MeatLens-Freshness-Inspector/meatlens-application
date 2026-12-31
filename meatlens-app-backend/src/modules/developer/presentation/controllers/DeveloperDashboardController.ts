@@ -293,6 +293,26 @@ export class DeveloperDashboardController {
     }
   }
 
+  async downloadTrainingRunArtifact(req: Request, res: Response): Promise<void> {
+    try {
+      const artifactPath = typeof req.query.path === "string" ? req.query.path : "";
+      if (!artifactPath) {
+        res.status(400).json({ error: "Artifact path is required" });
+        return;
+      }
+
+      const artifact = await dashboard.downloadTrainingRunArtifact(req.params.runId, artifactPath);
+      res.setHeader("Cache-Control", "private, no-store");
+      res.type(artifactPath.toLowerCase().endsWith(".onnx") ? "application/onnx" : "application/json");
+      res.setHeader("Content-Length", String(artifact.byteLength));
+      res.send(Buffer.from(artifact));
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Failed to download training artifact";
+      const status = message.startsWith("Invalid training artifact") || message.includes("not found") ? 404 : 500;
+      res.status(status).json({ error: message });
+    }
+  }
+
   async importTrainingRun(req: Request, res: Response): Promise<void> {
     let uploadedFile: MaterializedTransportFile | undefined;
 

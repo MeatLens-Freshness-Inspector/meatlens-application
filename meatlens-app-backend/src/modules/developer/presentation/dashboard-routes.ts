@@ -32,6 +32,9 @@ router.patch("/datasets/:inspectionId/manual-classification", requireDeveloper, 
   controller.updateDatasetManualClassification(req, res),
 );
 router.get("/training-runs", requireDeveloper, (req, res) => controller.listTrainingRuns(req, res));
+router.get("/training-runs/:runId/artifact", requireDeveloper, (req, res) =>
+  void controller.downloadTrainingRunArtifact(req, res),
+);
 router.post(
   "/training-runs/import",
   requireDeveloper,
