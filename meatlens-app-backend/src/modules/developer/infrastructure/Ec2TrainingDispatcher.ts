@@ -1,4 +1,4 @@
-import { createHmac } from "node:crypto";
+import { createCipheriv, createHmac, randomBytes } from "node:crypto";
 import type { TrainingJobHyperparameters } from "../../../types/developerDashboard";
 
 export interface Ec2TrainingDispatchPayload {
@@ -46,6 +46,21 @@ export function signWorkerRequestBody(
     .digest("hex");
 }
 
+const DISPATCH_ENCRYPTION_CONTEXT = "meatlens-ec2-worker-dispatch-encryption-v1";
+
+function encryptWorkerRequestBody(plaintext: string, sharedSecret: string): string {
+  const key = createHmac("sha256", sharedSecret).update(DISPATCH_ENCRYPTION_CONTEXT).digest();
+  const iv = randomBytes(12);
+  const cipher = createCipheriv("aes-256-gcm", key, iv);
+  const ciphertext = Buffer.concat([cipher.update(plaintext, "utf8"), cipher.final()]);
+  return JSON.stringify({
+    encryptionVersion: 1,
+    iv: iv.toString("base64"),
+    ciphertext: ciphertext.toString("base64"),
+    tag: cipher.getAuthTag().toString("base64"),
+  });
+}
+
 export class HttpEc2TrainingDispatcher implements Ec2TrainingDispatcher {
   private readonly fetchImpl: typeof fetch;
 
@@ -54,7 +69,7 @@ export class HttpEc2TrainingDispatcher implements Ec2TrainingDispatcher {
   }
 
   private async sendSignedPost(pathSuffix: string, bodyObject: Record<string, unknown>): Promise<Response> {
-    const body = JSON.stringify(bodyObject);
+    const body = encryptWorkerRequestBody(JSON.stringify(bodyObject), this.options.sharedSecret);
     const timestamp = Math.floor(Date.now() / 1000).toString();
     const signature = signWorkerRequestBody(body, timestamp, this.options.sharedSecret);
     const controller = new AbortController();

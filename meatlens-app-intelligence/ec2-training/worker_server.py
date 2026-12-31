@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import hashlib
 import hmac
+import base64
 import json
 import os
 import threading
@@ -22,7 +23,12 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
 
+from cryptography.exceptions import InvalidTag
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+
 from train_worker import TrainingCancelledError, run_training_job
+
+DISPATCH_ENCRYPTION_CONTEXT = b"meatlens-ec2-worker-dispatch-encryption-v1"
 
 
 def get_ec2_instance_id() -> str | None:
@@ -64,6 +70,29 @@ def verify_signature(
     message = f"{timestamp_header}.".encode("utf-8") + raw_body
     expected = hmac.new(shared_secret.encode("utf-8"), message, hashlib.sha256).hexdigest()
     return hmac.compare_digest(expected, signature_header.strip())
+
+
+def decrypt_worker_payload(raw_body: bytes, shared_secret: str) -> dict[str, Any]:
+    envelope = json.loads(raw_body.decode("utf-8"))
+    if not isinstance(envelope, dict) or envelope.get("encryptionVersion") != 1:
+        raise ValueError("Unsupported encrypted request format")
+
+    iv = base64.b64decode(envelope["iv"], validate=True)
+    ciphertext = base64.b64decode(envelope["ciphertext"], validate=True)
+    tag = base64.b64decode(envelope["tag"], validate=True)
+    if len(iv) != 12 or len(tag) != 16:
+        raise ValueError("Invalid encrypted request parameters")
+
+    key = hmac.new(
+        shared_secret.encode("utf-8"),
+        DISPATCH_ENCRYPTION_CONTEXT,
+        hashlib.sha256,
+    ).digest()
+    plaintext = AESGCM(key).decrypt(iv, ciphertext + tag, None)
+    payload = json.loads(plaintext.decode("utf-8"))
+    if not isinstance(payload, dict):
+        raise ValueError("JSON object expected")
+    return payload
 
 
 class JobRegistry:
@@ -157,14 +186,10 @@ def create_handler(
                 self._send_json(401, {"error": "Invalid signature"})
                 return None
             try:
-                parsed = json.loads(raw_body.decode("utf-8"))
-            except json.JSONDecodeError:
-                self._send_json(400, {"error": "Invalid JSON body"})
+                return decrypt_worker_payload(raw_body, shared_secret)
+            except (ValueError, KeyError, TypeError, json.JSONDecodeError, InvalidTag):
+                self._send_json(400, {"error": "Invalid encrypted JSON body"})
                 return None
-            if not isinstance(parsed, dict):
-                self._send_json(400, {"error": "JSON object expected"})
-                return None
-            return parsed
 
         def do_GET(self) -> None:  # noqa: N802
             if self.path == "/health":

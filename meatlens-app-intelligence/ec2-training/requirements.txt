@@ -7,3 +7,4 @@ scikit-learn>=1.4,<2.0
 tensorflow>=2.16,<2.19
 tf2onnx>=1.16,<2.0
 onnx>=1.16,<2.0
+cryptography>=43,<46
