@@ -29,7 +29,7 @@ export function useInspectionModelRuntime({
 }: InspectionModelRuntimeOptions) {
   const [developerFlags, setDeveloperFlags] = useState<DeveloperOptionsFlags>(DEFAULT_DEVELOPER_OPTIONS_FLAGS);
   const [isDeveloperUnlocked, setIsDeveloperUnlocked] = useState(false);
-  const [isModelReady, setIsModelReady] = useState<boolean>(() => !navigator.onLine || getAnalysisReady());
+  const [isModelReady, setIsModelReady] = useState<boolean>(() => getAnalysisReady());
 
   useEffect(() => {
     if (!userId || !isDeveloper) {
@@ -65,6 +65,19 @@ export function useInspectionModelRuntime({
     });
   }, [isDeveloper, userId]);
 
+  useEffect(() => {
+    if (!userId || !isDeveloper) return;
+    const handleDeveloperOptionsUpdated = (event: Event) => {
+      const detail = (event as CustomEvent<{ userId?: string; flags?: DeveloperOptionsFlags }>).detail;
+      if (detail?.userId !== userId) return;
+      if (detail.flags) setDeveloperFlags(detail.flags);
+      const session = getDeveloperOptionsSession(userId);
+      setIsDeveloperUnlocked(Boolean(session && !isDeveloperOptionsSessionExpired(session)));
+    };
+    window.addEventListener("meatlens:developer-options-updated", handleDeveloperOptionsUpdated);
+    return () => window.removeEventListener("meatlens:developer-options-updated", handleDeveloperOptionsUpdated);
+  }, [isDeveloper, userId]);
+
   const selectedAnalysisModel = resolveInspectionModelSelection(
     userId ? { id: userId } : null,
     isAdmin,
@@ -85,7 +98,9 @@ export function useInspectionModelRuntime({
 
     const warmup = async () => {
       if (!navigator.onLine) {
-        updateReadiness(true);
+        updateReadiness(getAnalysisReady());
+        const loaded = await loadActiveAnalysisModel({ forceRetry: true });
+        updateReadiness(loaded || getAnalysisReady());
         return;
       }
 
@@ -113,7 +128,7 @@ export function useInspectionModelRuntime({
     };
 
     const handleOffline = () => {
-      updateReadiness(true);
+      void warmup();
     };
 
     void warmup();

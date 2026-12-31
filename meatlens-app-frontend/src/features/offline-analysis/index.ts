@@ -29,6 +29,12 @@ export {
   isAnalysisModelSelection,
   getAnalysisModelVersionKey,
 } from "./lib/model-catalog";
+export {
+  getInstalledTrainingModelInfo,
+  hasInstalledTrainingModel,
+  installOfflineTrainingModel,
+  type InstalledTrainingModelInfo,
+} from "./lib/offline-training-model-store";
 export type {
   AnalysisModelCatalogEntry,
   AnalysisModelRuntime,

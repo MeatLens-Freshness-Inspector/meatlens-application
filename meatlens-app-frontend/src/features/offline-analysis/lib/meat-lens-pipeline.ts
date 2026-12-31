@@ -69,7 +69,7 @@ export interface MeatLensModelMetadata {
   label_order?: string[];
 }
 
-export type ModelPreprocessMode = "mobilenet_v3" | "efficientnet" | "resnet50" | "identity";
+export type ModelPreprocessMode = "mobilenet_v3" | "efficientnet" | "resnet50" | "identity" | "unit_range";
 
 export const DEFAULT_MEATLENS_INPUT_SIZE = 224;
 const RESNET_MEAN_BGR = {
@@ -456,6 +456,10 @@ export function resolvePreprocessMode(
     return "identity";
   }
 
+  if (combinedHint.includes("unitrange") || combinedHint.includes("rescale255")) {
+    return "unit_range";
+  }
+
   if (combinedHint.includes("mobilenetv3")) {
     return "mobilenet_v3";
   }
@@ -483,6 +487,9 @@ function preprocessLegacyRgbPixel(
       // Keras EfficientNet preprocessing is a pass-through; the exported model
       // typically contains an internal rescaling layer.
       return [pixel.r, pixel.g, pixel.b];
+    }
+    case "unit_range": {
+      return [pixel.r / 255, pixel.g / 255, pixel.b / 255];
     }
     case "resnet50": {
       // Keras ResNet preprocessing uses BGR channel order and ImageNet means.

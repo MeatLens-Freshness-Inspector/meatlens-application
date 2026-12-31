@@ -1,4 +1,4 @@
-export type MobileNetModelVariant = "primary" | "sep18_model" | "seed123_model2" | "default";
+export type MobileNetModelVariant = "primary" | "sep18_model" | "seed123_model2" | "default" | "trained_local";
 
 export type AnalysisModelSelection = MobileNetModelVariant | "resnet50" | "ensemble";
 
@@ -9,6 +9,7 @@ export const MOBILE_NET_MODEL_VARIANTS: readonly MobileNetModelVariant[] = [
   "sep18_model",
   "seed123_model2",
   "default",
+  "trained_local",
 ] as const;
 
 export interface AnalysisModelCatalogEntry {
@@ -56,6 +57,14 @@ export const ANALYSIS_MODEL_CATALOG: readonly AnalysisModelCatalogEntry[] = [
     addedOn: "2026-05-05",
     addedOnLabel: "Added May 5, 2026",
     versionKey: "mobilenet-legacy-2026-05-05",
+  },
+  {
+    value: "trained_local",
+    label: "Locally installed training model",
+    runtime: "mobilenetv3",
+    addedOn: null,
+    addedOnLabel: "Installed from a training run",
+    versionKey: "mobilenet-trained-local-current",
   },
   {
     value: "resnet50",

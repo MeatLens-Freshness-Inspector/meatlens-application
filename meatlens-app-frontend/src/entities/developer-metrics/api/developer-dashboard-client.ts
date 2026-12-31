@@ -510,6 +510,19 @@ export class DeveloperDashboardClient {
     return response.json();
   }
 
+  async downloadTrainingRunArtifact(runId: string, artifactPath: string): Promise<ArrayBuffer> {
+    const params = new URLSearchParams({ path: artifactPath });
+    const response = await fetchWithTimeout(
+      `${API_BASE_URL}/developer-dashboard/training-runs/${encodeURIComponent(runId)}/artifact?${params.toString()}`,
+      { headers: this.createHeaders() },
+      LONG_RUNNING_REQUEST_TIMEOUT_MS,
+    );
+    if (!response.ok) {
+      throw new Error(await readApiErrorMessage(response, "Failed to download training model artifact"));
+    }
+    return response.arrayBuffer();
+  }
+
   async importTrainingRun(file: File): Promise<TrainingRunRecord> {
     const formData = new FormData();
     formData.append("package", file);

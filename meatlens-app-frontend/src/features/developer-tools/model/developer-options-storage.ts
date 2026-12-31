@@ -105,6 +105,9 @@ export function getDeveloperOptionsFlags(userId: string): DeveloperOptionsFlags 
 
 export function setDeveloperOptionsFlags(userId: string, flags: DeveloperOptionsFlags): void {
   writeJson(getLocalStorage(), resolveFlagsStorageKey(userId), flags);
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent("meatlens:developer-options-updated", { detail: { userId, flags } }));
+  }
 }
 
 export function getDeveloperOptionsSession(userId: string): DeveloperOptionsSession | null {
@@ -113,11 +116,15 @@ export function getDeveloperOptionsSession(userId: string): DeveloperOptionsSess
 
 export function setDeveloperOptionsSession(userId: string, session: DeveloperOptionsSession): void {
   writeJson(getLocalStorage(), resolveSessionStorageKey(userId), session);
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent("meatlens:developer-options-updated", { detail: { userId } }));
+  }
 }
 
 export function clearDeveloperOptionsSession(userId: string): void {
   if (typeof window === "undefined") return;
   window.localStorage.removeItem(resolveSessionStorageKey(userId));
+  window.dispatchEvent(new CustomEvent("meatlens:developer-options-updated", { detail: { userId } }));
 }
 
 export function isDeveloperOptionsSessionExpired(session: DeveloperOptionsSession): boolean {

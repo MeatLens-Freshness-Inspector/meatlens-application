@@ -30,6 +30,7 @@ import {
   resolveMobileNetGuideBox,
 } from "./mobilenet-input-mode";
 import { DEFAULT_DISABLE_ROI_SEGMENTATION } from "./preprocessing-defaults";
+import { getInstalledTrainingModel } from "./offline-training-model-store";
 
 const ENV_MODEL_PATH = (
   import.meta.env?.VITE_ONNX_MODEL_PATH ?? ""
@@ -119,6 +120,19 @@ const MODEL_ASSET_PROFILES: Record<MobileNetModelVariant, ModelAssetProfile> = {
       ENV_MOBILE_METADATA_PATH,
     ].filter((path) => path.length > 0),
     defaultMetadata: { ...DEFAULT_MODEL_METADATA },
+  },
+  trained_local: {
+    variant: "trained_local",
+    displayName: "Locally installed training model",
+    preprocessContract: "full_frame",
+    modelCandidatePaths: [],
+    metadataCandidatePaths: [],
+    defaultMetadata: {
+      ...DEFAULT_MODEL_METADATA,
+      preprocess_function_name: "unit_range",
+      image_crop_mode: "stretch",
+      label_order: ["fresh", "not fresh", "spoiled"],
+    },
   },
   seed123_model2: {
     variant: "seed123_model2",
@@ -239,10 +253,9 @@ function buildCroppedImageData(
   image: HTMLImageElement,
   targetWidth: number,
   targetHeight: number,
-  guideBox?: SquareGuideBox | null
+  guideBox?: SquareGuideBox | null,
+  cropMode?: string,
 ): ImageData {
-  const crop = resolveSquareCropRegion(image.width, image.height, guideBox);
-
   const canvas = document.createElement("canvas");
   canvas.width = targetWidth;
   canvas.height = targetHeight;
@@ -255,17 +268,22 @@ function buildCroppedImageData(
   context.imageSmoothingEnabled = true;
   context.imageSmoothingQuality = "high";
 
-  context.drawImage(
-    image,
-    crop.left,
-    crop.top,
-    crop.side,
-    crop.side,
-    0,
-    0,
-    targetWidth,
-    targetHeight
-  );
+  if (cropMode === "stretch") {
+    context.drawImage(image, 0, 0, image.width, image.height, 0, 0, targetWidth, targetHeight);
+  } else {
+    const crop = resolveSquareCropRegion(image.width, image.height, guideBox);
+    context.drawImage(
+      image,
+      crop.left,
+      crop.top,
+      crop.side,
+      crop.side,
+      0,
+      0,
+      targetWidth,
+      targetHeight
+    );
+  }
 
   return context.getImageData(0, 0, targetWidth, targetHeight);
 }
@@ -280,6 +298,13 @@ async function loadModelMetadata(
   }
 
   runtime.metadataPromise = (async () => {
+    if (variant === "trained_local") {
+      const installedModel = await getInstalledTrainingModel();
+      if (installedModel) {
+        return sanitizeModelMetadata(installedModel.metadata, profile.defaultMetadata);
+      }
+    }
+
     for (const path of profile.metadataCandidatePaths) {
       try {
         const response = await fetch(path, { cache: "no-cache" });
@@ -333,6 +358,28 @@ async function tryLoadModelFromCandidates(
 ): Promise<boolean> {
   const runtime = modelSession.getRuntime(variant);
   let lastError: unknown;
+
+  if (variant === "trained_local") {
+    try {
+      const installedModel = await getInstalledTrainingModel();
+      if (!installedModel) return false;
+      const createdSession = await ort.InferenceSession.create(installedModel.modelBytes, {
+        executionProviders: ["wasm"],
+        graphOptimizationLevel: "basic",
+      });
+      if (generation !== runtime.loadGeneration) {
+        await releaseSession(createdSession);
+        return false;
+      }
+      runtime.session = createdSession;
+      runtime.loadedModelPath = `offline-training:${installedModel.info.runId}`;
+      console.info(`[Model][ONNX] Loaded installed training model ${installedModel.info.modelVersion}`);
+      return true;
+    } catch (error) {
+      console.warn("[Model][ONNX] Could not load the installed training model:", error);
+      return false;
+    }
+  }
 
   for (const modelPath of profile.modelCandidatePaths) {
     try {
@@ -449,7 +496,13 @@ export async function classifyWithMobileNetV3(
       disableRoiSegmentation:
         options.disableRoiSegmentation ?? DEFAULT_DISABLE_ROI_SEGMENTATION,
     });
-    const croppedImageData = buildCroppedImageData(image, targetWidth, targetHeight, guideBox);
+    const croppedImageData = buildCroppedImageData(
+      image,
+      targetWidth,
+      targetHeight,
+      guideBox,
+      metadata.image_crop_mode,
+    );
     const preparedImageData = prepareMobileNetInputImageData(croppedImageData, {
       preprocessContract: profile.preprocessContract,
       disableRoiSegmentation: options.disableRoiSegmentation,

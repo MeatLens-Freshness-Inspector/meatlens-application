@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
+import { useAuth } from "@/entities/user";
 import {
   DEFAULT_DEVELOPER_DATASET_FILTERS,
   developerDashboardClient,
@@ -15,9 +16,16 @@ import {
   type Ec2TrainingJobRecord,
   type TrainingRunRecord,
 } from "@/entities/developer-metrics";
+import {
+  getInstalledTrainingModelInfo,
+  installOfflineTrainingModel,
+  setActiveAnalysisModel,
+  type InstalledTrainingModelInfo,
+} from "@/features/offline-analysis";
 import type { FreshnessClassification } from "@/entities/inspection";
 import type { ExportProgress } from "@/shared/lib/use-export-task";
 import type { DeveloperWorkspaceTabKey } from "./types";
+import { getDeveloperOptionsFlags, setDeveloperOptionsFlags } from "./developer-options-storage";
 
 const EC2_JOB_POLL_INTERVAL_MS = 5_000;
 const ACTIVE_EC2_JOB_STATUSES = new Set([
@@ -60,11 +68,14 @@ export function downloadDeveloperDatasetUrl(
 }
 
 export function useDeveloperDashboard() {
+  const { user } = useAuth();
   const [activeDeveloperTab, setActiveDeveloperTab] = useState<DeveloperWorkspaceTabKey>("overview");
   const [overview, setOverview] = useState<DeveloperOverviewResponse | null>(null);
   const [datasets, setDatasets] = useState<DeveloperDatasetListResponse | null>(null);
   const [datasetExports, setDatasetExports] = useState<DeveloperDatasetExportHistoryItem[]>([]);
   const [trainingRuns, setTrainingRuns] = useState<TrainingRunRecord[]>([]);
+  const [installedTrainingModel, setInstalledTrainingModel] = useState<InstalledTrainingModelInfo | null>(null);
+  const [installingTrainingRunId, setInstallingTrainingRunId] = useState<string | null>(null);
   const [datasetFilters, setDatasetFilters] = useState<DeveloperDatasetFilterState>(
     DEFAULT_DEVELOPER_DATASET_FILTERS,
   );
@@ -209,6 +220,60 @@ export function useDeveloperDashboard() {
     }
   }, []);
 
+  const installTrainingRunOffline = useCallback(async (runId: string) => {
+    const run = trainingRuns.find((candidate) => candidate.runId === runId);
+    if (!run) {
+      toast.error("Training run is no longer available. Refresh the list and try again.");
+      return;
+    }
+
+    const descriptors = run.artifactDescriptors ?? [];
+    const modelArtifact = descriptors.find((artifact) => artifact.path.toLowerCase().endsWith(".onnx"));
+    const metadataArtifact = descriptors.find((artifact) => {
+      const name = artifact.path.toLowerCase().split(/[\\/]/).pop() ?? "";
+      return name === "model_metadata.json" || name.endsWith("_metadata.json");
+    });
+    if (!modelArtifact || !metadataArtifact) {
+      toast.error("This run needs both an ONNX model and model metadata to install offline.");
+      return;
+    }
+
+    setInstallingTrainingRunId(runId);
+    try {
+      const [modelBytes, metadataBytes] = await Promise.all([
+        developerDashboardClient.downloadTrainingRunArtifact(runId, modelArtifact.path),
+        developerDashboardClient.downloadTrainingRunArtifact(runId, metadataArtifact.path),
+      ]);
+      const metadata = JSON.parse(new TextDecoder().decode(metadataBytes)) as {
+        backbone?: string;
+        preprocess_function_name?: string;
+        input_size?: number | [number, number];
+        image_crop_mode?: string;
+        label_order?: string[];
+      };
+      const installed = await installOfflineTrainingModel(modelBytes, metadata, {
+        runId: run.runId,
+        modelFamily: run.modelFamily,
+        modelVersion: run.modelVersion,
+      });
+      setInstalledTrainingModel(installed);
+      if (user?.id) {
+        const flags = getDeveloperOptionsFlags(user.id);
+        setDeveloperOptionsFlags(user.id, { ...flags, selectedModel: "trained_local" });
+      }
+      setActiveAnalysisModel("trained_local");
+      toast.success("Training model installed and activated for offline use");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Failed to install training model");
+    } finally {
+      setInstallingTrainingRunId(null);
+    }
+  }, [trainingRuns, user?.id]);
+
+  useEffect(() => {
+    void getInstalledTrainingModelInfo().then(setInstalledTrainingModel);
+  }, []);
+
   const loadEc2TrainingData = useCallback(async (options?: { silent?: boolean }) => {
     const silent = options?.silent === true;
     if (!silent) {
@@ -344,6 +409,8 @@ export function useDeveloperDashboard() {
     datasets,
     datasetExports,
     trainingRuns,
+    installedTrainingModel,
+    installingTrainingRunId,
     ec2TrainingConfig,
     ec2TrainingJobs,
     datasetFilters,
@@ -375,5 +442,6 @@ export function useDeveloperDashboard() {
     exportDatasets,
     downloadDatasetExport,
     importTrainingRun,
+    installTrainingRunOffline,
   };
 }

@@ -1,4 +1,4 @@
-export type ModelPreprocessMode = "mobilenet_v3" | "efficientnet" | "resnet50" | "identity";
+export type ModelPreprocessMode = "mobilenet_v3" | "efficientnet" | "resnet50" | "identity" | "unit_range";
 
 const RESNET_MEAN_BGR = { b: 103.939, g: 116.779, r: 123.68 };
 
@@ -11,6 +11,8 @@ export function preprocessRgbPixel(
       return [pixel.r / 127.5 - 1, pixel.g / 127.5 - 1, pixel.b / 127.5 - 1];
     case "efficientnet":
       return [pixel.r, pixel.g, pixel.b];
+    case "unit_range":
+      return [pixel.r / 255, pixel.g / 255, pixel.b / 255];
     case "resnet50":
       return [pixel.b - RESNET_MEAN_BGR.b, pixel.g - RESNET_MEAN_BGR.g, pixel.r - RESNET_MEAN_BGR.r];
     case "identity":

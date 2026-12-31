@@ -3,7 +3,7 @@ import { MOBILE_NET_MODEL_VARIANTS, type MobileNetModelVariant } from "./model-c
 
 export type { MobileNetModelVariant } from "./model-catalog";
 
-export type ModelPreprocessContract = "legacy" | "segmented_center_roi";
+export type ModelPreprocessContract = "legacy" | "segmented_center_roi" | "full_frame";
 
 export type MobileNetOnnxSession = import("onnxruntime-web").InferenceSession;
 

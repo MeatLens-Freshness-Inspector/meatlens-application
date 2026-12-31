@@ -6,6 +6,7 @@ import { developerOptionsClient } from "@/features/developer-tools";
 import {
   ANALYSIS_MODEL_CATALOG as MODEL_CATALOG,
   formatModelAddedDate,
+  hasInstalledTrainingModel,
   isAnalysisModelSelection,
   type AnalysisModelCatalogEntry,
 } from "@/features/offline-analysis";
@@ -139,6 +140,7 @@ export function DeveloperOptionsPanel() {
   const [pendingAuditCount, setPendingAuditCount] = useState(0);
   const [isBusyAction, setIsBusyAction] = useState(false);
   const [lastSnapshotAt, setLastSnapshotAt] = useState<string | null>(null);
+  const [hasOfflineTrainingModel, setHasOfflineTrainingModel] = useState(false);
   const queueExport = useExportTask<"queue">();
   const isExportingQueue = queueExport.activeTask !== null;
 
@@ -164,6 +166,23 @@ export function DeveloperOptionsPanel() {
 
     void refreshQueueCounts();
   }, [currentUserId]);
+
+  useEffect(() => {
+    let cancelled = false;
+    void hasInstalledTrainingModel().then((installed) => {
+      if (!cancelled) setHasOfflineTrainingModel(installed);
+    });
+    const handleInstalledModelChange = () => {
+      void hasInstalledTrainingModel().then((installed) => {
+        if (!cancelled) setHasOfflineTrainingModel(installed);
+      });
+    };
+    window.addEventListener("meatlens:developer-options-updated", handleInstalledModelChange);
+    return () => {
+      cancelled = true;
+      window.removeEventListener("meatlens:developer-options-updated", handleInstalledModelChange);
+    };
+  }, []);
 
   useEffect(() => {
     if (!currentUserId) return;
@@ -329,8 +348,14 @@ export function DeveloperOptionsPanel() {
             </SelectTrigger>
             <SelectContent>
               {ANALYSIS_MODEL_CATALOG.map((entry) => (
-                <SelectItem key={entry.value} value={entry.value}>
-                  {formatDeveloperModelOption(entry)}
+                <SelectItem
+                  key={entry.value}
+                  value={entry.value}
+                  disabled={entry.value === "trained_local" && !hasOfflineTrainingModel}
+                >
+                  {entry.value === "trained_local" && !hasOfflineTrainingModel
+                    ? "Locally installed training model · Install from Training first"
+                    : formatDeveloperModelOption(entry)}
                 </SelectItem>
               ))}
             </SelectContent>

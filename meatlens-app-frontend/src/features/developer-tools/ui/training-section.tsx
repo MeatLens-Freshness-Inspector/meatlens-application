@@ -1,8 +1,8 @@
 import React from "react";
-import { UploadCloud } from "lucide-react";
+import { Download, UploadCloud } from "lucide-react";
 import { Badge } from "@/shared/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
-import { Input } from "@/shared/ui";
+import { Button, Input } from "@/shared/ui";
 import type {
   ColabTrainingSessionResponse,
   CreateColabTrainingJobInput,
@@ -39,6 +39,9 @@ export function DeveloperTrainingSection({
   onClearColabSession,
   onCancelEc2Job,
   onRefreshEc2,
+  installedTrainingRunId = null,
+  installingTrainingRunId = null,
+  onInstallOffline,
 }: {
   trainingRuns: TrainingRunRecord[];
   onImport: (file: File) => Promise<void>;
@@ -56,6 +59,9 @@ export function DeveloperTrainingSection({
   onClearColabSession?: () => void;
   onCancelEc2Job?: (jobId: string) => Promise<void>;
   onRefreshEc2?: () => Promise<void>;
+  installedTrainingRunId?: string | null;
+  installingTrainingRunId?: string | null;
+  onInstallOffline?: (runId: string) => Promise<void>;
 }) {
   return (
     <section className="space-y-6">
@@ -136,7 +142,30 @@ export function DeveloperTrainingSection({
                   {run.datasetName} | {formatDate(run.createdAt)}
                 </p>
               </div>
-              <Badge variant="outline">{run.modelVersion}</Badge>
+              <div className="flex flex-wrap items-center justify-end gap-2">
+                <Badge variant="outline">{run.modelVersion}</Badge>
+                {onInstallOffline &&
+                (run.artifactDescriptors ?? []).some((artifact) => artifact.path.toLowerCase().endsWith(".onnx")) &&
+                (run.artifactDescriptors ?? []).some((artifact) => {
+                  const name = artifact.path.toLowerCase().split(/[\\/]/).pop() ?? "";
+                  return name === "model_metadata.json" || name.endsWith("_metadata.json");
+                }) ? (
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    disabled={installingTrainingRunId !== null}
+                    onClick={() => void onInstallOffline(run.runId)}
+                  >
+                    <Download className="mr-1.5 h-4 w-4" />
+                    {installingTrainingRunId === run.runId
+                      ? "Installing..."
+                      : installedTrainingRunId === run.runId
+                        ? "Installed offline"
+                        : "Install offline"}
+                  </Button>
+                ) : null}
+              </div>
             </CardHeader>
             <CardContent className="grid gap-3 p-4 pt-0 sm:grid-cols-2 xl:grid-cols-5">
               <div>

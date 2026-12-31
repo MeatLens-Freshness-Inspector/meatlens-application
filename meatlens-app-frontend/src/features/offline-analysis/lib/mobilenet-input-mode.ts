@@ -15,7 +15,7 @@ export function resolveMobileNetGuideBox({
   disableRoiSegmentation,
 }: MobileNetGuideBoxOptions): SquareGuideBox | null {
   void disableRoiSegmentation;
-  if (preprocessContract === "segmented_center_roi") return null;
+  if (preprocessContract === "segmented_center_roi" || preprocessContract === "full_frame") return null;
 
   return guideBox;
 }
