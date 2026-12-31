@@ -69,6 +69,7 @@ export default defineConfig(({ mode }) => ({
               request.method === "GET" &&
               !url.pathname.includes("/developer-dashboard/datasets/export/") &&
               !url.pathname.includes("/developer-dashboard/training-runs/") &&
+              !url.pathname.includes("/developer-dashboard/model-releases") &&
               !url.pathname.endsWith("/api/user-chat/events") &&
               (url.pathname.startsWith("/api/") ||
                 url.href.includes("/api/")),

@@ -530,22 +530,28 @@ export class DeveloperDashboardService {
 
     for (const runId of runIds) {
       try {
-        const manifestPath = developerDashboardStorageService.buildManifestPath(runId);
-        const manifest = JSON.parse(await developerDashboardStorageService.downloadText(manifestPath)) as TrainingRunManifest;
-        this.assertManifest(manifest);
-        runs.push({
-          ...manifest,
-          manifestPath,
-          artifactPaths: (manifest.artifactDescriptors ?? []).map((artifact) =>
-            developerDashboardStorageService.buildArtifactPath(manifest.runId, artifact.path),
-          ),
-        });
+        runs.push(await this.getTrainingRun(runId));
       } catch (error) {
         console.error("Failed to load developer training run manifest:", error);
       }
     }
 
     return runs.sort((left, right) => Date.parse(right.createdAt) - Date.parse(left.createdAt));
+  }
+
+  async getTrainingRun(runId: string): Promise<TrainingRunRecord> {
+    if (!isSafeTrainingRunId(runId)) throw new Error("Invalid training run id");
+    const manifestPath = developerDashboardStorageService.buildManifestPath(runId);
+    const manifest = JSON.parse(await developerDashboardStorageService.downloadText(manifestPath)) as TrainingRunManifest;
+    this.assertManifest(manifest);
+    if (manifest.runId !== runId) throw new Error("Training run was not found");
+    return {
+      ...manifest,
+      manifestPath,
+      artifactPaths: (manifest.artifactDescriptors ?? []).map((artifact) =>
+        developerDashboardStorageService.buildArtifactPath(manifest.runId, artifact.path),
+      ),
+    };
   }
 
   async downloadTrainingRunArtifact(runId: string, artifactPath: string): Promise<Uint8Array> {
@@ -625,6 +631,22 @@ export class DeveloperDashboardService {
 
     if (!isSafeTrainingRunId(manifest.runId)) {
       throw new Error("Training package manifest.json field runId is invalid");
+    }
+
+    if (manifest.artifactDescriptors !== undefined) {
+      if (!Array.isArray(manifest.artifactDescriptors)) {
+        throw new Error("Training package manifest.json artifactDescriptors must be an array");
+      }
+      for (const artifact of manifest.artifactDescriptors) {
+        if (
+          !artifact ||
+          typeof artifact.path !== "string" ||
+          typeof artifact.label !== "string" ||
+          !isSafeRelativePath(artifact.path)
+        ) {
+          throw new Error("Training package manifest.json contains an invalid artifact descriptor");
+        }
+      }
     }
 
     if (!Number.isInteger(manifest.datasetRecordCount) || manifest.datasetRecordCount < 0) {

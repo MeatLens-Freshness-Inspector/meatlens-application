@@ -139,6 +139,16 @@ export interface TrainingRunRecord {
   artifactPaths: string[];
 }
 
+export interface ModelReleaseRecord {
+  releaseId: string;
+  runId: string;
+  displayName: string;
+  modelFamily: string;
+  modelVariant: string;
+  modelVersion: string;
+  releasedAt: string;
+}
+
 export type TrainingJobProvider = "aws_ec2" | "google_colab";
 
 export type Ec2TrainingJobStatus =
@@ -519,6 +529,56 @@ export class DeveloperDashboardClient {
     );
     if (!response.ok) {
       throw new Error(await readApiErrorMessage(response, "Failed to download training model artifact"));
+    }
+    return response.arrayBuffer();
+  }
+
+  async listReleasedModels(): Promise<ModelReleaseRecord[]> {
+    const response = await fetchWithTimeout(`${API_BASE_URL}/developer-dashboard/model-releases`, {
+      headers: this.createHeaders(),
+    });
+    if (!response.ok) {
+      throw new Error(await readApiErrorMessage(response, "Failed to list released models"));
+    }
+    return response.json();
+  }
+
+  async releaseTrainingRunModel(runId: string): Promise<ModelReleaseRecord> {
+    const response = await fetchWithTimeout(
+      `${API_BASE_URL}/developer-dashboard/model-releases`,
+      {
+        method: "POST",
+        headers: this.createHeaders({ "Content-Type": "application/json" }),
+        body: JSON.stringify({ runId }),
+      },
+    );
+    if (!response.ok) {
+      throw new Error(await readApiErrorMessage(response, "Failed to release training model"));
+    }
+    return response.json();
+  }
+
+  async unreleaseModel(releaseId: string): Promise<void> {
+    const response = await fetchWithTimeout(
+      `${API_BASE_URL}/developer-dashboard/model-releases/${encodeURIComponent(releaseId)}`,
+      { method: "DELETE", headers: this.createHeaders() },
+    );
+    if (!response.ok) {
+      throw new Error(await readApiErrorMessage(response, "Failed to remove model release"));
+    }
+  }
+
+  async downloadReleasedModelArtifact(
+    releaseId: string,
+    artifact: "model" | "metadata",
+  ): Promise<ArrayBuffer> {
+    const response = await fetchWithTimeout(
+      `${API_BASE_URL}/developer-dashboard/model-releases/${encodeURIComponent(releaseId)}/${artifact}`,
+      { headers: this.createHeaders() },
+      LONG_RUNNING_REQUEST_TIMEOUT_MS,
+    );
+    if (!response.ok) {
+      throw new Error(await readApiErrorMessage(response, "Failed to download released model"));
     }
     return response.arrayBuffer();
   }

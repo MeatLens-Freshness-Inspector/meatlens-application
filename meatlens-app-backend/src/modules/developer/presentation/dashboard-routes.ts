@@ -2,14 +2,16 @@ import { Router } from "express";
 import { DeveloperDashboardController } from "./controllers/DeveloperDashboardController";
 import { Ec2TrainingController } from "./controllers/Ec2TrainingController";
 import { developerPackageUpload } from "../../../middleware/developerPackageUpload";
-import { requireDeveloper } from "../../../middleware/auth";
+import { requireAuthentication, requireDeveloper } from "../../../middleware/auth";
 import { requireAdmin } from "../../../middleware/auth";
 import { InspectionResultDisputeController } from "../../inspections/presentation/controllers/InspectionResultDisputeController";
+import { ModelReleaseController } from "./controllers/ModelReleaseController";
 
 const router = Router();
 const controller = new DeveloperDashboardController();
 const ec2TrainingController = new Ec2TrainingController();
 const disputeController = new InspectionResultDisputeController();
+const modelReleaseController = new ModelReleaseController();
 
 router.get("/overview", requireDeveloper, (req, res) => controller.getOverview(req, res));
 router.get("/datasets", requireDeveloper, (req, res) => controller.getDatasets(req, res));
@@ -34,6 +36,14 @@ router.patch("/datasets/:inspectionId/manual-classification", requireDeveloper, 
 router.get("/training-runs", requireDeveloper, (req, res) => controller.listTrainingRuns(req, res));
 router.get("/training-runs/:runId/artifact", requireDeveloper, (req, res) =>
   void controller.downloadTrainingRunArtifact(req, res),
+);
+router.get("/model-releases", requireAuthentication, (req, res) => void modelReleaseController.list(req, res));
+router.post("/model-releases", requireDeveloper, (req, res) => void modelReleaseController.release(req, res));
+router.delete("/model-releases/:releaseId", requireDeveloper, (req, res) =>
+  void modelReleaseController.unrelease(req, res),
+);
+router.get("/model-releases/:releaseId/:artifactKind", requireAuthentication, (req, res) =>
+  void modelReleaseController.download(req, res),
 );
 router.post(
   "/training-runs/import",

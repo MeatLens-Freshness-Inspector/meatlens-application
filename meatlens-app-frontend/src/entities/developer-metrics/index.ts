@@ -23,6 +23,7 @@ export type {
   InAppClassBreakdown,
   InAppMeatTypeBreakdown,
   InAppModelMetrics,
+  ModelReleaseRecord,
   TrainingJobProvider,
   TrainingRunRecord,
 } from "./api/developer-dashboard-client";

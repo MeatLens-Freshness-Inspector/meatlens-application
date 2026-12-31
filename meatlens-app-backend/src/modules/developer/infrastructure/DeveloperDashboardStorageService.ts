@@ -4,6 +4,7 @@ export class DeveloperDashboardStorageService {
   private static instance: DeveloperDashboardStorageService;
   private readonly bucketName = "inspection-images";
   private readonly trainingPrefix = "developer/training-runs";
+  private readonly modelReleasePrefix = "developer/model-releases";
 
   private constructor() {}
 
@@ -20,6 +21,10 @@ export class DeveloperDashboardStorageService {
 
   buildArtifactPath(runId: string, relativePath: string): string {
     return `${this.trainingPrefix}/${runId}/artifacts/${relativePath}`;
+  }
+
+  buildModelReleasePath(releaseId: string): string {
+    return `${this.modelReleasePrefix}/${releaseId}.json`;
   }
 
   async uploadBuffer(storagePath: string, body: Uint8Array, contentType: string): Promise<void> {
@@ -41,6 +46,24 @@ export class DeveloperDashboardStorageService {
     const { data, error } = await supabase.storage.from(this.bucketName).download(storagePath);
     if (error) throw new Error(`Storage download failed: ${error.message}`);
     return new Uint8Array(await data.arrayBuffer());
+  }
+
+  async listModelReleaseIds(): Promise<string[]> {
+    const { data, error } = await supabase.storage.from(this.bucketName).list(this.modelReleasePrefix, {
+      limit: 200,
+      offset: 0,
+      sortBy: { column: "name", order: "desc" },
+    });
+    if (error) throw new Error(`Storage list failed: ${error.message}`);
+    return (data ?? [])
+      .map((entry) => entry.name)
+      .filter((name): name is string => typeof name === "string" && name.endsWith(".json"))
+      .map((name) => name.slice(0, -5));
+  }
+
+  async deleteObject(storagePath: string): Promise<void> {
+    const { error } = await supabase.storage.from(this.bucketName).remove([storagePath]);
+    if (error) throw new Error(`Storage delete failed: ${error.message}`);
   }
 
   async listTrainingRunIds(): Promise<string[]> {
