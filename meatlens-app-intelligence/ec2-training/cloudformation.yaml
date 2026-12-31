@@ -1,41 +1,46 @@
 AWSTemplateFormatVersion: "2010-09-09"
-Description: MeatLens AWS EC2 Training Worker (Blueprint — deploy only when ready)
+Description: On-demand MeatLens CPU training worker with an HTTPS CloudFront endpoint.
 
 Parameters:
+  UbuntuAmiParameter:
+    Type: AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>
+    Default: /aws/service/canonical/ubuntu/server/jammy/stable/current/amd64/hvm/ebs-gp2/ami-id
+    Description: Canonical Ubuntu 22.04 LTS AMI published through SSM.
   InstanceType:
     Type: String
-    Default: g4dn.xlarge
+    Default: m7i-flex.large
     AllowedValues:
-      - g4dn.xlarge
-      - g4dn.2xlarge
-      - g5.xlarge
-      - c6i.2xlarge
+      - m7i-flex.large
       - t3.large
-    Description: EC2 instance type for model training jobs.
-  AmiId:
-    Type: AWS::EC2::Image::Id
-    Description: Deep Learning AMI (Ubuntu) ID for your target region.
-  KeyName:
-    Type: AWS::EC2::KeyPair::KeyName
-    Description: SSH key pair for operator access.
-  BackendIngressCidr:
-    Type: String
-    Description: CIDR block allowed to reach the worker webhook port (restrict to your backend egress IPs).
-  AdminSshCidr:
-    Type: String
-    Description: CIDR block allowed for SSH administration (use your IP/32).
+    Description: 2 vCPU CPU worker with 8 GiB memory; M7i-flex is Free Tier eligible.
   VolumeSizeGiB:
     Type: Number
     Default: 100
     MinValue: 40
     MaxValue: 500
-    Description: Root EBS volume size in GiB for datasets and model checkpoints.
-  WorkerPort:
-    Type: Number
-    Default: 8090
-    Description: Port on which worker_server.py listens (place behind HTTPS reverse proxy/ALB in production).
+    Description: Persistent encrypted storage for worker files and job data.
+  CloudFrontOriginPrefixList:
+    Type: String
+    Default: pl-31a34658
+    Description: AWS managed CloudFront origin-facing prefix list for ap-southeast-1.
 
 Resources:
+  WorkerHmacSecret:
+    Type: AWS::SecretsManager::Secret
+    Properties:
+      Name: meatlens/training/worker-hmac
+      Description: Shared HMAC key for MeatLens backend to authenticate training jobs.
+      GenerateSecretString:
+        SecretStringTemplate: '{"shared_secret":""}'
+        GenerateStringKey: shared_secret
+        PasswordLength: 64
+        ExcludePunctuation: true
+      Tags:
+        - Key: Project
+          Value: MeatLens
+        - Key: Component
+          Value: ml-training
+
   TrainerRole:
     Type: AWS::IAM::Role
     Properties:
@@ -48,7 +53,20 @@ Resources:
             Action: sts:AssumeRole
       ManagedPolicyArns:
         - arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore
-        - arn:aws:iam::aws:policy/CloudWatchAgentServerPolicy
+      Policies:
+        - PolicyName: ReadMeatLensWorkerHmac
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action:
+                  - secretsmanager:GetSecretValue
+                Resource: !Ref WorkerHmacSecret
+      Tags:
+        - Key: Project
+          Value: MeatLens
+        - Key: Component
+          Value: ml-training
 
   TrainerInstanceProfile:
     Type: AWS::IAM::InstanceProfile
@@ -59,25 +77,24 @@ Resources:
   TrainerSecurityGroup:
     Type: AWS::EC2::SecurityGroup
     Properties:
-      GroupDescription: Restrict MeatLens EC2 training worker ingress
+      GroupDescription: Allow worker requests only from CloudFront origin-facing addresses.
       SecurityGroupIngress:
         - IpProtocol: tcp
-          FromPort: !Ref WorkerPort
-          ToPort: !Ref WorkerPort
-          CidrIp: !Ref BackendIngressCidr
-          Description: MeatLens backend signed job dispatch
-        - IpProtocol: tcp
-          FromPort: 22
-          ToPort: 22
-          CidrIp: !Ref AdminSshCidr
-          Description: Restricted operator SSH access
+          FromPort: 8090
+          ToPort: 8090
+          SourcePrefixListId: !Ref CloudFrontOriginPrefixList
+          Description: CloudFront HTTPS endpoint to worker HTTP origin.
+      Tags:
+        - Key: Name
+          Value: meatlens-training-worker
+        - Key: Project
+          Value: MeatLens
 
   TrainerInstance:
     Type: AWS::EC2::Instance
     Properties:
       InstanceType: !Ref InstanceType
-      ImageId: !Ref AmiId
-      KeyName: !Ref KeyName
+      ImageId: !Ref UbuntuAmiParameter
       IamInstanceProfile: !Ref TrainerInstanceProfile
       SecurityGroupIds:
         - !Ref TrainerSecurityGroup
@@ -89,19 +106,108 @@ Resources:
             VolumeSize: !Ref VolumeSizeGiB
             VolumeType: gp3
             Encrypted: true
+            DeleteOnTermination: true
+      UserData:
+        Fn::Base64: !Sub |
+          #!/bin/bash
+          set -euo pipefail
+          exec > >(tee /var/log/meatlens-training-bootstrap.log | logger -t user-data -s 2>/dev/console) 2>&1
+
+          export DEBIAN_FRONTEND=noninteractive
+          apt-get update
+          apt-get install -y awscli git python3-venv python3-pip
+
+          install -d -o ubuntu -g ubuntu /opt/meatlens
+          runuser -u ubuntu -- git clone --depth 1 --branch master https://github.com/meatlens-freshness-inspector/meatlens-application.git /opt/meatlens
+          runuser -u ubuntu -- bash -lc 'cd /opt/meatlens && bash meatlens-app-intelligence/ec2-training/setup_ec2.sh'
+
+          secret_json="$(aws --region ${AWS::Region} secretsmanager get-secret-value --secret-id ${WorkerHmacSecret} --query SecretString --output text)"
+          worker_secret="$(python3 -c 'import json,sys; print(json.load(sys.stdin)["shared_secret"])' <<< "$secret_json")"
+          test -n "$worker_secret"
+
+          cat > /opt/meatlens/meatlens-app-intelligence/ec2-training/.env <<EOF
+          WORKER_HOST=0.0.0.0
+          WORKER_PORT=8090
+          EC2_TRAINING_SHARED_SECRET=$worker_secret
+          WORKER_WORK_DIR=/var/lib/meatlens-trainer/jobs
+          WORKER_MAX_CONCURRENCY=1
+          WORKER_SIGNATURE_MAX_AGE_SECONDS=300
+          MEATLENS_DRY_RUN=false
+          EOF
+          chown ubuntu:ubuntu /opt/meatlens/meatlens-app-intelligence/ec2-training/.env
+          chmod 600 /opt/meatlens/meatlens-app-intelligence/ec2-training/.env
+          unset worker_secret secret_json
+
+          systemctl enable --now meatlens-trainer.service
       Tags:
         - Key: Name
           Value: meatlens-training-worker
+        - Key: Project
+          Value: MeatLens
+        - Key: Component
+          Value: ml-training
+
+  WorkerDistribution:
+    Type: AWS::CloudFront::Distribution
+    Properties:
+      DistributionConfig:
+        Enabled: true
+        Comment: MeatLens on-demand EC2 training worker endpoint
+        PriceClass: PriceClass_100
+        HttpVersion: http2and3
+        IPV6Enabled: false
+        Origins:
+          - Id: MeatLensTrainingWorker
+            DomainName: !GetAtt TrainerInstance.PublicDnsName
+            CustomOriginConfig:
+              HTTPPort: 8090
+              HTTPSPort: 8090
+              OriginProtocolPolicy: http-only
+              OriginKeepaliveTimeout: 60
+              OriginReadTimeout: 60
+            ConnectionAttempts: 3
+            ConnectionTimeout: 10
+        DefaultCacheBehavior:
+          TargetOriginId: MeatLensTrainingWorker
+          ViewerProtocolPolicy: redirect-to-https
+          AllowedMethods:
+            - GET
+            - HEAD
+            - OPTIONS
+            - PUT
+            - POST
+            - PATCH
+            - DELETE
+          CachedMethods:
+            - GET
+            - HEAD
+          Compress: true
+          CachePolicyId: 4135ea2d-6df8-44a3-9df3-4b5a84be39ad
+          OriginRequestPolicyId: 216adef6-5c7f-47e4-b989-5492eafa07d3
+        Restrictions:
+          GeoRestriction:
+            RestrictionType: none
+        ViewerCertificate:
+          CloudFrontDefaultCertificate: true
+      Tags:
+        - Key: Project
+          Value: MeatLens
         - Key: Component
           Value: ml-training
 
 Outputs:
   InstanceId:
-    Description: EC2 training worker instance ID
+    Description: Training worker EC2 instance ID.
     Value: !Ref TrainerInstance
-  PublicDnsName:
-    Description: Public DNS name (place behind HTTPS before setting EC2_TRAINING_WORKER_URL)
+  DistributionId:
+    Description: CloudFront distribution updated by the start script.
+    Value: !Ref WorkerDistribution
+  WorkerUrl:
+    Description: Stable HTTPS endpoint for the backend training dispatcher.
+    Value: !Sub "https://${WorkerDistribution.DomainName}"
+  WorkerSecretArn:
+    Description: HMAC secret ARN for configuring the MeatLens backend.
+    Value: !Ref WorkerHmacSecret
+  InitialOriginDnsName:
+    Description: Initial EC2 origin host; this changes after an EC2 stop and start.
     Value: !GetAtt TrainerInstance.PublicDnsName
-  WorkerHealthUrl:
-    Description: Internal HTTP health endpoint
-    Value: !Sub "http://${TrainerInstance.PublicDnsName}:${WorkerPort}/health"

@@ -1,79 +1,71 @@
-# MeatLens AWS EC2 Training Worker (Blueprint — Not Deployed)
+# MeatLens in-app training worker
 
-> **Status: Not deployed yet.** These files define the turnkey AWS EC2 worker
-> that pairs with MeatLens's new **In-App Cloud Training (AWS EC2)** flow inside
-> **Developer Dashboard → Training**. The existing local / Google Colab ZIP
-> export & import flow continues to work unchanged.
+This directory contains the CPU worker used by Developer Dashboard training.
+The worker is an on-demand EC2 instance in ap-southeast-1. CloudFormation
+starts it for initial setup; stop it after setup and between demonstrations.
 
-## Architecture
+## Deploy once
 
-```
-Developer Dashboard (Training tab)
-  │  POST /api/developer-dashboard/training-jobs (encrypted, requireDeveloper)
-  ▼
-MeatLens Backend
-  │  1. Exports filtered dataset ZIP (reuses DeveloperDatasetExportStore)
-  │  2. Persists job in developer_training_jobs (SHA-256 hashed callback token)
-  │  3. Sends HMAC-SHA256 signed POST to EC2 worker: /v1/training-jobs
-  ▼
-AWS EC2 Worker (worker_server.py + train_worker.py)
-  │  1. Verifies X-MeatLens-Timestamp & X-MeatLens-Signature
-  │  2. Downloads dataset ZIP via short-lived token URL
-  │  3. Reports progress, epoch metrics & logs → POST .../training-jobs/:jobId/callback
-  │  4. Trains MobileNetV3Small / MobileNetV2 / ResNet50 & exports ONNX
-  │  5. Packages output with ../training/package_training_run.py
-  │  6. Uploads ZIP → POST .../training-jobs/:jobId/results
-  ▼
-MeatLens Backend
-  └─ Imports ZIP into Training Runs & updates Developer Dashboard Overview
-```
+From this directory, run:
 
-## Files
+    .\deploy-training-worker.ps1
 
-| File | Purpose |
-| --- | --- |
-| `worker_server.py` | Lightweight stdlib HTTP server accepting HMAC-signed dispatch/cancel requests |
-| `train_worker.py` | Dataset download, training (TensorFlow/Keras + ONNX export, plus `--dry-run`), packaging, and result upload |
-| `requirements.txt` | Python dependencies for the EC2 host |
-| `Dockerfile` | Optional containerized worker runtime |
-| `setup_ec2.sh` | Ubuntu / AWS Deep Learning AMI bootstrap script |
-| `meatlens-trainer.service` | `systemd` service unit for keeping the worker alive |
-| `cloudformation.yaml` | AWS CloudFormation template (EC2 instance, Security Group, IAM role) |
-| `.env.example` | Worker environment template |
+This creates an m7i-flex.large Ubuntu 22.04 instance (2 vCPU, 8 GiB RAM),
+encrypted 100 GiB gp3 storage,
+a narrowly scoped EC2 role, a Secrets Manager HMAC key, and a CloudFront HTTPS
+endpoint. No SSH key or inbound SSH rule is used. CloudFront is allowed to
+reach worker port 8090; signed dispatch bodies are also encrypted with
+AES-GCM.
 
-## Local smoke test (no AWS required)
+Wait for the bootstrap to install Python dependencies and start the worker.
+Then run:
 
-```bash
-cd meatlens-app-intelligence/ec2-training
-export EC2_TRAINING_SHARED_SECRET="dev-secret-change-me"
-export MEATLENS_DRY_RUN="true"
-python3 worker_server.py
-```
+    .\start-training-worker.ps1
 
-Check health:
+This command checks the HTTPS health endpoint. Run the same command whenever
+you need a demonstration; it starts EC2 and updates CloudFront if EC2 received
+a different public DNS name.
 
-```bash
-curl http://localhost:8090/health
-```
+If first-boot setup fails, run .\bootstrap-training-worker.ps1 once, then run
+the start command above. After new worker code is pushed to GitHub, start the
+worker and run the bootstrap script to update its checkout and restart the
+service. The script uses Systems Manager and reads the HMAC secret directly
+from Secrets Manager without printing it.
 
-## Deployment checklist (when you are ready later)
+After the training job has completed, run:
 
-1. Apply database migration:
-   `meatlens-app-backend/supabase/migrations/20261229000000_add_developer_training_jobs.sql`
-2. Deploy `cloudformation.yaml` in your chosen region (default `ap-southeast-1`)
-   and put the worker behind HTTPS (ALB, Caddy, or Nginx + Let's Encrypt).
-3. Restrict the EC2 Security Group ingress on port `8090` (or `443`) to your
-   backend's outbound IPs.
-4. Set a strong shared HMAC secret (`openssl rand -hex 32`) on both the EC2
-   worker (`.env`) and MeatLens backend (`EC2_TRAINING_SHARED_SECRET`).
-5. On the MeatLens backend, set:
-   ```env
-   EC2_TRAINING_ENABLED=true
-   EC2_TRAINING_REGION=ap-southeast-1
-   EC2_TRAINING_DEFAULT_INSTANCE_TYPE=g4dn.xlarge
-   EC2_TRAINING_WORKER_URL=https://trainer.your-domain.com
-   EC2_TRAINING_SHARED_SECRET=<same-secret-as-worker>
-   EC2_TRAINING_CALLBACK_BASE_URL=https://api.your-domain.com
-   ```
-6. Restart the backend and verify **Developer Dashboard → Training** switches
-   from **Not Deployed Yet** to **Worker Ready**.
+    .\stop-training-worker.ps1
+
+The stop script asks before stopping so a running job is not interrupted by
+mistake. Stopping releases EC2 compute and its automatically assigned public
+IPv4 address. The EBS volume and Secrets Manager secret remain and continue to
+incur storage charges.
+
+## Finish connecting the existing backend
+
+AWS hosts the worker only. The app backend remains on Render, and in-app
+training also needs the database migration and backend configuration:
+
+1. Apply meatlens-app-backend/supabase/migrations/20261229000000_add_developer_training_jobs.sql
+   to the app's Supabase project.
+2. In the Render backend service, set EC2_TRAINING_ENABLED=true,
+   EC2_TRAINING_REGION=ap-southeast-1,
+   EC2_TRAINING_DEFAULT_INSTANCE_TYPE=m7i-flex.large,
+   EC2_TRAINING_ALLOWED_INSTANCE_TYPES=m7i-flex.large,
+   EC2_TRAINING_WORKER_URL to the CloudFormation WorkerUrl, and
+   EC2_TRAINING_SHARED_SECRET to the shared_secret value in the stack's
+   Secrets Manager secret.
+3. Set EC2_TRAINING_CALLBACK_BASE_URL=https://meatlens-backend.onrender.com
+   and deploy the updated backend, including Ec2TrainingDispatcher.ts.
+
+The worker and backend must use the same secret. The backend dispatcher
+encrypts each signed dispatch body; older backend code sends plaintext and is
+not compatible with this worker. The EC2 worker can be stopped during the
+period when the app is not being demonstrated, but it must be running before
+submitting an in-app job.
+
+## Cost behavior
+
+The m7i-flex.large compute charge applies only while EC2 is running. The encrypted
+100 GiB volume remains billable while the instance is stopped, along with the
+small Secrets Manager and CloudFront usage charges.
