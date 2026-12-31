@@ -4,11 +4,13 @@ const CACHE_NAME = "meatlens-trained-model-v1";
 const MODEL_KEY = "/__meatlens_training_model__/active/model.onnx";
 const METADATA_KEY = "/__meatlens_training_model__/active/metadata.json";
 const INFO_KEY = "/__meatlens_training_model__/active/info.json";
+const USER_SELECTION_PREFIX = "meatlens-offline-training-model-selected:";
 
 export interface InstalledTrainingModelInfo {
   runId: string;
   modelFamily: string;
   modelVersion: string;
+  releaseId?: string;
   installedAt: string;
 }
 
@@ -108,4 +110,22 @@ export async function hasInstalledTrainingModel(): Promise<boolean> {
   } catch {
     return false;
   }
+}
+
+function userSelectionKey(userId: string): string {
+  return `${USER_SELECTION_PREFIX}${userId}`;
+}
+
+export function isOfflineTrainingModelSelected(userId: string): boolean {
+  if (typeof window === "undefined") return false;
+  return window.localStorage.getItem(userSelectionKey(userId)) === "true";
+}
+
+export function setOfflineTrainingModelSelected(userId: string, selected: boolean): void {
+  if (typeof window === "undefined") return;
+  if (selected) window.localStorage.setItem(userSelectionKey(userId), "true");
+  else window.localStorage.removeItem(userSelectionKey(userId));
+  window.dispatchEvent(new CustomEvent("meatlens:offline-model-selection-updated", {
+    detail: { userId, selected },
+  }));
 }

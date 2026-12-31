@@ -33,6 +33,8 @@ export {
   getInstalledTrainingModelInfo,
   hasInstalledTrainingModel,
   installOfflineTrainingModel,
+  isOfflineTrainingModelSelected,
+  setOfflineTrainingModelSelected,
   type InstalledTrainingModelInfo,
 } from "./lib/offline-training-model-store";
 export type {

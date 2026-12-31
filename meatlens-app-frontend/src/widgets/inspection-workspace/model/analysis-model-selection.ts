@@ -11,10 +11,13 @@ export function resolveInspectionModelSelection(
   isDeveloper: boolean,
   isDeveloperUnlocked: boolean,
   selectedModel: AnalysisModelSelection,
+  hasSelectedOfflineTrainingModel = false,
 ): AnalysisModelSelection {
-  if (!user || !isAdmin || !isDeveloper || !isDeveloperUnlocked) {
+  if (!user) return PRIMARY_ANALYSIS_MODEL;
+  if (hasSelectedOfflineTrainingModel) return "trained_local";
+  if (!isAdmin || !isDeveloper || !isDeveloperUnlocked) {
     return PRIMARY_ANALYSIS_MODEL;
   }
 
-  return selectedModel;
+  return selectedModel === "trained_local" ? PRIMARY_ANALYSIS_MODEL : selectedModel;
 }

@@ -125,6 +125,8 @@ export type OfflineSyncDependencies = {
   getDeveloperOptionsFlags: (userId: string) => DeveloperOptionsFlags;
   getDeveloperOptionsSession: (userId: string) => unknown;
   isDeveloperOptionsSessionExpired: (session: unknown) => boolean;
+  isOfflineTrainingModelSelected: (userId: string) => boolean;
+  hasInstalledTrainingModel: () => Promise<boolean>;
 };
 
 type SyncUser = { id: string };
@@ -135,9 +137,11 @@ export function resolveActiveModelSelection(
   isDeveloper: boolean,
   developerFlags: Pick<DeveloperOptionsFlags, "selectedModel">,
   isDeveloperUnlocked: boolean,
+  hasOfflineTrainingModelSelected = false,
 ): AnalysisModelSelection {
+  if (user && hasOfflineTrainingModelSelected) return "trained_local";
   if (!user || !isAdmin || !isDeveloper || !isDeveloperUnlocked) return "primary";
-  return developerFlags.selectedModel;
+  return developerFlags.selectedModel === "trained_local" ? "primary" : developerFlags.selectedModel;
 }
 
 // A queued scan is replayed in the same order as the online flow: optional
@@ -303,8 +307,18 @@ export function OfflineSyncManager({
   const queryClient = useQueryClient();
   const isRunning = useRef(false);
 
-  const resolveActiveSelection = (developerFlags: DeveloperOptionsFlags, isDeveloperUnlocked: boolean) =>
-    resolveActiveModelSelection(user, isAdmin, isDeveloper, developerFlags, isDeveloperUnlocked);
+  const resolveActiveSelection = (
+    developerFlags: DeveloperOptionsFlags,
+    isDeveloperUnlocked: boolean,
+    hasOfflineTrainingModelSelected = false,
+  ) => resolveActiveModelSelection(
+    user,
+    isAdmin,
+    isDeveloper,
+    developerFlags,
+    isDeveloperUnlocked,
+    hasOfflineTrainingModelSelected,
+  );
 
   const getActiveDeveloperFlags = (userId: string): DeveloperOptionsFlags =>
     isDeveloper
@@ -322,7 +336,9 @@ export function OfflineSyncManager({
     const isDeveloperUnlocked = Boolean(
       developerSession && !dependencies.isDeveloperOptionsSessionExpired(developerSession)
     );
-    dependencies.setActiveAnalysisModel(resolveActiveSelection(developerFlags, isDeveloperUnlocked));
+    const hasOfflineModel = dependencies.isOfflineTrainingModelSelected(user.id) &&
+      await dependencies.hasInstalledTrainingModel();
+    dependencies.setActiveAnalysisModel(resolveActiveSelection(developerFlags, isDeveloperUnlocked, hasOfflineModel));
 
     isRunning.current = true;
     try {
@@ -386,7 +402,7 @@ export function OfflineSyncManager({
   };
 
   useEffect(() => {
-    const maybePrewarm = () => {
+    const maybePrewarm = async () => {
       if (!user) {
         dependencies.setActiveAnalysisModel("primary");
         dependencies.prewarmModel();
@@ -398,7 +414,9 @@ export function OfflineSyncManager({
       const isDeveloperUnlocked = Boolean(
         developerSession && !dependencies.isDeveloperOptionsSessionExpired(developerSession)
       );
-      dependencies.setActiveAnalysisModel(resolveActiveSelection(developerFlags, isDeveloperUnlocked));
+      const hasOfflineModel = dependencies.isOfflineTrainingModelSelected(user.id) &&
+        await dependencies.hasInstalledTrainingModel();
+      dependencies.setActiveAnalysisModel(resolveActiveSelection(developerFlags, isDeveloperUnlocked, hasOfflineModel));
       if (developerFlags.skipModelPrewarm) {
         if (developerFlags.verboseOfflineSyncLogs) {
           console.info("[OfflineSyncManager] Skipping model prewarm due to developer option");
@@ -411,11 +429,11 @@ export function OfflineSyncManager({
 
     void drainQueue();
     // Start loading MobileNetV3 weights while online.
-    maybePrewarm();
+    void maybePrewarm();
 
     const handleOnline = () => {
       void drainQueue();
-      maybePrewarm();
+      void maybePrewarm();
     };
     window.addEventListener("online", handleOnline);
     return () => window.removeEventListener("online", handleOnline);

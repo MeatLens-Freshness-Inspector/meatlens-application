@@ -9,6 +9,8 @@ import {
   type DeveloperOptionsFlags,
 } from "@/features/developer-tools";
 import {
+  hasInstalledTrainingModel,
+  isOfflineTrainingModelSelected,
   isModelReady as getAnalysisReady,
   loadActiveAnalysisModel,
   setActiveAnalysisModel,
@@ -29,6 +31,7 @@ export function useInspectionModelRuntime({
 }: InspectionModelRuntimeOptions) {
   const [developerFlags, setDeveloperFlags] = useState<DeveloperOptionsFlags>(DEFAULT_DEVELOPER_OPTIONS_FLAGS);
   const [isDeveloperUnlocked, setIsDeveloperUnlocked] = useState(false);
+  const [hasSelectedOfflineTrainingModel, setHasSelectedOfflineTrainingModel] = useState(false);
   const [isModelReady, setIsModelReady] = useState<boolean>(() => getAnalysisReady());
 
   useEffect(() => {
@@ -66,6 +69,28 @@ export function useInspectionModelRuntime({
   }, [isDeveloper, userId]);
 
   useEffect(() => {
+    if (!userId) {
+      setHasSelectedOfflineTrainingModel(false);
+      return;
+    }
+    let cancelled = false;
+    const refreshSelection = async () => {
+      const selected = isOfflineTrainingModelSelected(userId) && await hasInstalledTrainingModel();
+      if (!cancelled) setHasSelectedOfflineTrainingModel(selected);
+    };
+    const handleSelectionChange = (event: Event) => {
+      const detail = (event as CustomEvent<{ userId?: string }>).detail;
+      if (detail?.userId === userId) void refreshSelection();
+    };
+    void refreshSelection();
+    window.addEventListener("meatlens:offline-model-selection-updated", handleSelectionChange);
+    return () => {
+      cancelled = true;
+      window.removeEventListener("meatlens:offline-model-selection-updated", handleSelectionChange);
+    };
+  }, [userId]);
+
+  useEffect(() => {
     if (!userId || !isDeveloper) return;
     const handleDeveloperOptionsUpdated = (event: Event) => {
       const detail = (event as CustomEvent<{ userId?: string; flags?: DeveloperOptionsFlags }>).detail;
@@ -84,6 +109,7 @@ export function useInspectionModelRuntime({
     isDeveloper,
     isDeveloperUnlocked,
     developerFlags.selectedModel,
+    hasSelectedOfflineTrainingModel,
   );
 
   useEffect(() => {
@@ -93,7 +119,7 @@ export function useInspectionModelRuntime({
 
     const updateReadiness = (ready: boolean) => {
       if (isCancelled) return;
-      setIsModelReady(!navigator.onLine || ready);
+      setIsModelReady(ready);
     };
 
     const warmup = async () => {

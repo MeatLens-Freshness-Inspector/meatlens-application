@@ -33,7 +33,13 @@ import {
   removeDocumentationPhoto,
 } from "@/features/offline-sync";
 import { PROTOCOL_SPOILED_REASON, buildProtocolSpoiledAnalysisResult } from "@/entities/inspection";
-import { analyzeOffline, prewarmModel, setActiveAnalysisModel } from "@/features/offline-analysis";
+import {
+  analyzeOffline,
+  hasInstalledTrainingModel,
+  isOfflineTrainingModelSelected,
+  prewarmModel,
+  setActiveAnalysisModel,
+} from "@/features/offline-analysis";
 import {
   getDeveloperOptionsFlags,
   getDeveloperOptionsSession,
@@ -81,6 +87,8 @@ const offlineSyncDependencies: OfflineSyncDependencies = {
   getDeveloperOptionsSession,
   isDeveloperOptionsSessionExpired: (session) =>
     isDeveloperOptionsSessionExpired(session as Parameters<typeof isDeveloperOptionsSessionExpired>[0]),
+  isOfflineTrainingModelSelected,
+  hasInstalledTrainingModel,
 };
 
 // Browser/native boot work belongs here so it runs once before route rendering.

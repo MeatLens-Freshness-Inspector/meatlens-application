@@ -8,6 +8,7 @@ import {
   formatModelAddedDate,
   hasInstalledTrainingModel,
   isAnalysisModelSelection,
+  setOfflineTrainingModelSelected,
   type AnalysisModelCatalogEntry,
 } from "@/features/offline-analysis";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/shared/ui/card";
@@ -273,6 +274,7 @@ export function DeveloperOptionsPanel() {
     const nextFlags = { ...flags, selectedModel: value };
     setFlags(nextFlags);
     setDeveloperOptionsFlags(currentUserId, nextFlags);
+    setOfflineTrainingModelSelected(currentUserId, value === "trained_local");
   };
 
   const handleExportQueue = async () => {
