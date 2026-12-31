@@ -1,5 +1,6 @@
 import { useInspectionWorkspace as useInspectPage } from "../model/use-inspection-workspace";
 import { InspectionDisputeSection } from "@/features/inspection-disputes/ui/inspection-dispute-section";
+import { ReleasedModelInstaller } from "@/features/offline-analysis/ui/released-model-installer";
 import { InspectActionsSection } from "./InspectActionsSection";
 import { InspectAnalysisSection } from "./InspectAnalysisSection";
 import { InspectCaptureSection } from "./InspectCaptureSection";
@@ -17,6 +18,8 @@ const InspectPageView = () => {
         <InspectHeroSection
           locationDisplayLabel={inspectPage.locationDisplayLabel}
         />
+
+        <ReleasedModelInstaller />
 
         {inspectPage.captureMode === "analyze" && <InspectPreScanSection
             form={inspectPage.preScanForm}
