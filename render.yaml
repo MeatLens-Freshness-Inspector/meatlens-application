@@ -35,6 +35,20 @@ services:
         value: "true"
       - key: UPLOAD_DIR
         value: /tmp/meatlens-uploads
+      - key: EC2_TRAINING_ENABLED
+        sync: false
+      - key: EC2_TRAINING_REGION
+        value: ap-southeast-1
+      - key: EC2_TRAINING_DEFAULT_INSTANCE_TYPE
+        value: m7i-flex.large
+      - key: EC2_TRAINING_ALLOWED_INSTANCE_TYPES
+        value: m7i-flex.large
+      - key: EC2_TRAINING_WORKER_URL
+        sync: false
+      - key: EC2_TRAINING_SHARED_SECRET
+        sync: false
+      - key: EC2_TRAINING_CALLBACK_BASE_URL
+        value: https://meatlens-backend.onrender.com
 
   - type: cron
     name: meatlens-model-accuracy-snapshots
