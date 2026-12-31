@@ -94,16 +94,12 @@ export class StorageService {
     }
   }
 
-  async createInspectionImageSignedUrl(imageUrl: string, expiresInSeconds = 60): Promise<string> {
+  async createInspectionImageSignedUrl(imageUrl: string, expiresInSeconds = 60): Promise<string | null> {
     const supabaseUrl = process.env.SUPABASE_URL?.trim();
-    if (!supabaseUrl) {
-      throw new Error("Supabase storage is not configured");
-    }
+    if (!supabaseUrl) return null;
 
     const storagePath = resolveInspectionImageStoragePath(imageUrl, supabaseUrl);
-    if (!storagePath) {
-      throw new Error("Inspection image URL is not a Supabase Storage object URL");
-    }
+    if (!storagePath) return null;
 
     const { data, error } = await supabase.storage
       .from(this.bucketName)

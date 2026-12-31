@@ -8,6 +8,7 @@ import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { strToU8, unzipSync, Zip, ZipPassThrough } from "fflate";
 import { inspectionService } from "../../inspections/infrastructure/InspectionService";
+import { storageService } from "../../analysis/infrastructure/StorageService";
 import { developerDashboardStorageService } from "./DeveloperDashboardStorageService";
 import {
   developerDatasetExportStore,
@@ -456,7 +457,8 @@ export class DeveloperDashboardService {
       const imagePath = path.join(directory, `${randomUUID()}.image`);
 
       try {
-        const imageResponse = await fetch(inspection.image_url, { signal: controller.signal });
+        const signedUrl = await storageService.createInspectionImageSignedUrl(inspection.image_url);
+        const imageResponse = await fetch(signedUrl ?? inspection.image_url, { signal: controller.signal });
         if (!imageResponse.ok) {
           await imageResponse.body?.cancel().catch(() => undefined);
           continue;
