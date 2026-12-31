@@ -1,6 +1,7 @@
 import { supabase } from "../../../integrations/supabase";
 import * as fs from "fs/promises";
 import * as path from "path";
+import { resolveInspectionImageStoragePath } from "./InspectionImageProxyService";
 
 export class StorageService {
   private static instance: StorageService;
@@ -91,6 +92,27 @@ export class StorageService {
       console.error("Failed to delete image:", error);
       // Don't throw - image deletion is not critical
     }
+  }
+
+  async createInspectionImageSignedUrl(imageUrl: string, expiresInSeconds = 60): Promise<string> {
+    const supabaseUrl = process.env.SUPABASE_URL?.trim();
+    if (!supabaseUrl) {
+      throw new Error("Supabase storage is not configured");
+    }
+
+    const storagePath = resolveInspectionImageStoragePath(imageUrl, supabaseUrl);
+    if (!storagePath) {
+      throw new Error("Inspection image URL is not a Supabase Storage object URL");
+    }
+
+    const { data, error } = await supabase.storage
+      .from(this.bucketName)
+      .createSignedUrl(storagePath, expiresInSeconds);
+    if (error) {
+      throw new Error(`Failed to create inspection image download URL: ${error.message}`);
+    }
+
+    return data.signedUrl;
   }
 
   private getContentType(extension: string): string {
